@@ -6,6 +6,7 @@ All notable changes to Wingetter will be documented in this file.
 
 - Fixed: Search no longer lags while you type. Every keystroke used to re-score all 765 apps one function call at a time and rebuild every category card, which took about a second on the UI thread. Matching now runs against a search index built when the window loads, cards are only re-stacked when their visible rows change order, and fast typing waits for a short pause before filtering. A keystroke now costs a few milliseconds once the list narrows. (#1)
 - Fixed: Select Visible and Clear Visible no longer freeze the window on a long list. Each row that changed used to recount the whole selection and rebuild the preview, so selecting the full catalog took several seconds. The count now updates once per action. Loading a group or profile, a category's select-all, shift-click ranges and switching to the update view got the same fix.
+- Fixed: `tools\Sync-EmbeddedCatalog.ps1` keeps the line endings `src\Wingetter.Groups.ps1` already has. It used to write the group block with Windows line endings, so a sync with no group change marked the whole block as modified and changed the module's hash.
 - Added: Reimagined the workspace as a navigation-driven shell with Explore, Installed, Updates, Profiles, Policy, Diagnostics, Settings, and About pages, shared review queues, live catalog summaries, and page-specific action surfaces.
 
 ## [v6.2.2] - 2026-09-28

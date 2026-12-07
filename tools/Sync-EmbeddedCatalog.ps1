@@ -23,7 +23,10 @@ function ConvertTo-DoubleQuotedLiteral {
 }
 
 function New-GroupsBlock {
-    param([object]$Groups)
+    param(
+        [object]$Groups,
+        [string]$NewLine = [Environment]::NewLine
+    )
 
     $lines = New-Object System.Collections.Generic.List[string]
     $lines.Add('$Script:BuiltInGroups = [ordered]@{')
@@ -41,7 +44,7 @@ function New-GroupsBlock {
     }
 
     $lines.Add('}')
-    return ($lines -join [Environment]::NewLine)
+    return ($lines -join $NewLine)
 }
 
 function Replace-SingleBlock {
@@ -50,7 +53,8 @@ function Replace-SingleBlock {
         [string]$Pattern,
         [string]$Replacement,
         [string]$Name,
-        [string]$Path
+        [string]$Path,
+        [string]$NewLine = [Environment]::NewLine
     )
 
     $match = [regex]::Match($Text, $Pattern)
@@ -58,7 +62,7 @@ function Replace-SingleBlock {
         throw "Could not find embedded $Name block in $Path."
     }
 
-    return $Text.Substring(0, $match.Index) + $Replacement.TrimEnd() + [Environment]::NewLine + $Text.Substring($match.Index + $match.Length)
+    return $Text.Substring(0, $match.Index) + $Replacement.TrimEnd() + $NewLine + $Text.Substring($match.Index + $match.Length)
 }
 
 function Write-Utf8NoBom {
@@ -82,11 +86,14 @@ $resolvedGroupsModulePath = (Resolve-Path $GroupsModulePath).Path
 $catalogText = [System.IO.File]::ReadAllText($resolvedCatalogModulePath)
 $groupsText = [System.IO.File]::ReadAllText($resolvedGroupsModulePath)
 
-$groupsBlock = New-GroupsBlock -Groups $groups
+# The block is written with the module's own line endings, so a sync with no
+# group change leaves the file byte-identical and its launcher hash unchanged.
+$groupsNewLine = if ($groupsText.Contains("`r`n")) { "`r`n" } else { "`n" }
+$groupsBlock = New-GroupsBlock -Groups $groups -NewLine $groupsNewLine
 
 $groupsPattern = '(?ms)^\$Script:BuiltInGroups = \[ordered\]@\{.*?^\}\s*(?=^\$wingetterRoot = Get-WingetterRootPath)'
 
-$updatedGroupsText = Replace-SingleBlock -Text $groupsText -Pattern $groupsPattern -Replacement $groupsBlock -Name "groups" -Path $resolvedGroupsModulePath
+$updatedGroupsText = Replace-SingleBlock -Text $groupsText -Pattern $groupsPattern -Replacement $groupsBlock -Name "groups" -Path $resolvedGroupsModulePath -NewLine $groupsNewLine
 $catalogUsesCanonicalSource = $catalogText -match 'catalog/winget\.json' -and $catalogText -match 'Get-WingetterEmbeddedCatalogJson' -and $catalogText -notmatch '\$Script:SoftwareDatabase\s*=\s*\[ordered\]@\{'
 
 if ($Check) {
