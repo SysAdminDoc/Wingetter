@@ -62,7 +62,7 @@ $Script:WingetterModuleHashes = @{
 # END WingetterModuleHashes
 
 # BEGIN WingetterCatalogHash
-$Script:WingetterCatalogHash = '30495113BCFBAFA39953EB9C745BF9C4BCD93641A19EECA30F1320BD675D0F8F'
+$Script:WingetterCatalogHash = '2984725FCF07212D500493E2804F3EFE24B0580C36D9E22E0A8B6452E1F4CD7E'
 # END WingetterCatalogHash
 
 function Get-WingetterFileSha256 {
