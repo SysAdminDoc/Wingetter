@@ -113,6 +113,32 @@ for ($offset = 0; $offset -lt $catalogBase64.Length; $offset += 8192) {
 [void]$sb.AppendLine(') -join ""')
 [void]$sb.AppendLine("")
 
+# The exe has no src\ folder, and the background workers dot-source module files,
+# so the bundle also carries each module gzip-compressed. Get-WingetterUiModuleDirectory
+# unpacks them once per session.
+Add-Type -AssemblyName System.IO.Compression
+[void]$sb.AppendLine("# Module sources for the background workers, gzip + base64 - DO NOT EDIT")
+[void]$sb.AppendLine('$Script:WingetterEmbeddedModuleFiles = [ordered]@{')
+foreach ($file in $moduleFiles) {
+    $modulePath = Join-Path $sourceDir $file
+    if (!(Test-Path $modulePath)) { throw "Missing module file $modulePath." }
+    $moduleBytes = [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $modulePath).Path)
+    $compressedStream = [System.IO.MemoryStream]::new()
+    $gzipStream = [System.IO.Compression.GZipStream]::new($compressedStream, [System.IO.Compression.CompressionMode]::Compress)
+    $gzipStream.Write($moduleBytes, 0, $moduleBytes.Length)
+    $gzipStream.Dispose()
+    $moduleBase64 = [Convert]::ToBase64String($compressedStream.ToArray())
+    $compressedStream.Dispose()
+    [void]$sb.AppendLine('    "' + $file + '" = @(')
+    for ($offset = 0; $offset -lt $moduleBase64.Length; $offset += 8192) {
+        $length = [Math]::Min(8192, $moduleBase64.Length - $offset)
+        [void]$sb.AppendLine('        "' + $moduleBase64.Substring($offset, $length) + '"')
+    }
+    [void]$sb.AppendLine('    ) -join ""')
+}
+[void]$sb.AppendLine('}')
+[void]$sb.AppendLine("")
+
 foreach ($file in $moduleFiles) {
     $modulePath = Join-Path $sourceDir $file
     if (!(Test-Path $modulePath)) { throw "Missing module file $modulePath." }

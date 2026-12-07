@@ -68,7 +68,110 @@ try {
         exit 1
     }
 
-    Write-Host "Bundle validation passed ($($expectedModules.Count) modules, $($bundle.Length) bytes)."
+    # Wingetter.exe runs the bundle with no src\ folder beside it, and the background
+    # workers dot-source module files. Load the bundle (without Start-Wingetter) in a
+    # child Windows PowerShell from an empty folder, as the exe does, and check that the
+    # workers get every module and a catalog they can load.
+    $harnessRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("wingetter-bundle-run-" + [System.Guid]::NewGuid().ToString("N"))
+    $harnessRunDir = Join-Path $harnessRoot "run"
+    $harnessTempDir = Join-Path $harnessRoot "temp"
+    New-Item -ItemType Directory -Path $harnessRunDir, $harnessTempDir -Force | Out-Null
+    $harnessPath = Join-Path $harnessRunDir "harness.ps1"
+    $resultPath = Join-Path $harnessRoot "result.json"
+    $harnessText = @'
+param([string]$BundlePath, [string]$ResultPath)
+$ErrorActionPreference = "Stop"
+$result = [ordered]@{ ModuleDirectory = ""; SecondCall = ""; Files = @(); AppCount = -1; Error = "" }
+try {
+    $bundleText = [System.IO.File]::ReadAllText($BundlePath)
+    $startIndex = $bundleText.LastIndexOf("Start-Wingetter")
+    . ([scriptblock]::Create($bundleText.Substring(0, $startIndex)))
+    $moduleDirectory = [string](Get-WingetterUiModuleDirectory)
+    $result.ModuleDirectory = $moduleDirectory
+    $result.SecondCall = [string](Get-WingetterUiModuleDirectory)
+    $result.Files = @(Get-ChildItem -LiteralPath $moduleDirectory -File | ForEach-Object {
+        [ordered]@{ Name = $_.Name; Sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
+    })
+    # Load the catalog in a fresh runspace, the way the diagnostics worker does.
+    $worker = [PowerShell]::Create()
+    [void]$worker.AddScript({
+        param($dir)
+        . (Join-Path $dir "Wingetter.Common.ps1")
+        . (Join-Path $dir "Wingetter.Catalog.ps1")
+        $appTotal = 0
+        foreach ($category in $Script:SoftwareDatabase.Keys) { $appTotal += @($Script:SoftwareDatabase[$category]).Count }
+        $appTotal
+    }).AddArgument($moduleDirectory)
+    $result.AppCount = [int](@($worker.Invoke())[-1])
+    $worker.Dispose()
+} catch {
+    $result.Error = $_.Exception.Message
+}
+ConvertTo-Json -InputObject $result -Depth 5 | Set-Content -LiteralPath $ResultPath -Encoding UTF8
+'@
+    Set-Content -LiteralPath $harnessPath -Value $harnessText -Encoding UTF8
+
+    $savedTemp = $env:TEMP
+    $savedTmp = $env:TMP
+    $savedModulePath = $env:PSModulePath
+    try {
+        $env:TEMP = $harnessTempDir
+        $env:TMP = $harnessTempDir
+        Remove-Item Env:PSModulePath -ErrorAction SilentlyContinue
+        $windowsPowerShell = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
+        & $windowsPowerShell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $harnessPath -BundlePath $bundlePath -ResultPath $resultPath | Out-Null
+    } finally {
+        $env:TEMP = $savedTemp
+        $env:TMP = $savedTmp
+        $env:PSModulePath = $savedModulePath
+    }
+
+    try {
+        if (!(Test-Path -LiteralPath $resultPath)) {
+            Write-Host "Bundle module harness wrote no result." -ForegroundColor Red
+            exit 1
+        }
+        $harnessResult = Get-Content -LiteralPath $resultPath -Raw | ConvertFrom-Json
+        if (![string]::IsNullOrWhiteSpace([string]$harnessResult.Error)) {
+            Write-Host "Bundle could not give its workers a module folder: $($harnessResult.Error)" -ForegroundColor Red
+            exit 1
+        }
+        $moduleDirectory = [string]$harnessResult.ModuleDirectory
+        if (!$moduleDirectory.StartsWith($harnessTempDir, [System.StringComparison]::OrdinalIgnoreCase)) {
+            Write-Host "Bundle module folder '$moduleDirectory' is not under the session temp folder." -ForegroundColor Red
+            exit 1
+        }
+        if ([string]$harnessResult.SecondCall -ne $moduleDirectory) {
+            Write-Host "Bundle unpacked its modules twice ('$moduleDirectory', then '$($harnessResult.SecondCall)')." -ForegroundColor Red
+            exit 1
+        }
+        $unpackedHashes = @{}
+        foreach ($file in @($harnessResult.Files | ForEach-Object { $_ })) { $unpackedHashes[[string]$file.Name] = [string]$file.Sha256 }
+        $moduleProblems = @()
+        foreach ($module in $expectedModules) {
+            $sourceHash = (Get-FileHash -LiteralPath (Join-Path $repoRoot "src\$module") -Algorithm SHA256).Hash
+            if (!$unpackedHashes.ContainsKey($module)) {
+                $moduleProblems += "$module missing"
+            } elseif ($unpackedHashes[$module] -ne $sourceHash) {
+                $moduleProblems += "$module differs from src"
+            }
+        }
+        if ($moduleProblems.Count -gt 0) {
+            Write-Host ("Bundle module folder is wrong: " + ($moduleProblems -join ", ")) -ForegroundColor Red
+            exit 1
+        }
+        $catalogObject = [System.IO.File]::ReadAllText((Join-Path $repoRoot "catalog\winget.json")) | ConvertFrom-Json
+        $expectedApps = 0
+        foreach ($category in @($catalogObject.categories | ForEach-Object { $_ })) { $expectedApps += @($category.apps | ForEach-Object { $_ }).Count }
+        if ([int]$harnessResult.AppCount -ne $expectedApps) {
+            Write-Host "A worker loaded $($harnessResult.AppCount) apps from the bundle module folder, expected $expectedApps." -ForegroundColor Red
+            exit 1
+        }
+    } finally {
+        Remove-Item -LiteralPath $harnessRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
+    Write-Host "Bundle validation passed ($($expectedModules.Count) modules, $($bundle.Length) bytes, worker modules unpack for the exe)."
 } finally {
     if (Test-Path $bundlePath) { Remove-Item -Path $bundlePath -Force -ErrorAction SilentlyContinue }
 }

@@ -362,7 +362,63 @@ function Get-WingetterUiModuleDirectory {
         if ($downloaded.Count -gt 0) { return [string]$downloaded[0].FullName }
     }
 
+    $embeddedModules = Get-Variable -Name WingetterEmbeddedModuleFiles -ErrorAction SilentlyContinue
+    if ($embeddedModules -and $embeddedModules.Value -is [System.Collections.IDictionary] -and $embeddedModules.Value.Count -gt 0) {
+        return (Expand-WingetterEmbeddedModuleDirectory -Modules $embeddedModules.Value)
+    }
+
     throw "Could not locate Wingetter module directory for background operation worker."
+}
+
+function Expand-WingetterEmbeddedModuleDirectory {
+    # Wingetter.exe has no src\ folder beside it, but the background workers need
+    # module files to dot-source. The bundle carries every module gzip-compressed,
+    # so they're unpacked once per session into the user's temp folder, laid out
+    # like the repo so Get-WingetterRootPath in a worker finds catalog\winget.json.
+    param([System.Collections.IDictionary]$Modules)
+
+    $cached = Get-Variable -Name WingetterExpandedModuleDirectory -Scope Script -ErrorAction SilentlyContinue
+    if ($cached -and ![string]::IsNullOrWhiteSpace([string]$cached.Value) -and
+        (Test-Path -LiteralPath (Join-Path ([string]$cached.Value) "Wingetter.WinGet.ps1"))) {
+        try { [System.IO.Directory]::SetLastWriteTimeUtc((Split-Path -Parent ([string]$cached.Value)), [DateTime]::UtcNow) } catch {}
+        return [string]$cached.Value
+    }
+
+    $parentDir = Join-Path $env:TEMP "Wingetter"
+    $sessionRoot = Join-Path $parentDir ("exe-" + [System.Guid]::NewGuid().ToString("N").Substring(0, 8))
+    $moduleDir = Join-Path $sessionRoot "src"
+    $catalogDir = Join-Path $sessionRoot "catalog"
+    New-Item -ItemType Directory -Path $moduleDir, $catalogDir -Force | Out-Null
+
+    foreach ($moduleName in @($Modules.Keys)) {
+        $compressedStream = New-Object System.IO.MemoryStream (, [Convert]::FromBase64String([string]$Modules[$moduleName]))
+        $gzipStream = New-Object System.IO.Compression.GZipStream ($compressedStream, [System.IO.Compression.CompressionMode]::Decompress)
+        $moduleStream = New-Object System.IO.MemoryStream
+        try {
+            $gzipStream.CopyTo($moduleStream)
+            [System.IO.File]::WriteAllBytes((Join-Path $moduleDir ([string]$moduleName)), $moduleStream.ToArray())
+        } finally {
+            $gzipStream.Dispose()
+            $compressedStream.Dispose()
+            $moduleStream.Dispose()
+        }
+    }
+
+    $catalogJson = Get-WingetterEmbeddedCatalogJson
+    if (![string]::IsNullOrWhiteSpace($catalogJson)) {
+        [System.IO.File]::WriteAllText((Join-Path $catalogDir "winget.json"), $catalogJson, (New-Object System.Text.UTF8Encoding $false))
+    }
+
+    # Folders from earlier sessions are removed once they're a day old.
+    try {
+        $staleBefore = [DateTime]::UtcNow.AddDays(-1)
+        Get-ChildItem -LiteralPath $parentDir -Directory -Filter "exe-*" -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -ne $sessionRoot -and $_.LastWriteTimeUtc -lt $staleBefore } |
+            ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
+    } catch {}
+
+    $Script:WingetterExpandedModuleDirectory = $moduleDir
+    return $moduleDir
 }
 
 function Start-WingetterOperationWorker {
