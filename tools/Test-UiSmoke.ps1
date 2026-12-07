@@ -164,6 +164,13 @@ if ($failures.Count -eq 0) {
             if ($screenshots.Count -lt 14) {
                 Add-Failure "UI smoke captured $($screenshots.Count) screenshots; expected at least 14."
             }
+
+            $keystrokeMs = [long[]]@($result[0].SearchKeystrokeMs)
+            if ($keystrokeMs.Count -lt 5) {
+                Add-Failure "UI smoke timed $($keystrokeMs.Count) search keystrokes; expected the typed query."
+            } else {
+                Write-Host ("Search keystrokes (ms, filter plus layout): {0}" -f ($keystrokeMs -join ", "))
+            }
         }
     } catch {
         Add-Failure "UI smoke validation threw: $($_.Exception.Message)"

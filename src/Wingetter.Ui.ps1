@@ -1467,6 +1467,52 @@ function Test-WingetterUiSmokeBaseline {
     )
 }
 
+function Test-WingetterUiSmokeSearchResults {
+    param(
+        [hashtable]$Ui,
+        [string]$Query
+    )
+
+    # Every card must show exactly its matching rows, best score first and in
+    # catalog order within a score, whatever the filter decided not to re-stack.
+    $shownTotal = 0
+    foreach ($cat in $Ui["Categories"]) {
+        $entryByBorder = @{}
+        $expectedShown = 0
+        foreach ($appEntry in $cat["Apps"]) {
+            $entryByBorder[[System.Runtime.CompilerServices.RuntimeHelpers]::GetHashCode($appEntry["Border"])] = $appEntry
+            if ([int]$appEntry["SearchScore"] -gt 0) { $expectedShown++ }
+        }
+
+        $shownRows = 0
+        $previousScore = [int]::MaxValue
+        $previousIndex = -1
+        foreach ($child in $cat["AppsStack"].Children) {
+            if ($child.Visibility -ne [System.Windows.Visibility]::Visible) { continue }
+            $shownRows++
+            $appEntry = $entryByBorder[[System.Runtime.CompilerServices.RuntimeHelpers]::GetHashCode($child)]
+            if ($null -eq $appEntry) {
+                Add-WingetterUiSmokeFailure -Ui $Ui -Message "Search '$Query' left an unknown row in a category card."
+                continue
+            }
+            $score = [int]$appEntry["SearchScore"]
+            $catalogIndex = [int]$appEntry["OriginalIndex"]
+            if ($score -le 0) {
+                Add-WingetterUiSmokeFailure -Ui $Ui -Message "Search '$Query' shows '$($appEntry["WingetId"])', which does not match."
+            } elseif ($score -gt $previousScore -or ($score -eq $previousScore -and $catalogIndex -lt $previousIndex)) {
+                Add-WingetterUiSmokeFailure -Ui $Ui -Message "Search '$Query' lists '$($appEntry["WingetId"])' out of rank order."
+            }
+            $previousScore = $score
+            $previousIndex = $catalogIndex
+        }
+        if ($shownRows -ne $expectedShown) {
+            Add-WingetterUiSmokeFailure -Ui $Ui -Message "Search '$Query' shows $shownRows rows in a card that has $expectedShown matches."
+        }
+        $shownTotal += $shownRows
+    }
+    return $shownTotal
+}
+
 function Invoke-WingetterUiSmokeButtonClick {
     param(
         [hashtable]$Ui,
@@ -2717,65 +2763,128 @@ function Show-WinGetInstallerGUI {
     # ========================================================
     # FILTER LOGIC - search
     # ========================================================
+    # Normalized source/scope/state search text, keyed by the handful of state
+    # combinations that exist, so a keystroke never rebuilds it per app.
+    $ui["SearchStateTextCache"] = @{}
     $ApplyFilter = {
+        # A direct call supersedes a keystroke that is still waiting on the debounce.
+        if ($ui["SearchDebounceTimer"]) { $ui["SearchDebounceTimer"].Stop() }
         $searchText = $SearchBox.Text.Trim()
+        [string[]]$searchTokens = ConvertTo-WingetterSearchTokens -Query $searchText
+        $hasSearchTokens = ($searchTokens.Count -gt 0)
         $visCount = 0
         $inUpdateMode = $ui["IsUpdateMode"]
+        $updateOnly = [bool]$ui["UpdateOnlyMode"]
+        $installedIds = $ui["InstalledIds"]
+        $pinnedIds = $ui["PinnedIds"]
+        $stateTextCache = $ui["SearchStateTextCache"]
+        $defaultSourceName = [string]$ui["PackageSource"].Name
+        $shownState = [System.Windows.Visibility]::Visible
+        $hiddenState = [System.Windows.Visibility]::Collapsed
+        $updateSort = if ($searchText -eq "" -and $inUpdateMode) { [string]$UpdateSortCombo.SelectedItem } else { "" }
 
         foreach ($cat in $ui["Categories"]) {
-            $catVisible = 0
-            foreach ($appEntry in $cat["Apps"]) {
-                $packageId = [string]$appEntry["WingetId"]
-                $installedRecord = if ($ui["InstalledIds"].ContainsKey($packageId)) { $ui["InstalledIds"][$packageId] } else { $null }
-                $groups = if ($ui["SearchGroupsById"].ContainsKey($packageId)) { [string[]]$ui["SearchGroupsById"][$packageId].ToArray([string]) } else { @() }
-                $score = Get-WingetterSearchScore `
-                    -Query $searchText `
-                    -Name ([string]$appEntry["Name"]) `
-                    -WingetId $packageId `
-                    -Category ([string]$appEntry["Category"]) `
-                    -Groups $groups `
-                    -Source $(if ($installedRecord) { [string]$installedRecord.Source } else { Get-WingetterPackageCatalogSourceName -App $appEntry -DefaultSource $ui["PackageSource"].Name }) `
-                    -Scope $(if ($installedRecord) { [string]$installedRecord.Scope } else { "" }) `
-                    -IsInstalled ([bool]$installedRecord) `
-                    -IsPinned ($ui["PinnedIds"].ContainsKey($packageId)) `
-                    -IsUpdateAvailable $(if ($installedRecord) { [bool]$installedRecord.IsUpdateAvailable } else { $false })
-                $appEntry["SearchScore"] = $score
-                $nameMatch = ($searchText -eq "") -or ($score -gt 0)
-                # In update mode, also require the app to be installed
-                if ($inUpdateMode -and -not $ui["InstalledIds"].ContainsKey($packageId)) { $nameMatch = $false }
-                if ($inUpdateMode -and $ui["UpdateOnlyMode"] -and $ui["InstalledIds"].ContainsKey($packageId) -and -not [bool]$installedRecord.IsUpdateAvailable) { $nameMatch = $false }
-                if ($nameMatch) {
-                    $appEntry["Border"].Visibility = [System.Windows.Visibility]::Visible
-                    $catVisible++
-                    $visCount++
-                } else {
-                    $appEntry["Border"].Visibility = [System.Windows.Visibility]::Collapsed
+            $catApps = $cat["Apps"]
+
+            if ($hasSearchTokens) {
+                foreach ($appEntry in $catApps) {
+                    $packageId = [string]$appEntry["WingetId"]
+                    $isPinned = $pinnedIds.ContainsKey($packageId)
+                    $installedRecord = if ($installedIds.ContainsKey($packageId)) { $installedIds[$packageId] } else { $null }
+                    if ($installedRecord) {
+                        $stateSource = [string]$installedRecord.Source
+                        $stateScope = [string]$installedRecord.Scope
+                        $stateUpdate = [bool]$installedRecord.IsUpdateAvailable
+                        $stateKey = "1|$stateSource|$stateScope|$stateUpdate|$isPinned"
+                    } else {
+                        $stateSource = [string]$appEntry["Source"]
+                        if ([string]::IsNullOrWhiteSpace($stateSource)) { $stateSource = $defaultSourceName }
+                        $stateScope = ""
+                        $stateUpdate = $false
+                        $stateKey = "0|$stateSource|||$isPinned"
+                    }
+                    if (!$stateTextCache.ContainsKey($stateKey)) {
+                        $stateTextCache[$stateKey] = Get-WingetterSearchStateText -Source $stateSource -Scope $stateScope -IsInstalled ([bool]$installedRecord) -IsPinned $isPinned -IsUpdateAvailable $stateUpdate
+                    }
+                    $appEntry["SearchStateText"] = $stateTextCache[$stateKey]
                 }
             }
-            if ($cat["AppsStack"]) {
-                $orderedEntries = if ($searchText -ne "") {
-                    @($cat["Apps"] | Sort-Object @{ Expression = { -[int]$_["SearchScore"] } }, @{ Expression = { [int]$_["OriginalIndex"] } })
-                } elseif ($inUpdateMode -and $UpdateSortCombo.SelectedItem -eq "Installed Version") {
-                    @($cat["Apps"] | Sort-Object @{ Expression = {
+            [void](Invoke-WingetterSearchScoring -Tokens $searchTokens -Entries $catApps)
+
+            $catVisible = 0
+            foreach ($appEntry in $catApps) {
+                $isShown = ([int]$appEntry["SearchScore"] -gt 0)
+                if ($isShown -and $inUpdateMode) {
+                    # In update mode, also require the app to be installed
+                    $packageId = [string]$appEntry["WingetId"]
+                    if (-not $installedIds.ContainsKey($packageId)) { $isShown = $false }
+                    elseif ($updateOnly -and -not [bool]$installedIds[$packageId].IsUpdateAvailable) { $isShown = $false }
+                }
+                $appEntry["IsShown"] = $isShown
+                $appBorder = $appEntry["Border"]
+                if ($isShown) {
+                    if ($appBorder.Visibility -ne $shownState) { $appBorder.Visibility = $shownState }
+                    $catVisible++
+                    $visCount++
+                } elseif ($appBorder.Visibility -ne $hiddenState) {
+                    $appBorder.Visibility = $hiddenState
+                }
+            }
+
+            # Re-stacking a card detaches and re-attaches every row, which is the
+            # expensive part of a keystroke. Hidden rows can sit anywhere, so only
+            # re-stack when the rows on screen are out of order.
+            $appsStack = $cat["AppsStack"]
+            if ($appsStack -and $catVisible -gt 0) {
+                if ($updateSort -eq "Installed Version") {
+                    $orderedEntries = @($catApps | Sort-Object @{ Expression = {
                         $wid = [string]$_["WingetId"]
                         if ($ui["InstalledIds"].ContainsKey($wid)) { [string]$ui["InstalledIds"][$wid].InstalledVersion } else { "" }
                     } })
-                } elseif ($inUpdateMode -and $UpdateSortCombo.SelectedItem -eq "Name") {
-                    @($cat["Apps"] | Sort-Object @{ Expression = { [string]$_["Name"] } })
+                } elseif ($updateSort -eq "Name") {
+                    $orderedEntries = @($catApps | Sort-Object @{ Expression = { [string]$_["Name"] } })
                 } else {
-                    @($cat["Apps"] | Sort-Object @{ Expression = { [int]$_["OriginalIndex"] } })
+                    # Best score first, catalog order within a score. A card's rows are
+                    # stored in catalog order, so the row position is packed into the
+                    # low digits of one sortable key. (The two-array Array.Sort overload
+                    # sorts a converted copy of the items here and leaves them unsorted.)
+                    $appCount = $catApps.Count
+                    $sortKeys = New-Object 'long[]' $appCount
+                    for ($i = 0; $i -lt $appCount; $i++) {
+                        $sortKeys[$i] = ([long]100000 * -[int]$catApps[$i]["SearchScore"]) + $i
+                    }
+                    [Array]::Sort($sortKeys)
+                    $orderedEntries = New-Object 'object[]' $appCount
+                    for ($i = 0; $i -lt $appCount; $i++) {
+                        $orderedEntries[$i] = $catApps[[int]((($sortKeys[$i] % 100000) + 100000) % 100000)]
+                    }
                 }
-                $cat["AppsStack"].Children.Clear()
+
+                $shownOrder = New-Object System.Collections.Generic.List[object]
                 foreach ($entry in $orderedEntries) {
-                    [void]$cat["AppsStack"].Children.Add($entry["Border"])
+                    if ($entry["IsShown"]) { $shownOrder.Add($entry["Border"]) }
+                }
+                $stackChildren = $appsStack.Children
+                $inOrder = ($stackChildren.Count -eq $orderedEntries.Count)
+                if ($inOrder) {
+                    $position = 0
+                    foreach ($child in $stackChildren) {
+                        if ($child.Visibility -ne $shownState) { continue }
+                        if ($position -ge $shownOrder.Count -or -not [object]::ReferenceEquals($child, $shownOrder[$position])) { $inOrder = $false; break }
+                        $position++
+                    }
+                    if ($position -ne $shownOrder.Count) { $inOrder = $false }
+                }
+                if (-not $inOrder) {
+                    $stackChildren.Clear()
+                    foreach ($entry in $orderedEntries) {
+                        [void]$stackChildren.Add($entry["Border"])
+                    }
                 }
             }
-            if ($inUpdateMode) {
-                # In update mode, cards are always visible (flat layout), visibility driven by apps
-                $cat["Card"].Visibility = if ($catVisible -gt 0) { [System.Windows.Visibility]::Visible } else { [System.Windows.Visibility]::Collapsed }
-            } else {
-                $cat["Card"].Visibility = if ($catVisible -gt 0) { [System.Windows.Visibility]::Visible } else { [System.Windows.Visibility]::Collapsed }
-            }
+
+            $cardState = if ($catVisible -gt 0) { $shownState } else { $hiddenState }
+            if ($cat["Card"].Visibility -ne $cardState) { $cat["Card"].Visibility = $cardState }
         }
 
         $total = if ($inUpdateMode) { $ui["InstalledIds"].Count } else { $ui["TotalApps"] }
@@ -3533,8 +3642,12 @@ function Show-WinGetInstallerGUI {
 
             # Track for filtering
             $appSourceName = Get-WingetterPackageCatalogSourceName -App $app -DefaultSource $ui["PackageSource"].Name
+            $appPackageId = [string]$app.WingetId
+            [string[]]$appSearchGroups = if ($ui["SearchGroupsById"].ContainsKey($appPackageId)) { $ui["SearchGroupsById"][$appPackageId].ToArray([string]) } else { @() }
             [void]$catData["Apps"].Add(@{
                 Border = $appBorder; Name = $app.Name; WingetId = $app.WingetId; Source = $appSourceName; Category = $category; OriginalIndex = $appNum; SearchScore = 0
+                SearchIndex = New-WingetterSearchIndex -Name ([string]$app.Name) -WingetId $appPackageId -Category ([string]$category) -Groups $appSearchGroups
+                SearchStateText = ""
             })
         }
 
@@ -3808,9 +3921,24 @@ function Show-WinGetInstallerGUI {
         $SearchBorder.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString($t["SearchBorder"])
         $SearchBorder.BorderThickness = [System.Windows.Thickness]::new(1)
     }.GetNewClosure())
+    # Typing waits for a short pause so a burst of keystrokes filters once and the
+    # box never falls behind the keyboard. Anything that sets the text without
+    # keyboard focus (Clear buttons, mode switches, automation) filters right away.
+    $searchDebounceTimer = New-Object System.Windows.Threading.DispatcherTimer
+    $searchDebounceTimer.Interval = [TimeSpan]::FromMilliseconds(120)
+    $ui["SearchDebounceTimer"] = $searchDebounceTimer
+    $searchDebounceTimer.Add_Tick({
+        $ui["SearchDebounceTimer"].Stop()
+        & $ApplyFilter
+    }.GetNewClosure())
     $SearchBox.Add_TextChanged({
         $SearchPlaceholder.Visibility = if ($SearchBox.Text.Length -gt 0) { "Collapsed" } else { "Visible" }
-        & $ApplyFilter
+        if ($SearchBox.IsKeyboardFocusWithin) {
+            $ui["SearchDebounceTimer"].Stop()
+            $ui["SearchDebounceTimer"].Start()
+        } else {
+            & $ApplyFilter
+        }
     }.GetNewClosure())
     $ClearSearchBtn.Add_Click({ $SearchBox.Clear(); $SearchBox.Focus() | Out-Null }.GetNewClosure())
     $EmptyStateClearBtn.Add_Click({ $SearchBox.Clear(); $SearchBox.Focus() | Out-Null }.GetNewClosure())
@@ -6540,6 +6668,41 @@ function Show-WinGetInstallerGUI {
         if ($ui["InstalledIds"].Count -eq 0) {
             Add-WingetterUiSmokeFailure -Ui $ui -Message "Smoke fixture did not populate installed package records."
         }
+
+        # Type a query one character at a time: each keystroke has to filter,
+        # rank and lay out the whole catalog well inside a typing rhythm.
+        $searchClock = New-Object System.Diagnostics.Stopwatch
+        $ui["SmokeSearchTimings"] = New-Object System.Collections.Generic.List[long]
+        $typedQuery = ""
+        foreach ($typedChar in "microsoft".ToCharArray()) {
+            $typedQuery += $typedChar
+            $searchClock.Restart()
+            $SearchBox.Text = $typedQuery
+            $Window.UpdateLayout()
+            $searchClock.Stop()
+            $ui["SmokeSearchTimings"].Add($searchClock.ElapsedMilliseconds)
+            $shownMatches = Test-WingetterUiSmokeSearchResults -Ui $ui -Query $typedQuery
+            $expectedCountText = if ($shownMatches -eq 1) { "1 match" } else { "$shownMatches matches" }
+            if ($VisibleCountText.Text -ne $expectedCountText) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "Search '$typedQuery' reports '$($VisibleCountText.Text)' with $shownMatches rows on screen."
+            }
+        }
+        if ($shownMatches -lt 1) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Search 'microsoft' matched nothing in the catalog."
+        }
+        $sortedSearchTimings = $ui["SmokeSearchTimings"].ToArray()
+        [Array]::Sort($sortedSearchTimings)
+        $medianSearchMs = $sortedSearchTimings[[int][math]::Floor($sortedSearchTimings.Length / 2)]
+        if ($medianSearchMs -gt 400) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Search takes $medianSearchMs ms per keystroke (median of $($sortedSearchTimings.Length)); the budget is 400 ms."
+        }
+        $SearchBox.Clear()
+        $Window.UpdateLayout()
+        $restoredRows = Test-WingetterUiSmokeSearchResults -Ui $ui -Query ""
+        if ($restoredRows -ne [int]$ui["TotalApps"]) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Clearing the search restored $restoredRows of $($ui["TotalApps"]) catalog rows."
+        }
+
         Invoke-WingetterUiSmokeButtonClick -Ui $ui -Button $UpdateAllBtn
         [void]$Window.Dispatcher.Invoke([System.Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
         $Window.UpdateLayout()
@@ -6580,6 +6743,7 @@ function Show-WinGetInstallerGUI {
     try {
         if ($ui["OperationCancelToken"]) { $ui["OperationCancelToken"]["Cancelled"] = $true }
         if ($ui["OperationTimer"]) { $ui["OperationTimer"].Stop() }
+        if ($ui["SearchDebounceTimer"]) { $ui["SearchDebounceTimer"].Stop() }
         if ($ui["OperationWorker"]) { & $DisposeOperationWorker $ui["OperationWorker"] }
     } catch {}
 
@@ -6590,6 +6754,7 @@ function Show-WinGetInstallerGUI {
         return [PSCustomObject]@{
             OutputPath  = [string]$ui["SmokeOutputPath"]
             Screenshots = [string[]]$ui["SmokeScreenshots"].ToArray()
+            SearchKeystrokeMs = [long[]]$ui["SmokeSearchTimings"].ToArray()
         }
     }
 }

@@ -111,8 +111,114 @@ function ConvertFrom-WingetterGroupsJson {
 function ConvertTo-WingetterSearchText {
     param([string[]]$Values)
 
-    $joined = (@($Values) | Where-Object { ![string]::IsNullOrWhiteSpace([string]$_) }) -join " "
+    $parts = New-Object System.Collections.Generic.List[string]
+    foreach ($value in @($Values)) {
+        if (![string]::IsNullOrWhiteSpace([string]$value)) { $parts.Add([string]$value) }
+    }
+    $joined = $parts -join " "
     return (($joined.ToLowerInvariant() -replace '[^a-z0-9]+', ' ') -replace '\s+', ' ').Trim()
+}
+
+# Search runs on every keystroke over the whole catalog, so the normalized text
+# for each app is built once here and scoring never calls back into a function
+# per app. Every text field is lowercase a-z0-9 words joined by single spaces.
+function New-WingetterSearchIndex {
+    param(
+        [string]$Name,
+        [string]$WingetId,
+        [string]$Category = "",
+        [string[]]$Groups = @()
+    )
+
+    $publisher = ""
+    if ($WingetId -match '^(?<publisher>[^.]+)\.') { $publisher = $Matches.publisher }
+
+    $index = @{
+        NameText      = $Name
+        IdText        = "$WingetId " + ($WingetId -replace '[.\-_]', ' ')
+        CategoryText  = $Category
+        GroupText     = ($Groups -join " ")
+        PublisherText = $publisher
+    }
+    # This runs once per catalog app while the window is built, so the fields are
+    # normalized inline (same rule as ConvertTo-WingetterSearchText) instead of
+    # through five more function calls per app.
+    $fields = New-Object System.Collections.Generic.List[string]
+    foreach ($fieldName in @("NameText", "IdText", "CategoryText", "GroupText", "PublisherText")) {
+        $text = (([string]$index[$fieldName]).ToLowerInvariant() -replace '[^a-z0-9]+', ' ').Trim()
+        $index[$fieldName] = $text
+        if ($text.Length -gt 0) { $fields.Add($text) }
+    }
+    $index["StaticText"] = $fields -join " "
+    return $index
+}
+
+function Get-WingetterSearchStateText {
+    param(
+        [string]$Source = "",
+        [string]$Scope = "",
+        [bool]$IsInstalled = $false,
+        [bool]$IsPinned = $false,
+        [bool]$IsUpdateAvailable = $false
+    )
+
+    $terms = @($Source, $Scope)
+    if ($IsInstalled) { $terms += "installed" }
+    if ($IsPinned) { $terms += "pinned pin" }
+    if ($IsUpdateAvailable) { $terms += "update available upgrade" }
+    return ConvertTo-WingetterSearchText -Values $terms
+}
+
+function ConvertTo-WingetterSearchTokens {
+    param([string]$Query)
+
+    $normalized = ConvertTo-WingetterSearchText -Values @($Query)
+    if ($normalized.Length -eq 0) { return , ([string[]]@()) }
+    return , ([string[]]$normalized.Split([char]' '))
+}
+
+# Scores every entry in one call and returns how many matched. Each entry is a
+# hashtable carrying SearchIndex (New-WingetterSearchIndex) and SearchStateText
+# (Get-WingetterSearchStateText); SearchScore is written back, 0 for no match.
+# Tokens never contain spaces, so a token is in the joined text exactly when it
+# is in one of the fields.
+function Invoke-WingetterSearchScoring {
+    param(
+        [string[]]$Tokens = @(),
+        [object]$Entries
+    )
+
+    $matchCount = 0
+    if ($null -eq $Tokens -or $Tokens.Count -eq 0) {
+        foreach ($entry in $Entries) {
+            $entry["SearchScore"] = 1
+            $matchCount++
+        }
+        return $matchCount
+    }
+
+    foreach ($entry in $Entries) {
+        $index = $entry["SearchIndex"]
+        $stateText = [string]$entry["SearchStateText"]
+        $staticText = [string]$index["StaticText"]
+        $nameText = [string]$index["NameText"]
+        $score = 0
+        foreach ($token in $Tokens) {
+            if (!$staticText.Contains($token) -and !$stateText.Contains($token)) { $score = 0; break }
+            if ($nameText -eq $token) { $score += 90 }
+            elseif ($nameText.StartsWith($token)) { $score += 70 }
+            elseif ($nameText.Contains($token)) { $score += 50 }
+            elseif (([string]$index["IdText"]).Contains($token)) { $score += 42 }
+            elseif (([string]$index["PublisherText"]).Contains($token)) { $score += 34 }
+            elseif (([string]$index["CategoryText"]).Contains($token)) { $score += 28 }
+            elseif (([string]$index["GroupText"]).Contains($token)) { $score += 24 }
+            elseif ($stateText.Contains($token)) { $score += 16 }
+            else { $score += 5 }
+        }
+        $entry["SearchScore"] = $score
+        if ($score -gt 0) { $matchCount++ }
+    }
+    return $matchCount
 }
 
 function Get-WingetterSearchScore {
@@ -129,41 +235,14 @@ function Get-WingetterSearchScore {
         [bool]$IsUpdateAvailable = $false
     )
 
-    if ([string]::IsNullOrWhiteSpace($Query)) { return 1 }
-
-    $tokens = @((ConvertTo-WingetterSearchText -Values @($Query)) -split '\s+' | Where-Object { $_ })
-    if ($tokens.Count -eq 0) { return 1 }
-
-    $publisher = ""
-    if ($WingetId -match '^(?<publisher>[^.]+)\.') { $publisher = $matches.publisher }
-    $stateTerms = @()
-    if ($IsInstalled) { $stateTerms += "installed" }
-    if ($IsPinned) { $stateTerms += "pinned pin" }
-    if ($IsUpdateAvailable) { $stateTerms += "update available upgrade" }
-
-    $nameText = ConvertTo-WingetterSearchText -Values @($Name)
-    $idText = ConvertTo-WingetterSearchText -Values @($WingetId, ($WingetId -replace '[.\-_]', ' '))
-    $categoryText = ConvertTo-WingetterSearchText -Values @($Category)
-    $groupText = ConvertTo-WingetterSearchText -Values $Groups
-    $publisherText = ConvertTo-WingetterSearchText -Values @($publisher)
-    $stateText = ConvertTo-WingetterSearchText -Values @($Source, $Scope, $stateTerms)
-    $allText = ConvertTo-WingetterSearchText -Values @($nameText, $idText, $categoryText, $groupText, $publisherText, $stateText)
-
-    $score = 0
-    foreach ($token in $tokens) {
-        if (!$allText.Contains($token)) { return 0 }
-        if ($nameText -eq $token) { $score += 90; continue }
-        if ($nameText.StartsWith($token)) { $score += 70; continue }
-        if ($nameText.Contains($token)) { $score += 50; continue }
-        if ($idText.Contains($token)) { $score += 42; continue }
-        if ($publisherText.Contains($token)) { $score += 34; continue }
-        if ($categoryText.Contains($token)) { $score += 28; continue }
-        if ($groupText.Contains($token)) { $score += 24; continue }
-        if ($stateText.Contains($token)) { $score += 16; continue }
-        $score += 5
+    [string[]]$tokens = ConvertTo-WingetterSearchTokens -Query $Query
+    $entry = @{
+        SearchIndex     = New-WingetterSearchIndex -Name $Name -WingetId $WingetId -Category $Category -Groups $Groups
+        SearchStateText = Get-WingetterSearchStateText -Source $Source -Scope $Scope -IsInstalled $IsInstalled -IsPinned $IsPinned -IsUpdateAvailable $IsUpdateAvailable
+        SearchScore     = 0
     }
-
-    return $score
+    [void](Invoke-WingetterSearchScoring -Tokens $tokens -Entries @($entry))
+    return [int]$entry["SearchScore"]
 }
 
 $catalog = $null
