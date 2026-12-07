@@ -1,6 +1,6 @@
 # Wingetter
 
-A powerful PowerShell GUI application for discovering, selecting, and bulk installing Windows software using [Windows Package Manager (winget)](https://learn.microsoft.com/en-us/windows/package-manager/winget/). Think Ninite, but with 765 apps and full winget integration.
+A PowerShell GUI for picking Windows software and installing it in bulk with [Windows Package Manager (winget)](https://learn.microsoft.com/en-us/windows/package-manager/winget/). Think Ninite, but with 765 apps and full winget integration.
 
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1+-blue?logo=powershell&logoColor=white)
 ![Version](https://img.shields.io/badge/version-v6.2.2-blue)
@@ -18,60 +18,66 @@ A powerful PowerShell GUI application for discovering, selecting, and bulk insta
   <sub><em>If this project helps you, a coffee helps me keep working on it.</em></sub>
 </p>
 
----
-
-
 ![Screenshot](screenshot.png)
 
 ## Quick Launch
 
 [**Download Wingetter.exe**](https://github.com/SysAdminDoc/Wingetter/releases/latest/download/Wingetter.exe) from the latest release, or grab [`Wingetter.ps1`](https://github.com/SysAdminDoc/Wingetter/blob/main/Wingetter.ps1) if you'd rather run the plain script.
 
-It's one file either way, so open it and take a look before you run it. Double-click the `.exe`, or right-click `Wingetter.ps1` and choose **Run with PowerShell**. The script fetches its own modules from GitHub and checks each one's SHA256 against the hashes baked into the launcher, so a tampered download won't load. No installation required.
-
----
+It's one file either way, so open it and take a look before you run it. Double-click the `.exe`, or right-click `Wingetter.ps1` and choose **Run with PowerShell**. The script fetches its own modules from GitHub and checks each one's SHA256 against the hashes baked into the launcher, so a tampered download won't load. There's nothing to install.
 
 ## Features
 
-**765 applications** across **39 categories** with a polished WPF interface:
+Wingetter ships **765 applications** across **39 categories**.
 
-- **Dark / Light mode** -- defaults to dark, toggle with one click
-- **Premium discovery workspace** -- responsive search and command hierarchy, three-column catalog density, and a persistent reviewed-selection panel with per-app removal
-- **Navigation-driven workspace** -- dedicated Explore, Installed, Updates, Profiles, Policy, Diagnostics, Settings, and About pages share a persistent review queue and consistent page actions
-- **Accessible catalog navigation** -- keyboard-operable app rows, category sections, sidebar jumps, visible focus states, and screen-reader package labels
-- **Metadata-rich search** -- ranked local search across names, package IDs, categories, built-in groups, publisher-like ID tokens, installed state, source, scope, update state, and pin state
-- **Favicon icons** -- parallel-fetched from app domains with colored letter fallbacks and local caching
-- **Private icon mode** -- disable remote favicon fetches and use deterministic letter icons for restricted or privacy-sensitive networks
-- **Bulk install** -- select any combination and install them all in sequence via a responsive background worker
-- **Preflight run plan** -- review what will run, skip current/pinned/blocked/unresolved packages, and save the JSON plan with the run logs
-- **Update mode** -- toggle between Install and Update mode to upgrade already-installed apps
-- **Installed app detection** -- background scan prefers `Microsoft.WinGet.Client`, falls back to `winget list`, and caches detected versions under `%APPDATA%\Wingetter`
-- **Package trust details** -- click an app to inspect source, publisher, installed/latest version, installer type, URL, SHA256, and metadata warnings
-- **WinGet pin controls** -- inspect pin state, add standard/blocking/installed-version pins, remove pins, and opt into pinned updates
-- **Corporate source policy** -- optional allowed-source mode can block packages outside trusted sources and export `winget source add` commands, including explicit `Microsoft.Rest` private sources
-- **Silent install & auto-accept agreements** -- toggleable checkboxes for hands-free deployment
-- **Copy command** -- grab the raw `winget install` commands to clipboard
-- **Save / Load groups** -- persist custom selections as named groups for reuse
-- **Per-package install options** -- Wingetter group profiles can preserve vetted WinGet `version`, `scope`, `architecture`, `installer-type`, `locale`, `location`, and `custom` options
-- **Profile Gallery** -- browse checked-in public profiles, verify SHA256 hashes, review every package ID/source, and import only as a selection
-- **Export as PS1, Wingetter JSON, official WinGet JSON, or WinGet Configuration** -- generate standalone installer scripts, reusable Wingetter group profiles, files usable with `winget import`, or declarative `.winget` configuration files
-- **Import JSON profiles** -- load official WinGet export/import JSON, Wingetter group JSON, or simple package ID arrays
-- **10 built-in quick-select groups** -- one-click presets for common setups
-- **Category sidebar** -- quick-jump navigation panel for all 39 categories
-- **Collapsible categories** -- click any category header to collapse/expand
-- **Shift-click range selection** -- hold Shift to select a range of apps at once
-- **Enhanced tooltips** -- hover to see app name and WingetId
-- **Install log panel** -- color-coded per-app results (success/skipped/failed) with summary
-- **Structured run logs** -- per-package stdout, stderr, and JSON result records under `%APPDATA%\Wingetter\logs`; WinGet 1.29+ runs use cleaner `--no-progress` output where supported
-- **Redacted diagnostics bundle** -- export catalog/version info, recent logs, update-check summaries, migration reports, WinGet info, source and pin lists, and redacted source policy data as one support ZIP
-- **Migration reports** -- completed install/update runs create exportable Markdown or JSON reports with the preflight plan, summary counts, commands, result paths, versions, and sources
-- **Scheduled update checks** -- optional Windows scheduled task checks for available updates, respects pins/source policy/deferrals/maintenance windows, can skip metered networks, rotates logs, and never auto-installs
-- **Offline download cache** -- download selected installers in the background with `winget download`, write an offline manifest, and generate a replay script for later installer launch
-- **Toast notifications** -- Windows notification when batch install completes
-- **Splash screen** -- loading progress indicator while icons are fetched
-- **Select All / Deselect All** per category or globally
-- **WinGet auto-detection** -- checks for winget on launch, distinguishes missing/disabled/constrained/broken states, and reports stable/prerelease/old client readiness with feature gates
-- **Audited WinGet repair** -- uses App Installer registration and `Microsoft.WinGet.Client` repair with JSONL bootstrap logs instead of raw package downloads, and skips repair when policy or constrained language mode blocks success
+### Finding apps
+
+- Dark and light themes. It starts dark, and one click switches.
+- A workspace rail with Explore, Installed, Updates, Profiles, Policy, Diagnostics, Settings and About pages. They share one review queue and the same page actions.
+- A three-column catalog next to a selection panel that stays on screen, where you can drop single apps from the list you've reviewed.
+- Ranked local search over names, package IDs, categories, built-in groups and the publisher part of the ID. It also matches installed state, source, scope, update state and pin state.
+- A sidebar that jumps to any of the 39 categories, and category headers that collapse and expand when you click them.
+- Select all or clear all, per category or for everything on screen. Hold Shift and click to select a range.
+- 10 built-in groups that select a common setup in one click.
+- App rows, category sections and sidebar jumps all work from the keyboard, with visible focus states and screen-reader labels for packages.
+- Tooltips show the app name and its WingetId.
+- Favicon icons fetched in parallel from each app's domain and cached locally, with a colored letter as the fallback. Private icon mode turns the remote fetches off and uses letter icons only, for restricted or privacy-sensitive networks.
+- A splash screen shows loading progress while the icons are fetched.
+
+### Installing and updating
+
+- Select any combination of apps and a background worker installs them one after another while the window stays usable.
+- A preflight plan comes before every run. Review what will run and skip packages that are current, pinned, blocked or unresolved. The JSON plan is saved with the run logs.
+- Update mode switches from installing to upgrading the apps you already have.
+- Installed apps are detected in the background. The scan prefers `Microsoft.WinGet.Client`, falls back to `winget list`, and caches the versions it finds under `%APPDATA%\Wingetter`.
+- WinGet pin controls let you see pin state, add standard, blocking or installed-version pins, remove pins, and opt into updating pinned packages.
+- Silent install and accepting agreements are checkboxes, for hands-free deployment.
+- Wingetter group profiles can keep vetted WinGet `version`, `scope`, `architecture`, `installer-type`, `locale`, `location` and `custom` options per package.
+- An optional Windows scheduled task checks for available updates. It respects pins, source policy, deferrals and maintenance windows, can skip metered networks, rotates its logs, and never installs anything by itself.
+- The offline cache downloads the selected installers in the background with `winget download`, writes an offline manifest, and generates a replay script for launching them later.
+- A Windows notification tells you when a batch finishes.
+- Wingetter checks for winget at launch. It tells missing, disabled, constrained and broken states apart, and reports whether the client is stable, prerelease or old, along with its feature gates.
+- WinGet repair goes through App Installer registration and `Microsoft.WinGet.Client`, with JSONL bootstrap logs, instead of raw package downloads. Repair is skipped when policy or constrained language mode would block it.
+
+### Profiles, import and export
+
+- Save a selection as a named group and load it again later.
+- The Profile Gallery lists the public profiles checked into this repo. It verifies their SHA256 hashes, shows every package ID and source for review, and imports only as a selection.
+- Export a selection as a standalone PS1 installer script, a reusable Wingetter group profile, a file for `winget import`, or a declarative `.winget` configuration file.
+- Import official WinGet export or import JSON, Wingetter group JSON, or a plain array of package IDs.
+- Copy the raw `winget install` commands to the clipboard.
+
+### Trust and policy
+
+- Click an app to see its source, publisher, installed and latest version, installer type, URL, SHA256 and any metadata warnings.
+- An optional allowed-source mode blocks packages from outside your trusted sources. It can export `winget source add` commands, including explicit `Microsoft.Rest` private sources.
+
+### Logs and diagnostics
+
+- The install log panel shows a color-coded result per app (success, skipped or failed) and a summary.
+- Structured run logs go under `%APPDATA%\Wingetter\logs`, with stdout, stderr and a JSON result record per package. On WinGet 1.29+ the runs use the cleaner `--no-progress` output where it's supported.
+- The diagnostics bundle is one redacted support ZIP. It holds catalog and version info, recent logs, update-check summaries, migration reports, WinGet info, source and pin lists, and redacted source policy data.
+- A finished install or update run produces a migration report you can export as Markdown or JSON, with the preflight plan, summary counts, commands, result paths, versions and sources.
 
 ## Built-in Groups
 
@@ -117,10 +123,10 @@ Pre-configured package groups for common use cases:
 
 ## Requirements
 
-- **Windows 10 / 11**
-- **PowerShell 5.1+** (ships with Windows 10+)
-- **Windows Package Manager (winget)** -- Wingetter will detect and offer to install it if missing
-- Internet connection for package installation and icon fetching
+- Windows 10 or 11
+- PowerShell 5.1 or later (it ships with Windows 10 and up)
+- Windows Package Manager (winget). Wingetter detects it and offers to install it when it's missing.
+- An internet connection, for installing packages and fetching icons
 
 ## Usage
 
@@ -136,36 +142,37 @@ powershell -ExecutionPolicy Bypass -File "C:\Path\To\Wingetter.ps1"
 
 ### Workflow
 
-1. Launch the script -- the splash screen loads while icons are fetched
-2. Use the workspace rail to move between Explore, Installed, Updates, Profiles, Policy, Diagnostics, Settings, and About
-3. Browse categories using the sidebar or use the search bar to find apps
-4. Check the boxes for everything you want to install (Shift-click for range selection)
-5. Optionally toggle **Silent Install** and **Auto-accept Agreements**
-6. Click **Install Selected** to review the preflight plan and remove anything that should not run
-7. Start the reviewed plan and monitor results in the log panel -- color-coded per app
-8. Save your selection as a named group for next time, or export it as a standalone PS1/JSON
+1. Launch the script. A splash screen shows progress while the icons load.
+2. Use the workspace rail to move between Explore, Installed, Updates, Profiles, Policy, Diagnostics, Settings and About.
+3. Browse categories from the sidebar, or type in the search bar to find apps.
+4. Check the boxes for everything you want to install. Shift-click selects a range.
+5. Optionally turn on **Install silently when supported** and **Accept package and source agreements**.
+6. Click **Review and install** to go over the preflight plan and remove anything that shouldn't run.
+7. Start the reviewed plan and watch the results in the log panel, color-coded per app.
+8. Save the selection as a named group for next time, or export it as a standalone PS1 or JSON file.
 
-### Exporting
+### Exporting and importing
 
-**Export as WinGet Import JSON** creates an official `winget import` compatible file with `Sources`, `Packages`, and `PackageIdentifier` entries.
+**Export Selection** writes the current selection in one of four formats.
 
-**Export as Wingetter Group JSON** creates a portable Wingetter profile that can be imported back into Wingetter on any machine. It keeps legacy `PackageIds` for compatibility and adds `Packages` entries when a package carries vetted install options.
+- WinGet import JSON is an official `winget import` file with `Sources`, `Packages` and `PackageIdentifier` entries.
+- Wingetter group JSON is a portable profile you can import back into Wingetter on any machine. It keeps the legacy `PackageIds` list for compatibility and adds `Packages` entries when a package carries vetted install options.
+- PowerShell Script is a self-contained `.ps1` that installs your selected packages with no dependencies. Hand it to a coworker or drop it in your deployment pipeline. The script passes arguments as PowerShell arrays, so source names, install locations and custom installer values with spaces stay quoted correctly.
+- WinGet Configuration is a declarative `.winget` file built on `Microsoft.WinGet.DSC/WinGetPackage` resources. Validate it with `winget configure validate -f .\configuration.winget --disable-interactivity` before you apply it on another machine.
 
-**Export as PS1** generates a self-contained PowerShell script that installs your selected packages with no dependencies -- hand it to a coworker or drop it in your deployment pipeline. Generated scripts use PowerShell argument arrays so source names, install locations, and custom installer values with spaces stay quoted correctly.
+**Export report** becomes available after an install or update run and writes a migration report as Markdown or JSON. The report lists the selected packages, status counts, commands, result log paths, installed and available versions, sources, scan timestamps, and any import warnings.
 
-**Export as WinGet Configuration** creates a declarative `.winget` file using `Microsoft.WinGet.DSC/WinGetPackage` resources. Validate it with `winget configure validate -f .\configuration.winget --disable-interactivity` before applying it on another machine.
+**Diagnostics** writes a redacted support ZIP from the toolbar, and `tools\Export-DiagnosticsBundle.ps1` does the same from the command line. The bundle holds catalog and version metadata, recent `%APPDATA%\Wingetter\logs` files, update-check summaries, the latest migration report when there is one, `winget --info`, `winget source list`, `winget pin list`, and source policy exports with private REST headers redacted.
 
-**Export Report** becomes available after an install or update run and writes a migration report as Markdown or JSON. The report includes selected packages, status counts, commands, result log paths, installed/available versions, sources, scan timestamps, and import warnings when applicable.
+**Import Group** accepts official WinGet import or export JSON, Wingetter group JSON, or a plain JSON array of package IDs. Packages that aren't in the Wingetter catalog are reported and skipped. Safe package metadata such as WinGet `Version` and Wingetter `InstallOptions` is kept, with an import warning so you can review it before a run starts. Raw `Override` and arbitrary argument fields are rejected.
 
-**Diagnostics** writes a redacted support ZIP from the toolbar, or from the CLI with `tools\Export-DiagnosticsBundle.ps1`. The bundle includes catalog/version metadata, recent `%APPDATA%\Wingetter\logs` files, update-check summaries, the latest migration report when available, `winget --info`, `winget source list`, `winget pin list`, and source policy exports with private REST headers redacted.
+**Profile Gallery** opens the read-only profile index checked in at `profiles/gallery.json`. Each profile file under `profiles/gallery/` has to match its SHA256 hash, and it may hold only package IDs, names and sources plus a constrained set of safe install options. A profile is imported only after you accept the package review dialog. A gallery import selects packages in Wingetter and never starts an install or update.
 
-**Import JSON** accepts official WinGet import/export JSON, Wingetter group JSON, or a simple JSON array of package IDs. Packages not present in the Wingetter catalog are reported and skipped during selection. Safe package metadata such as WinGet `Version` plus Wingetter `InstallOptions` is preserved with an import warning so it can be reviewed before a run starts; raw `Override` / arbitrary argument fields are rejected.
+### Icons and source policy
 
-**Profile Gallery** opens the read-only checked-in profile index from `profiles/gallery.json`. Each profile file under `profiles/gallery/` must match its SHA256 hash, may contain only package IDs/names/sources plus constrained safe install options, and is imported only after the package review dialog is accepted. Gallery import selects packages in Wingetter; it never starts install or update.
+Private icon mode is stored in `%APPDATA%\Wingetter\settings.json`. Turn on **Do not download app icons** to stop all remote favicon downloads and keep the letter icons. With remote icons on, cached icons expire after the configured TTL and fetches use short timeouts, so a restricted network doesn't stall the UI.
 
-**Private icon mode** is stored in `%APPDATA%\Wingetter\settings.json`. Enable **Private icons** in the footer to disable all remote favicon downloads and keep deterministic letter icons. When remote icons are enabled, cached icons expire after the configured TTL and network fetches use short timeouts so restricted networks do not stall the UI.
-
-**Corporate source policy** is stored at `%APPDATA%\Wingetter\source-policy.json`. Enable **Corporate policy** in the footer to refuse selected packages whose source is not listed in that policy. Sources can include optional WinGet 1.29+ priority values, and **Export Sources** writes reproducible `winget source add` commands with `--priority` only when the detected WinGet version supports it. Private source headers are redacted by default; use `Export-WingetterSourcePolicy -IncludeRawHeaders` only when deliberately creating a secret-bearing policy file. `Get-WingetterSourcePolicyDrift` compares policy sources with live `winget source list` output and reports missing, extra, changed, explicit, trust, and priority drift.
+The corporate source policy is stored at `%APPDATA%\Wingetter\source-policy.json`. Turn on **Enforce trusted source policy** to refuse selected packages whose source isn't listed there. Sources can carry optional WinGet 1.29+ priority values, and **Export Sources** writes reproducible `winget source add` commands, adding `--priority` only when the detected WinGet version supports it. Private source headers are redacted by default. Use `Export-WingetterSourcePolicy -IncludeRawHeaders` only when you mean to create a policy file with secrets in it. `Get-WingetterSourcePolicyDrift` compares the policy's sources with live `winget source list` output and reports missing, extra, changed, explicit, trust and priority drift.
 
 ### Scheduled Update Checks
 
@@ -183,7 +190,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Register-UpdateWatch
 
 Update-check logs are written under `%APPDATA%\Wingetter\logs\update-checks`.
 
-Update policy is stored at `%APPDATA%\Wingetter\update-policy.json` or passed with `-UpdatePolicyPath`. The policy supports global `GlobalNotBeforeUtc`, `MaxDeferrals`, local maintenance windows, and per-package `PackagePolicies` with `PackageId`, `NotBeforeUtc`, `MaxDeferrals`, and `DeferralCount`. Deferred and outside-window updates are logged in the check result; Wingetter still only reports updates and never auto-installs them.
+Update policy is stored at `%APPDATA%\Wingetter\update-policy.json` or passed with `-UpdatePolicyPath`. It supports a global `GlobalNotBeforeUtc` and `MaxDeferrals`, local maintenance windows, and per-package `PackagePolicies` with `PackageId`, `NotBeforeUtc`, `MaxDeferrals` and `DeferralCount`. Updates that are deferred or fall outside a window are logged in the check result. Wingetter only reports updates and never installs them by itself.
 
 ### Offline Download Cache
 
@@ -193,21 +200,21 @@ Use **Download Cache** in the toolbar, or run:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Invoke-OfflineCache.ps1 -PackageId Google.Chrome,Mozilla.Firefox -AcceptAgreements
 ```
 
-The cache folder contains `offline-manifest.json`, per-package download metadata, and `install-offline.ps1`. The manifest records each cached installer's SHA256 and byte size, and the replay script refuses to launch files that changed after download.
+The cache folder contains `offline-manifest.json`, per-package download metadata, and `install-offline.ps1`. The manifest records each cached installer's SHA256 and byte size, and the replay script refuses to launch a file that changed after download.
 
 ## Catalog Validation
 
-The repo includes generated catalog snapshots in `catalog/` and validation tools in `tools/`:
+The catalog lives in `catalog/` and the validation tools in `tools/`. One command runs every check:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Invoke-Validation.ps1
 ```
 
-`Invoke-Validation.ps1` runs the catalog, profile, gallery, WinGet runner, search, package-source, source-policy, update, diagnostics, offline-cache, configuration, accessibility, UI smoke screenshot, release-artifact, launcher-manifest, bundle, XAML, and PSScriptAnalyzer checks. Pass `-SkipAnalyzerInstall` if the validation run should fail instead of installing PSScriptAnalyzer when it is missing.
+`Invoke-Validation.ps1` runs the catalog, profile, gallery, WinGet runner, search, package-source, source-policy, update, diagnostics, offline-cache, configuration, accessibility, UI smoke screenshot, release-artifact, launcher-manifest, bundle, XAML, and PSScriptAnalyzer checks. Pass `-SkipAnalyzerInstall` if the run should fail when PSScriptAnalyzer is missing instead of installing it.
 
-`Wingetter.ps1` is the launcher. Runtime code lives in `src/Wingetter.Common.ps1`, `src/Wingetter.Catalog.ps1`, `src/Wingetter.WinGet.ps1`, `src/Wingetter.Groups.ps1`, `src/Wingetter.ProfileGallery.ps1`, `src/Wingetter.Sources.ps1`, `src/Wingetter.OfflineCache.ps1`, `src/Wingetter.Configuration.ps1`, `src/Wingetter.UpdateWatcher.ps1`, `src/Wingetter.Diagnostics.ps1`, `src/Wingetter.Ui.ps1`, and `src/Wingetter.App.ps1`. The raw GitHub quick-launch command still works: when a local `src/` directory is not available, the launcher downloads those modules and the canonical catalog from fixed, hash-verified GitHub URLs.
+`Wingetter.ps1` is the launcher, and the runtime code lives in the `Wingetter.*.ps1` modules under `src/`. When there's no `src/` folder next to it, the launcher downloads those modules and the catalog from fixed GitHub URLs and checks their hashes.
 
-`catalog/winget.json` is the single source of truth for the app catalog and `catalog/groups.json` is the source for built-in groups. Local runs load the catalog JSON directly; packaged runs embed a base64 snapshot generated from that same JSON. `Sync-EmbeddedCatalog.ps1` refreshes only the built-in group fallback and verifies that the catalog module uses the canonical JSON loader. `Test-Catalog.ps1` checks launcher/module parse health, version agreement, unique package IDs, built-in group references, canonical catalog loading, README counts, and changelog formatting.
+`catalog/winget.json` is the single source of truth for the app catalog, and `catalog/groups.json` is the source for the built-in groups. Local runs load the catalog JSON directly, and packaged runs embed a base64 snapshot generated from the same file. `Sync-EmbeddedCatalog.ps1` refreshes only the built-in group fallback and verifies that the catalog module uses the canonical JSON loader. `Test-Catalog.ps1` checks that the launcher and modules parse, that versions agree, that package IDs are unique, and that built-in group references, catalog loading, the README counts and the changelog format are all in order.
 
 ## Contributing
 
@@ -222,7 +229,5 @@ The `${f}` variable expands to the Google Favicon API prefix. Use the app's prim
 ## License
 
 MIT
-
----
 
 Made with PowerShell and too much caffeine.
