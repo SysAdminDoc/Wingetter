@@ -2,12 +2,16 @@
 
 All notable changes to Wingetter will be documented in this file.
 
-## [Unreleased]
+## [v6.3.0] - 2026-12-07
 
+- Fixed: `Wingetter.exe` opens again. Since at least v6.2.0 it showed "Could not locate Wingetter module directory for background operation worker." at startup and closed without a window. The background workers load the app's modules from files, and the exe had none to give them. It now carries its modules and unpacks them once per session into your temp folder.
 - Fixed: Search no longer lags while you type. Every keystroke used to re-score all 765 apps one function call at a time and rebuild every category card, which took about a second on the UI thread. Matching now runs against a search index built when the window loads, cards are only re-stacked when their visible rows change order, and fast typing waits for a short pause before filtering. A keystroke now costs a few milliseconds once the list narrows. (#1)
 - Fixed: Select Visible and Clear Visible no longer freeze the window on a long list. Each row that changed used to recount the whole selection and rebuild the preview, so selecting the full catalog took several seconds. The count now updates once per action. Loading a group or profile, a category's select-all, shift-click ranges and switching to the update view got the same fix.
 - Fixed: `tools\Sync-EmbeddedCatalog.ps1` keeps the line endings `src\Wingetter.Groups.ps1` already has. It used to write the group block with Windows line endings, so a sync with no group change marked the whole block as modified and changed the module's hash.
-- Added: Reimagined the workspace as a navigation-driven shell with Explore, Installed, Updates, Profiles, Policy, Diagnostics, Settings, and About pages, shared review queues, live catalog summaries, and page-specific action surfaces.
+- Added: The window now has a workspace rail with Explore, Installed, Updates, Profiles, Policy, Diagnostics, Settings and About pages. The pages share one review queue, show live catalog summaries, and each has its own actions.
+- Changed: The README now says app icons come from Google's favicon service, that `Wingetter.exe` isn't code-signed, and that the catalog fits one to four columns to the window.
+- Changed: New README screenshot showing the workspace rail.
+- Fixed: `tools\Test-ReleaseArtifact.ps1 -Update` now takes the manifest version from the launcher header. It used to copy the number from the old manifest, so a rebuilt `release/manifest.json` kept the previous release's version.
 
 ## [v6.2.2] - 2026-09-28
 
@@ -15,11 +19,11 @@ All notable changes to Wingetter will be documented in this file.
 
 ## [v6.2.1] - 2026-08-12
 
-- Security: Diagnostics bundles now redact bearer credentials, API keys, and token-like query parameters wherever they appear in captured output, including stderr and JSON log lines.
-- Security: Raw-launch module downloads now use only the canonical GitHub source URL; the same-user `WINGETTER_MODULE_BASE_URL` override was removed to prevent redirecting usage metadata to an untrusted mirror.
-- Refactored: Removed the unused `PumpUi` callback from package-source and offline-cache workers; their polling loops now perform only cancellation checks.
-- Changed: `catalog/winget.json` is now the single catalog source of truth. Local runs load it directly, raw launches download it with SHA256 verification, and packaged builds embed a snapshot generated from the same JSON; the duplicate 765-app PowerShell literal was removed.
-- Fixed: `Restore-WingetterWindowBounds` now loads System.Windows.Forms itself before enumerating screens, removing its dependency on the later App.ps1 bootstrap step.
+- Security: Diagnostics bundles now redact bearer credentials, API keys and token-like query parameters wherever they show up in captured output. That covers stderr and JSON log lines too.
+- Security: The plain script now downloads its modules only from the project's own GitHub URL. The `WINGETTER_MODULE_BASE_URL` override was removed, so those downloads can't be pointed at an untrusted mirror.
+- Refactored: Removed the unused `PumpUi` callback from package-source and offline-cache workers. Their polling loops now only check for cancellation.
+- Changed: `catalog/winget.json` is now the one source for the catalog. Local runs load it directly, script launches download it and check its SHA256, and the exe embeds a snapshot generated from the same file. The duplicate 765-app PowerShell list was removed.
+- Fixed: `Restore-WingetterWindowBounds` now loads System.Windows.Forms itself before it enumerates screens, so it no longer depends on a later startup step in App.ps1.
 
 ## [v6.2.0] - 2026-07-09
 

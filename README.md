@@ -3,7 +3,7 @@
 A PowerShell GUI for picking Windows software and installing it in bulk with [Windows Package Manager (winget)](https://learn.microsoft.com/en-us/windows/package-manager/winget/). Think Ninite, but with 765 apps and full winget integration.
 
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1+-blue?logo=powershell&logoColor=white)
-![Version](https://img.shields.io/badge/version-v6.2.2-blue)
+![Version](https://img.shields.io/badge/version-v6.3.0-blue)
 ![Apps](https://img.shields.io/badge/Apps-765-green)
 ![Categories](https://img.shields.io/badge/Categories-39-orange)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
@@ -18,13 +18,15 @@ A PowerShell GUI for picking Windows software and installing it in bulk with [Wi
   <sub><em>If this project helps you, a coffee helps me keep working on it.</em></sub>
 </p>
 
-![Screenshot](screenshot.png)
+![Wingetter's Explore page with three apps in the review queue](screenshot.png)
 
 ## Quick Launch
 
 [**Download Wingetter.exe**](https://github.com/SysAdminDoc/Wingetter/releases/latest/download/Wingetter.exe) from the latest release, or grab [`Wingetter.ps1`](https://github.com/SysAdminDoc/Wingetter/blob/main/Wingetter.ps1) if you'd rather run the plain script.
 
 It's one file either way, so open it and take a look before you run it. Double-click the `.exe`, or right-click `Wingetter.ps1` and choose **Run with PowerShell**. The script fetches its own modules from GitHub and checks each one's SHA256 against the hashes baked into the launcher, so a tampered download won't load. There's nothing to install.
+
+`Wingetter.exe` isn't code-signed, so Windows SmartScreen may warn the first time you run it. Every release page lists the file's SHA256, and you can compare it with `Get-FileHash .\Wingetter.exe`.
 
 ## Features
 
@@ -34,14 +36,14 @@ Wingetter ships **765 applications** across **39 categories**.
 
 - Dark and light themes. It starts dark, and one click switches.
 - A workspace rail with Explore, Installed, Updates, Profiles, Policy, Diagnostics, Settings and About pages. They share one review queue and the same page actions.
-- A three-column catalog next to a selection panel that stays on screen, where you can drop single apps from the list you've reviewed.
+- A catalog that fits one to four columns to the window's width, next to a selection panel that stays on screen, where you can drop single apps from the list you've reviewed.
 - Ranked local search over names, package IDs, categories, built-in groups and the publisher part of the ID. It also matches installed state, source, scope, update state and pin state.
 - A sidebar that jumps to any of the 39 categories, and category headers that collapse and expand when you click them.
 - Select all or clear all, per category or for everything on screen. Hold Shift and click to select a range.
 - 10 built-in groups that select a common setup in one click.
 - App rows, category sections and sidebar jumps all work from the keyboard, with visible focus states and screen-reader labels for packages.
 - Tooltips show the app name and its WingetId.
-- Favicon icons fetched in parallel from each app's domain and cached locally, with a colored letter as the fallback. Private icon mode turns the remote fetches off and uses letter icons only, for restricted or privacy-sensitive networks.
+- App icons are fetched in parallel from Google's favicon service (one request per app domain) and cached locally, with a colored letter as the fallback. Private icon mode turns those requests off and uses letter icons only, for restricted or privacy-sensitive networks.
 - A splash screen shows loading progress while the icons are fetched.
 
 ### Installing and updating

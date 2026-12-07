@@ -1,25 +1,25 @@
 {
     "schema":  "Wingetter.ReleaseArtifactManifest.v1",
-    "version":  "v6.2.1",
-    "generatedAtUtc":  "2026-08-12T11:36:35Z",
+    "version":  "v6.3.0",
+    "generatedAtUtc":  "2026-12-07T18:12:19Z",
     "build":  {
-                  "source":  "Bundled launcher generated from Wingetter.ps1 plus the dot-sourced modules under src/ at v6.2.1",
+                  "source":  "Bundled launcher generated from Wingetter.ps1 plus the dot-sourced modules under src/ at v6.3.0",
                   "tool":  "tools\\\\Build-WingetterExe.ps1",
                   "ps2exeVersion":  "1.0.18",
                   "bundle":  {
                                  "path":  "release\\\\Wingetter.bundled.ps1",
-                                 "sha256":  "CF8D8B1969AF74614F39988ECB8653F7A2E37497D1C76B006E39321A02E074E3",
-                                 "size":  1095577,
+                                 "sha256":  "3947572CD1C197E6B093118C0DBA567EC451101087D3092BD146D35C8ED5723A",
+                                 "size":  1293213,
                                  "generatedBy":  "tools\\\\Build-WingetterExe.ps1"
                              },
                   "exe":  {
                               "path":  "Wingetter.exe",
-                              "builtFromBundleSha256":  "CF8D8B1969AF74614F39988ECB8653F7A2E37497D1C76B006E39321A02E074E3",
+                              "builtFromBundleSha256":  "3947572CD1C197E6B093118C0DBA567EC451101087D3092BD146D35C8ED5723A",
                               "fileDescription":  "Wingetter",
-                              "comments":  "Wingetter bundled launcher SHA256 CF8D8B1969AF74614F39988ECB8653F7A2E37497D1C76B006E39321A02E074E3",
+                              "comments":  "Wingetter bundled launcher SHA256 3947572CD1C197E6B093118C0DBA567EC451101087D3092BD146D35C8ED5723A",
                               "productName":  "Wingetter",
-                              "productVersion":  "6.2.1.0",
-                              "fileVersion":  "6.2.1.0"
+                              "productVersion":  "6.3.0.0",
+                              "fileVersion":  "6.3.0.0"
                           },
                   "authenticode":  {
                                        "status":  "NotSigned",
@@ -34,9 +34,9 @@
     "artifacts":  [
                       {
                           "path":  "Wingetter.exe",
-                          "sha256":  "0161DA948C5EC9630575FD360B51F04BBCFC63492D0B2C9BC2E085BE454E3B59",
-                          "size":  1140736,
-                          "description":  "PS2EXE-packaged Wingetter launcher built from v6.2.1."
+                          "sha256":  "D1BBAEA377829C6565D81EB8937B27FC24D79F710094034900A2A1688D7D0C78",
+                          "size":  1338368,
+                          "description":  "PS2EXE-packaged Wingetter launcher built from v6.3.0."
                       },
                       {
                           "path":  "Wingetter.ico",

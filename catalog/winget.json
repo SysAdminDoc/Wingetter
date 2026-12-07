@@ -1,6 +1,6 @@
 {
     "schemaVersion":  1,
-    "version":  "v6.2.2",
+    "version":  "v6.3.0",
     "canonicalFile":  "catalog/winget.json",
     "embeddedFallbackFile":  "src/Wingetter.Catalog.ps1",
     "appCount":  765,
