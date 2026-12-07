@@ -1475,6 +1475,9 @@ function Test-WingetterUiSmokeSearchResults {
 
     # Every card must show exactly its matching rows, best score first and in
     # catalog order within a score, whatever the filter decided not to re-stack.
+    # A row whose name holds the query has to be among them, which is read from
+    # the query here and not from what the filter last scored.
+    $needle = $Query.Trim().ToLowerInvariant()
     $shownTotal = 0
     foreach ($cat in $Ui["Categories"]) {
         $entryByBorder = @{}
@@ -1482,6 +1485,9 @@ function Test-WingetterUiSmokeSearchResults {
         foreach ($appEntry in $cat["Apps"]) {
             $entryByBorder[[System.Runtime.CompilerServices.RuntimeHelpers]::GetHashCode($appEntry["Border"])] = $appEntry
             if ([int]$appEntry["SearchScore"] -gt 0) { $expectedShown++ }
+            if ($needle.Length -gt 0 -and ([string]$appEntry["Name"]).ToLowerInvariant().Contains($needle) -and $appEntry["Border"].Visibility -ne [System.Windows.Visibility]::Visible) {
+                Add-WingetterUiSmokeFailure -Ui $Ui -Message "Search '$Query' hides '$($appEntry["WingetId"])', whose name contains it."
+            }
         }
 
         $shownRows = 0
@@ -3666,6 +3672,7 @@ function Show-WinGetInstallerGUI {
         $catSelectAll.Add_Click({
             param($source)
             $isChecked = $source.IsChecked
+            if ($ui["SearchDebounceTimer"].IsEnabled) { & $ApplyFilter }
             $ui["SelectionBatchDepth"]++
             try {
                 foreach ($cb in $catCbList) { if ($cb.Parent.Parent.Visibility -eq 'Visible') { $cb.IsChecked = $isChecked } }
@@ -3945,6 +3952,8 @@ function Show-WinGetInstallerGUI {
     # Typing waits for a short pause so a burst of keystrokes filters once and the
     # box never falls behind the keyboard. Anything that sets the text without
     # keyboard focus (Clear buttons, mode switches, automation) filters right away.
+    # Actions on the visible rows (Select Visible, Clear Visible, a category's
+    # select-all) apply a pending filter first so they never act on stale rows.
     $searchDebounceTimer = New-Object System.Windows.Threading.DispatcherTimer
     $searchDebounceTimer.Interval = [TimeSpan]::FromMilliseconds(120)
     $ui["SearchDebounceTimer"] = $searchDebounceTimer
@@ -3994,6 +4003,7 @@ function Show-WinGetInstallerGUI {
 
     # Select/deselect only visible apps
     $SelectAllBtn.Add_Click({
+        if ($ui["SearchDebounceTimer"].IsEnabled) { & $ApplyFilter }
         $ui["SelectionBatchDepth"]++
         try {
             foreach ($cat in $ui["Categories"]) {
@@ -4010,6 +4020,7 @@ function Show-WinGetInstallerGUI {
     }.GetNewClosure())
 
     $DeselectAllBtn.Add_Click({
+        if ($ui["SearchDebounceTimer"].IsEnabled) { & $ApplyFilter }
         $ui["SelectionBatchDepth"]++
         try {
             foreach ($cat in $ui["Categories"]) {
@@ -6758,6 +6769,55 @@ function Show-WinGetInstallerGUI {
             Add-WingetterUiSmokeFailure -Ui $ui -Message "Clearing the search restored $restoredRows of $($ui["TotalApps"]) catalog rows."
         }
 
+        # With the keyboard in the box, a burst of keystrokes costs one filter
+        # pass, and it lands right after the last key.
+        [void]$SearchBox.Focus()
+        if (-not $SearchBox.IsKeyboardFocusWithin) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Search box did not take keyboard focus, so typed search could not be checked."
+        } else {
+            $countBeforeTyping = $VisibleCountText.Text
+            $typedQuery = ""
+            foreach ($typedChar in "firefox".ToCharArray()) {
+                $typedQuery += $typedChar
+                $SearchBox.Text = $typedQuery
+            }
+            if ($VisibleCountText.Text -ne $countBeforeTyping) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "Typed search filtered on a keystroke instead of waiting for a pause in typing."
+            }
+            $debounceClock = [System.Diagnostics.Stopwatch]::StartNew()
+            while ($ui["SearchDebounceTimer"].IsEnabled -and $debounceClock.ElapsedMilliseconds -lt 5000) {
+                [void]$Window.Dispatcher.Invoke([System.Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+                Start-Sleep -Milliseconds 10
+            }
+            $debounceClock.Stop()
+            $ui["SmokeTypedSearchMs"] = $debounceClock.ElapsedMilliseconds
+            $Window.UpdateLayout()
+            $typedMatches = Test-WingetterUiSmokeSearchResults -Ui $ui -Query $typedQuery
+            $expectedCountText = if ($typedMatches -eq 1) { "1 match" } else { "$typedMatches matches" }
+            if ($typedMatches -lt 1 -or $VisibleCountText.Text -ne $expectedCountText) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "Typed search '$typedQuery' reports '$($VisibleCountText.Text)' with $typedMatches rows on screen $($debounceClock.ElapsedMilliseconds) ms after the last key."
+            }
+
+            # Select Visible straight after a keystroke works on that query's
+            # rows, not on whatever was on screen before it.
+            $SearchBox.Text = "chrome"
+            Invoke-WingetterUiSmokeButtonClick -Ui $ui -Button $SelectAllBtn
+            $Window.UpdateLayout()
+            $pendingMatches = Test-WingetterUiSmokeSearchResults -Ui $ui -Query "chrome"
+            if ($pendingMatches -lt 1 -or $SelectedCount.Text -ne [string]$pendingMatches) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "Select Visible right after typing 'chrome' selected $($SelectedCount.Text) apps; $pendingMatches match."
+            }
+            Invoke-WingetterUiSmokeButtonClick -Ui $ui -Button $ClearSelectionBtn
+        }
+        [System.Windows.Input.FocusManager]::SetFocusedElement($Window, $null)
+        [System.Windows.Input.Keyboard]::ClearFocus()
+        $SearchBox.Clear()
+        $Window.UpdateLayout()
+        $restoredRows = Test-WingetterUiSmokeSearchResults -Ui $ui -Query ""
+        if ($SearchBox.IsKeyboardFocusWithin -or $restoredRows -ne [int]$ui["TotalApps"]) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Leaving the search box restored $restoredRows of $($ui["TotalApps"]) catalog rows (keyboard still in the box: $($SearchBox.IsKeyboardFocusWithin))."
+        }
+
         # Bulk selection recounts once, not once per row: selecting the whole
         # catalog has to finish in well under the seconds it used to freeze for.
         $selectClock = [System.Diagnostics.Stopwatch]::StartNew()
@@ -6840,6 +6900,7 @@ function Show-WinGetInstallerGUI {
             Screenshots = [string[]]$ui["SmokeScreenshots"].ToArray()
             SearchKeystrokeMs = [long[]]$ui["SmokeSearchTimings"].ToArray()
             SelectAllMs = [long]$ui["SmokeSelectAllMs"]
+            TypedSearchMs = [long]$ui["SmokeTypedSearchMs"]
         }
     }
 }
