@@ -2657,7 +2657,12 @@ function Show-WinGetInstallerGUI {
             }
         }
     }
+    # Every checkbox change lands here, and one pass walks all checkboxes and
+    # rebuilds the preview. A bulk change (select all, load a group, enter update
+    # view) raises SelectionBatchDepth so its rows skip this, then calls it once.
+    $ui["SelectionBatchDepth"] = 0
     $UpdateSelectedCount = {
+        if ([int]$ui["SelectionBatchDepth"] -gt 0) { return }
         $count = 0
         foreach ($cb in $ui["AllCheckboxes"].Values) { if ($cb.IsChecked -eq $true) { $count++ } }
         $SelectedCount.Text = $count.ToString()
@@ -3604,13 +3609,19 @@ function Show-WinGetInstallerGUI {
                         $endIdx = [math]::Max($ui["LastClickedIndex"], $localAppNum)
                         $newState = -not $cb.IsChecked
                         $idx = 0
-                        foreach ($cat in $ui["Categories"]) {
-                            foreach ($appEntry in $cat["Apps"]) {
-                                $idx++
-                                if ($idx -ge $startIdx -and $idx -le $endIdx) {
-                                    $ui["AllCheckboxes"][$appEntry["WingetId"]].IsChecked = $newState
+                        $ui["SelectionBatchDepth"]++
+                        try {
+                            foreach ($cat in $ui["Categories"]) {
+                                foreach ($appEntry in $cat["Apps"]) {
+                                    $idx++
+                                    if ($idx -ge $startIdx -and $idx -le $endIdx) {
+                                        $ui["AllCheckboxes"][$appEntry["WingetId"]].IsChecked = $newState
+                                    }
                                 }
                             }
+                        } finally {
+                            $ui["SelectionBatchDepth"]--
+                            & $UpdateSelectedCount
                         }
                     } else {
                         $cb.IsChecked = -not $cb.IsChecked
@@ -3652,7 +3663,17 @@ function Show-WinGetInstallerGUI {
         }
 
         $catCbList = $categoryCheckboxList.ToArray()
-        $catSelectAll.Add_Click({ param($source) $isChecked=$source.IsChecked; foreach($cb in $catCbList){if($cb.Parent.Parent.Visibility -eq 'Visible'){$cb.IsChecked=$isChecked}} }.GetNewClosure())
+        $catSelectAll.Add_Click({
+            param($source)
+            $isChecked = $source.IsChecked
+            $ui["SelectionBatchDepth"]++
+            try {
+                foreach ($cb in $catCbList) { if ($cb.Parent.Parent.Visibility -eq 'Visible') { $cb.IsChecked = $isChecked } }
+            } finally {
+                $ui["SelectionBatchDepth"]--
+                & $UpdateSelectedCount
+            }
+        }.GetNewClosure())
 
         # Collapse/expand on header click
         $localAppsStack = $appsStack
@@ -3951,7 +3972,13 @@ function Show-WinGetInstallerGUI {
     # Dark mode
     $ModeBtn.Add_Click({ $ui["IsDark"] = -not $ui["IsDark"]; & $ApplyTheme; & $UpdateSelectedCount }.GetNewClosure())
     $ClearSelectionBtn.Add_Click({
-        foreach ($cb in @($ui["AllCheckboxes"].Values)) { $cb.IsChecked = $false }
+        $ui["SelectionBatchDepth"]++
+        try {
+            foreach ($cb in @($ui["AllCheckboxes"].Values)) { $cb.IsChecked = $false }
+        } finally {
+            $ui["SelectionBatchDepth"]--
+            & $UpdateSelectedCount
+        }
     }.GetNewClosure())
 
     # Log panel toggle
@@ -3967,22 +3994,34 @@ function Show-WinGetInstallerGUI {
 
     # Select/deselect only visible apps
     $SelectAllBtn.Add_Click({
-        foreach ($cat in $ui["Categories"]) {
-            foreach ($appEntry in $cat["Apps"]) {
-                if ($appEntry["Border"].Visibility -eq 'Visible') {
-                    $ui["AllCheckboxes"][$appEntry["WingetId"]].IsChecked = $true
+        $ui["SelectionBatchDepth"]++
+        try {
+            foreach ($cat in $ui["Categories"]) {
+                foreach ($appEntry in $cat["Apps"]) {
+                    if ($appEntry["Border"].Visibility -eq 'Visible') {
+                        $ui["AllCheckboxes"][$appEntry["WingetId"]].IsChecked = $true
+                    }
                 }
             }
+        } finally {
+            $ui["SelectionBatchDepth"]--
+            & $UpdateSelectedCount
         }
     }.GetNewClosure())
 
     $DeselectAllBtn.Add_Click({
-        foreach ($cat in $ui["Categories"]) {
-            foreach ($appEntry in $cat["Apps"]) {
-                if ($appEntry["Border"].Visibility -eq 'Visible') {
-                    $ui["AllCheckboxes"][$appEntry["WingetId"]].IsChecked = $false
+        $ui["SelectionBatchDepth"]++
+        try {
+            foreach ($cat in $ui["Categories"]) {
+                foreach ($appEntry in $cat["Apps"]) {
+                    if ($appEntry["Border"].Visibility -eq 'Visible') {
+                        $ui["AllCheckboxes"][$appEntry["WingetId"]].IsChecked = $false
+                    }
                 }
             }
+        } finally {
+            $ui["SelectionBatchDepth"]--
+            & $UpdateSelectedCount
         }
     }.GetNewClosure())
 
@@ -4073,19 +4112,25 @@ function Show-WinGetInstallerGUI {
     # Helper to apply a list of package IDs or package entries as checked.
     $ApplyPackageList = {
         param([object[]]$Packages)
-        foreach ($cb in $ui["AllCheckboxes"].Values) { $cb.IsChecked = $false }
-        $ui["SelectedInstallOptionsById"] = @{}
-        $entries = ConvertTo-WingetterGroupPackageEntries -PackageEntries @($Packages) -AllowCustomInstallOptions
         $loaded = 0
-        foreach ($entry in @($entries)) {
-            $id = [string]$entry.PackageIdentifier
-            if ($ui["AllCheckboxes"].ContainsKey($id)) {
-                $ui["AllCheckboxes"][$id].IsChecked = $true
-                if ($entry.PSObject.Properties["InstallOptions"] -and !(Test-WingetterInstallOptionsEmpty -InstallOptions $entry.InstallOptions)) {
-                    $ui["SelectedInstallOptionsById"][$id] = $entry.InstallOptions
+        $ui["SelectionBatchDepth"]++
+        try {
+            foreach ($cb in $ui["AllCheckboxes"].Values) { $cb.IsChecked = $false }
+            $ui["SelectedInstallOptionsById"] = @{}
+            $entries = ConvertTo-WingetterGroupPackageEntries -PackageEntries @($Packages) -AllowCustomInstallOptions
+            foreach ($entry in @($entries)) {
+                $id = [string]$entry.PackageIdentifier
+                if ($ui["AllCheckboxes"].ContainsKey($id)) {
+                    $ui["AllCheckboxes"][$id].IsChecked = $true
+                    if ($entry.PSObject.Properties["InstallOptions"] -and !(Test-WingetterInstallOptionsEmpty -InstallOptions $entry.InstallOptions)) {
+                        $ui["SelectedInstallOptionsById"][$id] = $entry.InstallOptions
+                    }
+                    $loaded++
                 }
-                $loaded++
             }
+        } finally {
+            $ui["SelectionBatchDepth"]--
+            $null = & $UpdateSelectedCount
         }
         return $loaded
     }
@@ -5053,47 +5098,52 @@ function Show-WinGetInstallerGUI {
         # Show only installed apps, hide everything else
         $appIdx = 0; $installedCount = 0; $catIdx2 = 0
         $activeTheme = if ($ui["IsDark"]) { $ui["Themes"]["Dark"] } else { $ui["Themes"]["Light"] }
-        foreach ($catName in $Script:SoftwareDatabase.Keys) {
-            $card = $ui["Elements"]["CategoryCards"][$catIdx2]
-            $apps = $Script:SoftwareDatabase[$catName]
-            $catHasInstalled = $false
+        $ui["SelectionBatchDepth"]++
+        try {
+            foreach ($catName in $Script:SoftwareDatabase.Keys) {
+                $card = $ui["Elements"]["CategoryCards"][$catIdx2]
+                $apps = $Script:SoftwareDatabase[$catName]
+                $catHasInstalled = $false
 
-            # Hide category header elements
-            try { $ui["Elements"]["CategoryHeaders"][$catIdx2].Visibility = [System.Windows.Visibility]::Collapsed } catch {}
+                # Hide category header elements
+                try { $ui["Elements"]["CategoryHeaders"][$catIdx2].Visibility = [System.Windows.Visibility]::Collapsed } catch {}
 
-            foreach ($app in $apps) {
-                $isInstalled = $ui["InstalledIds"].ContainsKey($app.WingetId)
-                $showInstalled = $isInstalled -and (-not $ui["UpdateOnlyMode"] -or [bool]$ui["InstalledIds"][$app.WingetId].IsUpdateAvailable)
-                $border = $ui["Elements"]["AppBorders"][$appIdx]
+                foreach ($app in $apps) {
+                    $isInstalled = $ui["InstalledIds"].ContainsKey($app.WingetId)
+                    $showInstalled = $isInstalled -and (-not $ui["UpdateOnlyMode"] -or [bool]$ui["InstalledIds"][$app.WingetId].IsUpdateAvailable)
+                    $border = $ui["Elements"]["AppBorders"][$appIdx]
 
-                if ($showInstalled) {
-                    $border.Visibility = [System.Windows.Visibility]::Visible
-                    $border.Opacity = 1.0
-                    $ui["Elements"]["AppLabels"][$appIdx].Foreground = $bc.ConvertFromString($activeTheme["AppText"])
-                    $ui["AllCheckboxes"][$app.WingetId].IsChecked = $true
-                    $installedCount++
-                    $catHasInstalled = $true
-                } else {
-                    $border.Visibility = [System.Windows.Visibility]::Collapsed
+                    if ($showInstalled) {
+                        $border.Visibility = [System.Windows.Visibility]::Visible
+                        $border.Opacity = 1.0
+                        $ui["Elements"]["AppLabels"][$appIdx].Foreground = $bc.ConvertFromString($activeTheme["AppText"])
+                        $ui["AllCheckboxes"][$app.WingetId].IsChecked = $true
+                        $installedCount++
+                        $catHasInstalled = $true
+                    } else {
+                        $border.Visibility = [System.Windows.Visibility]::Collapsed
+                    }
+                    $appIdx++
                 }
-                $appIdx++
-            }
 
-            if ($catHasInstalled) {
-                # Show card but without header - just the app list
-                $card.Visibility = [System.Windows.Visibility]::Visible
-                $card.Width = [double]::NaN
-                $card.Margin = [System.Windows.Thickness]::new(0)
-                $card.BorderThickness = [System.Windows.Thickness]::new(0)
-                $card.Background = [System.Windows.Media.Brushes]::Transparent
-                try { $card.Effect = $null } catch {}
-            } else {
-                $card.Visibility = [System.Windows.Visibility]::Collapsed
-            }
+                if ($catHasInstalled) {
+                    # Show card but without header - just the app list
+                    $card.Visibility = [System.Windows.Visibility]::Visible
+                    $card.Width = [double]::NaN
+                    $card.Margin = [System.Windows.Thickness]::new(0)
+                    $card.BorderThickness = [System.Windows.Thickness]::new(0)
+                    $card.Background = [System.Windows.Media.Brushes]::Transparent
+                    try { $card.Effect = $null } catch {}
+                } else {
+                    $card.Visibility = [System.Windows.Visibility]::Collapsed
+                }
 
-            # Expand apps stack (in case collapsed)
-            try { $ui["CategoryAppsStacks"][$catIdx2].Visibility = [System.Windows.Visibility]::Visible } catch {}
-            $catIdx2++
+                # Expand apps stack (in case collapsed)
+                try { $ui["CategoryAppsStacks"][$catIdx2].Visibility = [System.Windows.Visibility]::Visible } catch {}
+                $catIdx2++
+            }
+        } finally {
+            $ui["SelectionBatchDepth"]--
         }
 
         $UpdateAllBtn.Content = "Back to catalog"
@@ -5144,36 +5194,41 @@ function Show-WinGetInstallerGUI {
 
         # Show all apps, restore installed dimming and card styling
         $appIdx = 0; $catIdx2 = 0
-        foreach ($catName in $Script:SoftwareDatabase.Keys) {
-            $card = $ui["Elements"]["CategoryCards"][$catIdx2]
-            $card.Visibility = [System.Windows.Visibility]::Visible
-            $card.Width = 252
-            $card.Margin = [System.Windows.Thickness]::new(6, 6, 6, 6)
-            $card.BorderThickness = [System.Windows.Thickness]::new(1)
-            $t = if ($ui["IsDark"]) { $ui["Themes"]["Dark"] } else { $ui["Themes"]["Light"] }
-            $card.Background = $bc.ConvertFromString($t["CategoryCardBg"])
-            $card.BorderBrush = $bc.ConvertFromString($t["CategoryCardBorder"])
-            $card.Effect = $null
+        $ui["SelectionBatchDepth"]++
+        try {
+            foreach ($catName in $Script:SoftwareDatabase.Keys) {
+                $card = $ui["Elements"]["CategoryCards"][$catIdx2]
+                $card.Visibility = [System.Windows.Visibility]::Visible
+                $card.Width = 252
+                $card.Margin = [System.Windows.Thickness]::new(6, 6, 6, 6)
+                $card.BorderThickness = [System.Windows.Thickness]::new(1)
+                $t = if ($ui["IsDark"]) { $ui["Themes"]["Dark"] } else { $ui["Themes"]["Light"] }
+                $card.Background = $bc.ConvertFromString($t["CategoryCardBg"])
+                $card.BorderBrush = $bc.ConvertFromString($t["CategoryCardBorder"])
+                $card.Effect = $null
 
-            # Restore category headers
-            try { $ui["Elements"]["CategoryHeaders"][$catIdx2].Visibility = [System.Windows.Visibility]::Visible } catch {}
+                # Restore category headers
+                try { $ui["Elements"]["CategoryHeaders"][$catIdx2].Visibility = [System.Windows.Visibility]::Visible } catch {}
 
-            $apps = $Script:SoftwareDatabase[$catName]
-            foreach ($app in $apps) {
-                $border = $ui["Elements"]["AppBorders"][$appIdx]
-                $border.Visibility = [System.Windows.Visibility]::Visible
-                $ui["AllCheckboxes"][$app.WingetId].IsChecked = $false
+                $apps = $Script:SoftwareDatabase[$catName]
+                foreach ($app in $apps) {
+                    $border = $ui["Elements"]["AppBorders"][$appIdx]
+                    $border.Visibility = [System.Windows.Visibility]::Visible
+                    $ui["AllCheckboxes"][$app.WingetId].IsChecked = $false
 
-                if ($ui["InstalledIds"].ContainsKey($app.WingetId)) {
-                    $border.Opacity = 0.55
-                    $ui["Elements"]["AppLabels"][$appIdx].Foreground = $bc.ConvertFromString($t["AppSubtleText"])
-                } else {
-                    $border.Opacity = 1.0
-                    $ui["Elements"]["AppLabels"][$appIdx].Foreground = $bc.ConvertFromString($t["AppText"])
+                    if ($ui["InstalledIds"].ContainsKey($app.WingetId)) {
+                        $border.Opacity = 0.55
+                        $ui["Elements"]["AppLabels"][$appIdx].Foreground = $bc.ConvertFromString($t["AppSubtleText"])
+                    } else {
+                        $border.Opacity = 1.0
+                        $ui["Elements"]["AppLabels"][$appIdx].Foreground = $bc.ConvertFromString($t["AppText"])
+                    }
+                    $appIdx++
                 }
-                $appIdx++
+                $catIdx2++
             }
-            $catIdx2++
+        } finally {
+            $ui["SelectionBatchDepth"]--
         }
 
         $UpdateAllBtn.Content = "Browse installed apps"
@@ -6703,6 +6758,35 @@ function Show-WinGetInstallerGUI {
             Add-WingetterUiSmokeFailure -Ui $ui -Message "Clearing the search restored $restoredRows of $($ui["TotalApps"]) catalog rows."
         }
 
+        # Bulk selection recounts once, not once per row: selecting the whole
+        # catalog has to finish in well under the seconds it used to freeze for.
+        $selectClock = [System.Diagnostics.Stopwatch]::StartNew()
+        Invoke-WingetterUiSmokeButtonClick -Ui $ui -Button $SelectAllBtn
+        $selectClock.Stop()
+        $ui["SmokeSelectAllMs"] = $selectClock.ElapsedMilliseconds
+        if ($SelectedCount.Text -ne [string]$ui["TotalApps"] -or -not $InstallBtn.IsEnabled) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Select Visible left the count at '$($SelectedCount.Text)' of $($ui["TotalApps"]) (install enabled: $($InstallBtn.IsEnabled))."
+        }
+        if ($selectClock.ElapsedMilliseconds -gt 1500) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Select Visible took $($selectClock.ElapsedMilliseconds) ms for $($ui["TotalApps"]) rows; the budget is 1500 ms."
+        }
+        Invoke-WingetterUiSmokeButtonClick -Ui $ui -Button $DeselectAllBtn
+        if ($SelectedCount.Text -ne "0" -or $InstallBtn.IsEnabled) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Clear Visible left the count at '$($SelectedCount.Text)' (install enabled: $($InstallBtn.IsEnabled))."
+        }
+        $loadedPackages = & $ApplyPackageList @("VideoLAN.VLC", "Discord.Discord", "7zip.7zip")
+        if ($loadedPackages -ne 3 -or $SelectedCount.Text -ne "3") {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Loading 3 packages reported '$loadedPackages' loaded and a count of '$($SelectedCount.Text)'."
+        }
+        $ui["AllCheckboxes"]["VideoLAN.VLC"].IsChecked = $false
+        if ($SelectedCount.Text -ne "2") {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Unchecking one row left the count at '$($SelectedCount.Text)'; expected 2."
+        }
+        Invoke-WingetterUiSmokeButtonClick -Ui $ui -Button $ClearSelectionBtn
+        if ($SelectedCount.Text -ne "0") {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Clear selection left the count at '$($SelectedCount.Text)'."
+        }
+
         Invoke-WingetterUiSmokeButtonClick -Ui $ui -Button $UpdateAllBtn
         [void]$Window.Dispatcher.Invoke([System.Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
         $Window.UpdateLayout()
@@ -6755,6 +6839,7 @@ function Show-WinGetInstallerGUI {
             OutputPath  = [string]$ui["SmokeOutputPath"]
             Screenshots = [string[]]$ui["SmokeScreenshots"].ToArray()
             SearchKeystrokeMs = [long[]]$ui["SmokeSearchTimings"].ToArray()
+            SelectAllMs = [long]$ui["SmokeSelectAllMs"]
         }
     }
 }

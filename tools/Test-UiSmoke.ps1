@@ -171,6 +171,7 @@ if ($failures.Count -eq 0) {
             } else {
                 Write-Host ("Search keystrokes (ms, filter plus layout): {0}" -f ($keystrokeMs -join ", "))
             }
+            Write-Host ("Select Visible on the whole catalog: {0} ms" -f $result[0].SelectAllMs)
         }
     } catch {
         Add-Failure "UI smoke validation threw: $($_.Exception.Message)"
