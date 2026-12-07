@@ -166,13 +166,24 @@ foreach ($artifact in $artifacts) {
 }
 
 if ($Update) {
+    # The version comes from the launcher header, so a rebuilt manifest never
+    # keeps the previous release's number.
+    $launcherText = Get-Content -LiteralPath (Join-Path $repoRoot "Wingetter.ps1") -Raw
+    $launcherVersionMatch = [regex]::Match($launcherText, '(?m)^\s*\.VERSION\s*\r?\n\s*(?<version>v?\d+\.\d+\.\d+)')
+    if (-not $launcherVersionMatch.Success) {
+        Write-Host "Could not read the .VERSION header from Wingetter.ps1." -ForegroundColor Red
+        exit 1
+    }
+    $releaseVersion = $launcherVersionMatch.Groups["version"].Value
+    if ($releaseVersion -notmatch '^v') { $releaseVersion = "v$releaseVersion" }
+
     $ps2exeModule = Get-Module -ListAvailable -Name PS2EXE | Sort-Object Version -Descending | Select-Object -First 1
     $updated = [ordered]@{
         schema          = "Wingetter.ReleaseArtifactManifest.v1"
-        version         = [string]$manifest.version
+        version         = $releaseVersion
         generatedAtUtc  = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
         build           = [ordered]@{
-            source        = "Bundled launcher generated from Wingetter.ps1 plus the dot-sourced modules under src/ at $($manifest.version)"
+            source        = "Bundled launcher generated from Wingetter.ps1 plus the dot-sourced modules under src/ at $releaseVersion"
             tool          = "tools\\Build-WingetterExe.ps1"
             ps2exeVersion = if ($ps2exeModule) { [string]$ps2exeModule.Version } else { "" }
             bundle        = [ordered]@{
@@ -202,7 +213,7 @@ if ($Update) {
                 path        = $_.Path
                 sha256      = $_.Sha256
                 size        = $_.Size
-                description = $_.Description
+                description = ([string]$_.Description) -replace 'v\d+\.\d+\.\d+', $releaseVersion
             }
         })
     }
