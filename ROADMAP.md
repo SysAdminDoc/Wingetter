@@ -4,4 +4,5 @@ Actionable work only. Historical and completed roadmap material is archived in C
 
 ## Actionable Items
 
-None right now.
+- Make the first key of a broad search cheaper. One letter can match most of the catalog, and re-stacking those rows plus the WPF layout pass took 100 to 700 ms on a busy PC in the UI smoke. Typing isn't blocked, since filtering waits for a pause, but the first results could paint sooner. Worth trying UI virtualization for the catalog list, or reordering rows in place instead of removing and re-adding them.
+- Remove `$StartSmokeScenario` from `src\Wingetter.Ui.ps1`. It's left over from the old timer-driven smoke and nothing calls it. The live smoke is the `if ($SmokeTest)` block at the end of `Show-WinGetInstallerGUI`.
