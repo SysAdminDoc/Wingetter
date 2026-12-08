@@ -7,7 +7,7 @@
     Features: Dark/Light mode, category sidebar, collapse/expand, installed app detection,
     install/update modes, shift-click selection, per-app log panel, toast notifications,
     parallel icon loading, app icons with caching, search filter, package groups
-    (save/load/export as PS1 or JSON), 765 apps across 39 categories.
+    (save/load/export as PS1 or JSON), 766 apps across 39 categories.
 .VERSION
     6.3.0
 #>
@@ -62,7 +62,7 @@ $Script:WingetterModuleHashes = @{
 # END WingetterModuleHashes
 
 # BEGIN WingetterCatalogHash
-$Script:WingetterCatalogHash = '34C23A0CC364264BCE4319DB934129C37E933A9B45FAD947CE64208FADD6D350'
+$Script:WingetterCatalogHash = '431B89D4762EAE499A330FC188000FD59EEC833816DDC1BD10371D83B78EC882'
 # END WingetterCatalogHash
 
 function Get-WingetterFileSha256 {
