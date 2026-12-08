@@ -3,7 +3,7 @@
     "version":  "v6.3.0",
     "canonicalFile":  "catalog/winget.json",
     "embeddedFallbackFile":  "src/Wingetter.Catalog.ps1",
-    "appCount":  765,
+    "appCount":  766,
     "categoryCount":  39,
     "categories":  [
                        {
@@ -482,7 +482,7 @@
                        },
                        {
                            "name":  "Music \u0026 Audio",
-                           "count":  18,
+                           "count":  19,
                            "apps":  [
                                         {
                                             "name":  "Spotify",
@@ -519,6 +519,12 @@
                                             "wingetId":  "Audacity.Audacity",
                                             "iconDomain":  "audacityteam.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=audacityteam.org"
+                                        },
+                                        {
+                                            "name":  "Klakk",
+                                            "wingetId":  "Klakk.Klakk",
+                                            "iconDomain":  "tryklakk.com",
+                                            "iconUrl":  "https://tryklakk.com/assets/images/logo.png"
                                         },
                                         {
                                             "name":  "Winamp",

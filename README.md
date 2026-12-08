@@ -1,10 +1,10 @@
 # Wingetter
 
-A PowerShell GUI for picking Windows software and installing it in bulk with [Windows Package Manager (winget)](https://learn.microsoft.com/en-us/windows/package-manager/winget/). Think Ninite, but with 765 apps and full winget integration.
+A PowerShell GUI for picking Windows software and installing it in bulk with [Windows Package Manager (winget)](https://learn.microsoft.com/en-us/windows/package-manager/winget/). Think Ninite, but with 766 apps and full winget integration.
 
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1+-blue?logo=powershell&logoColor=white)
 ![Version](https://img.shields.io/badge/version-v6.3.0-blue)
-![Apps](https://img.shields.io/badge/Apps-765-green)
+![Apps](https://img.shields.io/badge/Apps-766-green)
 ![Categories](https://img.shields.io/badge/Categories-39-orange)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
@@ -30,7 +30,7 @@ It's one file either way, so open it and take a look before you run it. Double-c
 
 ## Features
 
-Wingetter ships **765 applications** across **39 categories**.
+Wingetter ships **766 applications** across **39 categories**.
 
 ### Finding apps
 
@@ -109,7 +109,7 @@ Pre-configured package groups for common use cases:
 | File Management | 31 | | Gaming | 28 |
 | Desktop Customization | 23 | | Video Tools | 23 |
 | Imaging & Design | 22 | | Note-Taking | 20 |
-| Web Browsers | 20 | | Music & Audio | 18 |
+| Web Browsers | 20 | | Music & Audio | 19 |
 | Media Players | 17 | | Cloud & DevOps | 16 |
 | Security | 16 | | Science & Education | 15 |
 | Productivity | 14 | | VPN & Privacy | 14 |
