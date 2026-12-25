@@ -43,7 +43,7 @@ Wingetter ships **710 applications** across **39 categories**.
 - 10 built-in groups that select a common setup in one click.
 - App rows, category sections and sidebar jumps all work from the keyboard, with visible focus states and screen-reader labels for packages.
 - Tooltips show the app name and its WingetId.
-- App icons ship with Wingetter in `catalog/icons.zip`, so the window shows them without asking anyone for them. The few apps the pack doesn't cover get a colored letter. Turn on **Fetch missing app icons from Google** if you'd like real icons for those too.
+- App icons ship with Wingetter in `catalog/icons.zip`, so the window shows them without going online. The few apps the pack doesn't cover get a colored letter. Turn on **Fetch missing app icons from Google** if you'd like real icons for those too.
 - A splash screen shows loading progress while the window is built.
 - When a newer release is out, a link appears beside the version in the header. Wingetter learns that from one small request a day and never downloads or installs the new version by itself.
 
@@ -223,7 +223,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Invoke-Validation.ps
 
 `Invoke-Validation.ps1` runs the catalog, catalog ID, profile, gallery, WinGet runner, search, package-source, source-policy, update, diagnostics, offline-cache, icon-download, configuration, accessibility, UI smoke screenshot (once under Windows PowerShell 5.1 and again under PowerShell 7 when it's installed), release-artifact, launcher-manifest, bundle, XAML, and PSScriptAnalyzer checks. Pass `-SkipAnalyzerInstall` if the run should fail when PSScriptAnalyzer is missing instead of installing it.
 
-`Wingetter.ps1` is the launcher, and the runtime code lives in the `Wingetter.*.ps1` modules under `src/`. When there's no `src/` folder next to it, the launcher downloads those modules and the catalog from GitHub and checks their hashes. It asks for the files of its own release tag first, so a saved copy of a released launcher keeps working after `main` changes. A launcher taken from `main` between releases falls back to `main`'s files.
+`Wingetter.ps1` is the launcher, and the runtime code lives in the `Wingetter.*.ps1` modules under `src/`. When there's no `src/` folder next to it, the launcher downloads those modules, the catalog and the icon pack from GitHub and checks their hashes. It asks for the files of its own release tag first, so a saved copy of a released launcher keeps working after `main` changes. A launcher taken from `main` between releases falls back to `main`'s files.
 
 `catalog/winget.json` is the single source of truth for the app catalog, and `catalog/groups.json` is the source for the built-in groups. Local runs load the catalog JSON directly, and packaged runs embed a base64 snapshot generated from the same file. `Sync-EmbeddedCatalog.ps1` refreshes only the built-in group fallback and verifies that the catalog module uses the canonical JSON loader. `Test-Catalog.ps1` checks that the launcher and modules parse, that versions agree, that package IDs are unique, and that built-in group references, catalog loading, the README counts and the changelog format are all in order.
 
@@ -271,7 +271,9 @@ Signing is still being set up, so `Wingetter.exe` stays unsigned until the first
 - Committers and reviewers: [SysAdminDoc](https://github.com/SysAdminDoc)
 - Approvers: [SysAdminDoc](https://github.com/SysAdminDoc)
 
-**Privacy.** Wingetter collects no telemetry or analytics and never gives your PC an ID. These are the only connections it makes:
+### Privacy
+
+Wingetter collects no telemetry or analytics and never gives your PC an ID. These are the only connections it makes:
 
 - winget, which Wingetter runs for every scan, install and update, talks to Microsoft's package sources and to each app publisher's download server.
 - Once a day at startup the update notice reads `release/manifest.json` from `raw.githubusercontent.com`. The request carries nothing about your PC, and **Tell me when a newer Wingetter is out** on the Settings page turns it off. A diagnostics bundle reads the same file when you make one.

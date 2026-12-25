@@ -37,11 +37,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Invoke-Validation.ps
 
 ### Signed builds
 
-Once the SignPath Foundation project is approved, the release exe comes from `.github/workflows/release-signed.yml` instead. Start it by hand from the Actions tab on the release commit, approve the signing request in SignPath, then download the `wingetter-signed` artifact, put its `Wingetter.exe` at the repository root and run `Test-ReleaseArtifact.ps1 -Update` so the manifest records the signed file. Until the `SIGNPATH_*` repository variables and the `SIGNPATH_API_TOKEN` secret exist, the workflow builds the same exe unsigned. `packaging/signpath/release.xml` is the artifact configuration to paste into the SignPath project whenever it changes.
+Once the SignPath Foundation project is approved, the release exe comes from `.github/workflows/release-signed.yml` instead.
+
+1. Start the workflow by hand from the Actions tab on the release commit.
+2. Approve the signing request in SignPath.
+3. Download the `wingetter-signed` artifact and put its `Wingetter.exe` at the repository root.
+4. Run `Test-ReleaseArtifact.ps1 -Update` so the manifest records the signed file.
+
+Until the `SIGNPATH_*` repository variables and the `SIGNPATH_API_TOKEN` secret exist, the workflow builds the same exe unsigned. When `packaging/signpath/release.xml` changes, paste it into the SignPath project's artifact configuration.
 
 ## Publishing
 
-`Wingetter.ps1` downloads its modules and the catalog from the tag named by its `.VERSION` header (`v6.3.0` for version 6.3.0) and checks them against the hashes it carries. Two things follow for a release:
+`Wingetter.ps1` downloads its modules, the catalog and the icon pack from the tag named by its `.VERSION` header (`v6.3.0` for version 6.3.0) and checks them against the hashes it carries. Two things follow for a release:
 
 - Tag the commit that holds both the launcher and the modules it hashes. Run `tools\Sync-LauncherManifest.ps1` after the version bump so the hashes and the source ref are current, and commit before tagging.
 - Attach `Wingetter.ps1` to the GitHub release next to `Wingetter.exe`. That copy is the one that keeps working when `main` moves on.
