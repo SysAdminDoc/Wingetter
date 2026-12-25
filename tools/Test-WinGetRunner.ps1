@@ -104,6 +104,41 @@ if ($failures.Count -eq 0) {
     if ((Get-WinGetOperationStatus -ExitCode 1 -StdOut "No available upgrade" -StdErr "" -Cancelled $false) -ne "FAILED") {
         Add-Failure "A non-zero exit should stay FAILED even when the output has the up-to-date wording."
     }
+    # A package that runs too long: the wait reports it once, ends nothing by
+    # itself, and a skip ends that one process and comes back retryable.
+    $standInInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $standInInfo.FileName = "ping.exe"
+    $standInInfo.Arguments = "-n 60 127.0.0.1"
+    $standInInfo.UseShellExecute = $false
+    $standInInfo.CreateNoWindow = $true
+    $standInInfo.RedirectStandardOutput = $true
+    $standIn = [System.Diagnostics.Process]::Start($standInInfo)
+    try {
+        $waitState = @{ Reports = 0; SkipChecksAfterReport = 0 }
+        $waitWatch = [System.Diagnostics.Stopwatch]::StartNew()
+        $waitOutcome = Wait-WinGetOperationProcess -Process $standIn -LongRunningAfterSeconds 1 -PollMilliseconds 50 `
+            -OnLongRunning { param($minutes) [void]$minutes; $waitState.Reports++ } `
+            -ShouldSkip {
+                # The user clicks Skip a moment after the offer appears.
+                if ($waitState.Reports -gt 0) { $waitState.SkipChecksAfterReport++ }
+                $waitState.SkipChecksAfterReport -ge 5
+            }
+        $waitWatch.Stop()
+        [void]$standIn.WaitForExit(5000)
+        if ($waitOutcome -ne "Skipped" -or $waitState.Reports -ne 1 -or -not $standIn.HasExited) {
+            Add-Failure "A skipped long-running process should report once and end; got outcome '$waitOutcome', reports $($waitState.Reports), exited $($standIn.HasExited)."
+        }
+        if ($waitWatch.Elapsed.TotalSeconds -lt 1) {
+            Add-Failure "The wait ended a process after $([math]::Round($waitWatch.Elapsed.TotalSeconds, 2)) s, before the long-running limit and before any skip."
+        }
+    } finally {
+        if (-not $standIn.HasExited) { try { $standIn.Kill() } catch {} }
+        $standIn.Dispose()
+    }
+    if ((Get-WinGetOperationStatus -ExitCode -1 -StdOut "" -StdErr "" -Cancelled $false -Skipped $true) -ne "SKIPPED" -or -not (Test-WinGetResultRetryable -Status "SKIPPED" -ExitCode -1)) {
+        Add-Failure "A skipped package should be recorded as SKIPPED and stay retryable."
+    }
+
     if ((Get-WinGetOperationStatus -ExitCode -1 -StdOut "" -StdErr "" -Cancelled $true) -ne "CANCELLED") {
         Add-Failure "Status classifier did not classify cancellation."
     }

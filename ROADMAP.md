@@ -51,17 +51,6 @@ The evidence for each item is in RESEARCH.md.
   - The UI smoke opens the dialog with a fixture profile and checks the counts.
   Complexity: M
 
-- [ ] P2 — Offer "Skip this package" when one install runs too long
-  Why: a run waits on each winget process until it exits. If one installer hangs, the only way out is to cancel the whole run.
-  Evidence: `Invoke-WinGetPackageOperation` loops on `HasExited` with no time limit and only checks the run-wide cancel flag. winget-cli #6506 (hangs after "Starting:", 2026-09-04) and #6677 (a download over a throttled proxy stalls with no error, 2026-11-11) are open reports of that state.
-  Touches: `src\Wingetter.WinGet.ps1` (`Invoke-WinGetPackageOperation`), `src\Wingetter.Ui.ps1` (worker messages, a button beside Cancel), `src\Wingetter.Groups.ps1` (report status), `tools\Test-WinGetRunner.ps1`.
-  Acceptance:
-  - After 20 minutes on one package, the log says how long it has been running and a "Skip this package" button appears beside Cancel.
-  - Skipping ends that winget process, records the package as SKIPPED (retryable, so "Retry failed" picks it up), and the run moves to the next package.
-  - Nothing is ended without the user's click.
-  - A test drives the wait loop with a stand-in process and a shortened limit.
-  Complexity: M
-
 ### P3
 
 - [ ] P3 — Optional: remove desktop shortcuts that a run created

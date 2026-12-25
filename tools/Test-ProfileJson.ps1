@@ -518,6 +518,16 @@ if ((Get-WingetterRetryActionFromReport -Report $flaggedReport) -ne "upgrade" -o
     Add-Failure "A retry should repeat the report's run plan action and default to install."
 }
 
+# A package the user skipped mid-run is counted apart from "already current"
+# rows and is offered again by Retry failed.
+$skippedReport = New-WingetterMigrationReport -ProfileName "Fixture" `
+    -SelectedPackages @([PSCustomObject]@{ Name = "Slow App"; WingetId = "Slow.App" }) `
+    -RunResults @([PSCustomObject]@{ PackageId = "Slow.App"; PackageName = "Slow App"; Status = "SKIPPED"; Action = "install"; ExitCode = -1; Retryable = $true; Command = ""; ResultPath = ""; StdOutExcerpt = ""; StdErrExcerpt = "" })
+$skippedRetry = @(Get-WingetterRetryPackagesFromReport -Report $skippedReport)
+if ($skippedRetry.Count -ne 1 -or [string]$skippedRetry[0].WingetId -ne "Slow.App" -or [int]$skippedReport.summary.skippedByUser -ne 1 -or [int]$skippedReport.summary.skipped -ne 0) {
+    Add-Failure "Retry failed should pick up a skipped package (rows: $($skippedRetry.Count), skippedByUser: $($skippedReport.summary.skippedByUser))."
+}
+
 $complianceInstalled = @{
     "Google.Chrome" = [PSCustomObject]@{ PackageId = "Google.Chrome"; InstalledVersion = "124.0"; AvailableVersion = "125.0"; IsUpdateAvailable = $true; Source = "winget" }
     "Mozilla.Firefox" = [PSCustomObject]@{ PackageId = "Mozilla.Firefox"; InstalledVersion = "115.0"; AvailableVersion = ""; IsUpdateAvailable = $false; Source = "winget" }

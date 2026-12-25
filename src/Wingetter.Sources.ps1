@@ -121,9 +121,11 @@ function Get-WingetterWinGetSourceAdapter {
                 [bool]$IncludePinned,
                 [object]$InstallOptions = $null,
                 [string]$RunLogDir,
-                [scriptblock]$ShouldCancel = { $false }
+                [scriptblock]$ShouldCancel = { $false },
+                [scriptblock]$ShouldSkip = { $false },
+                [scriptblock]$OnLongRunning = $null
             )
-            Invoke-WinGetPackageOperation -Action "install" -PackageId $PackageId -PackageName $PackageName -SourceName $SourceName -Silent $Silent -AcceptAgreements $AcceptAgreements -IncludePinned $IncludePinned -InstallOptions $InstallOptions -RunLogDir $RunLogDir -ShouldCancel $ShouldCancel
+            Invoke-WinGetPackageOperation -Action "install" -PackageId $PackageId -PackageName $PackageName -SourceName $SourceName -Silent $Silent -AcceptAgreements $AcceptAgreements -IncludePinned $IncludePinned -InstallOptions $InstallOptions -RunLogDir $RunLogDir -ShouldCancel $ShouldCancel -ShouldSkip $ShouldSkip -OnLongRunning $OnLongRunning
         }
         Upgrade = {
             param(
@@ -135,9 +137,11 @@ function Get-WingetterWinGetSourceAdapter {
                 [bool]$IncludePinned,
                 [object]$InstallOptions = $null,
                 [string]$RunLogDir,
-                [scriptblock]$ShouldCancel = { $false }
+                [scriptblock]$ShouldCancel = { $false },
+                [scriptblock]$ShouldSkip = { $false },
+                [scriptblock]$OnLongRunning = $null
             )
-            Invoke-WinGetPackageOperation -Action "upgrade" -PackageId $PackageId -PackageName $PackageName -SourceName $SourceName -Silent $Silent -AcceptAgreements $AcceptAgreements -IncludePinned $IncludePinned -InstallOptions $InstallOptions -RunLogDir $RunLogDir -ShouldCancel $ShouldCancel
+            Invoke-WinGetPackageOperation -Action "upgrade" -PackageId $PackageId -PackageName $PackageName -SourceName $SourceName -Silent $Silent -AcceptAgreements $AcceptAgreements -IncludePinned $IncludePinned -InstallOptions $InstallOptions -RunLogDir $RunLogDir -ShouldCancel $ShouldCancel -ShouldSkip $ShouldSkip -OnLongRunning $OnLongRunning
         }
         Uninstall = {
             param(
@@ -149,7 +153,9 @@ function Get-WingetterWinGetSourceAdapter {
                 [bool]$IncludePinned,
                 [object]$InstallOptions = $null,
                 [string]$RunLogDir,
-                [scriptblock]$ShouldCancel = { $false }
+                [scriptblock]$ShouldCancel = { $false },
+                [scriptblock]$ShouldSkip = { $false },
+                [scriptblock]$OnLongRunning = $null
             )
             # AcceptAgreements and IncludePinned are part of the install/upgrade/
             # uninstall adapter contract but do not apply to uninstall; reference
@@ -157,7 +163,7 @@ function Get-WingetterWinGetSourceAdapter {
             [void]$AcceptAgreements
             [void]$IncludePinned
             [void]$InstallOptions
-            Invoke-WinGetPackageOperation -Action "uninstall" -PackageId $PackageId -PackageName $PackageName -SourceName $SourceName -Silent $Silent -AcceptAgreements $false -IncludePinned $false -RunLogDir $RunLogDir -ShouldCancel $ShouldCancel
+            Invoke-WinGetPackageOperation -Action "uninstall" -PackageId $PackageId -PackageName $PackageName -SourceName $SourceName -Silent $Silent -AcceptAgreements $false -IncludePinned $false -RunLogDir $RunLogDir -ShouldCancel $ShouldCancel -ShouldSkip $ShouldSkip -OnLongRunning $OnLongRunning
         }
         ExportProfile = {
             param(
@@ -315,7 +321,9 @@ function Invoke-WingetterPackageSourcePackageOperation {
         [bool]$IncludePinned,
         [object]$InstallOptions = $null,
         [string]$RunLogDir,
-        [scriptblock]$ShouldCancel = { $false }
+        [scriptblock]$ShouldCancel = { $false },
+        [scriptblock]$ShouldSkip = { $false },
+        [scriptblock]$OnLongRunning = $null
     )
 
     $operation = switch ($Action) {
@@ -334,6 +342,8 @@ function Invoke-WingetterPackageSourcePackageOperation {
         InstallOptions   = $InstallOptions
         RunLogDir        = $RunLogDir
         ShouldCancel     = $ShouldCancel
+        ShouldSkip       = $ShouldSkip
+        OnLongRunning    = $OnLongRunning
     }
 }
 

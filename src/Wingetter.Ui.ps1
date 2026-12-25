@@ -482,6 +482,7 @@ function Start-WingetterOperationWorker {
     $queue = [System.Collections.Concurrent.ConcurrentQueue[object]]::new()
     $cancelToken = [System.Collections.Concurrent.ConcurrentDictionary[string,bool]]::new()
     [void]$cancelToken.TryAdd("Cancelled", $false)
+    [void]$cancelToken.TryAdd("SkipCurrent", $false)
 
     $runspace = [runspacefactory]::CreateRunspace()
     $runspace.Open()
@@ -616,6 +617,9 @@ function Start-WingetterOperationWorker {
                     Text    = "$actionVerb $($app.Name) ($current of $total)..."
                 }
                 $operationInstallOptions = if ($app.PSObject.Properties["InstallOptions"]) { $app.InstallOptions } else { $null }
+                # A click on "Skip this package" only applies to the package it was offered for.
+                $cancelToken["SkipCurrent"] = $false
+                $currentAppName = [string]$app.Name
 
                 $result = Invoke-WingetterPackageSourcePackageOperation `
                     -SourceAdapter $sourceAdapter `
@@ -628,13 +632,22 @@ function Start-WingetterOperationWorker {
                     -IncludePinned $includePinned `
                     -InstallOptions $operationInstallOptions `
                     -RunLogDir $runLogDir `
-                    -ShouldCancel { [bool]$cancelToken["Cancelled"] }
+                    -ShouldCancel { [bool]$cancelToken["Cancelled"] } `
+                    -ShouldSkip { [bool]$cancelToken["SkipCurrent"] } `
+                    -OnLongRunning {
+                        param($minutes)
+                        Send-WingetterOperationMessage @{ Type = "LongRunning"; AppName = $currentAppName; Minutes = [int]$minutes }
+                    }
 
                 [void]$runResults.Add($result)
                 switch ([string]$result.Status) {
                     "SUCCESS" {
                         $ok++
                         Send-WingetterOperationMessage @{ Type = "Log"; AppName = [string]$app.Name; Status = "SUCCESS" }
+                    }
+                    "SKIPPED" {
+                        $fail++
+                        Send-WingetterOperationMessage @{ Type = "Log"; AppName = [string]$app.Name; Status = "SKIPPED"; Detail = [string]$result.Detail }
                     }
                     "SUCCESS (restart needed)" {
                         $ok++
@@ -2464,6 +2477,7 @@ function Show-WinGetInstallerGUI {
                         <Button x:Name="RetryFailedBtn" Grid.Column="1" Style="{StaticResource ToolBtn}" Content="Retry failed" Margin="4,0,0,0" FontSize="11.5" Cursor="Hand" IsEnabled="False" Visibility="Collapsed"/>
                         <Button x:Name="CancelBtn" Grid.Column="1" Style="{StaticResource ToolBtn}" Content="Stop run" Margin="4,0,0,0" FontSize="11.5" Cursor="Hand" IsEnabled="False" Visibility="Collapsed"/>
                     </Grid>
+                    <Button x:Name="SkipPackageBtn" Style="{StaticResource ToolBtn}" Content="Skip this package" Margin="0,0,0,8" FontSize="11.5" Cursor="Hand" Visibility="Collapsed" ToolTip="End the package that is still running and carry on with the rest. Retry failed can run it again."/>
                     <Button x:Name="InstallBtn" Content="Review &amp; install" FontSize="14" FontWeight="SemiBold" Padding="22,13" Cursor="Hand" Foreground="White" IsEnabled="False">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
@@ -2537,6 +2551,7 @@ function Show-WinGetInstallerGUI {
     $ProgressPercent  = $Window.FindName("ProgressPercent")
     $InstallBtn       = $Window.FindName("InstallBtn")
     $CancelBtn        = $Window.FindName("CancelBtn")
+    $SkipPackageBtn   = $Window.FindName("SkipPackageBtn")
     $UpdateAllBtn     = $Window.FindName("UpdateAllBtn")
     $ExportReportBtn  = $Window.FindName("ExportReportBtn")
     $RetryFailedBtn   = $Window.FindName("RetryFailedBtn")
@@ -2740,7 +2755,7 @@ function Show-WinGetInstallerGUI {
     $CorporateModeCheck.IsChecked = [bool]$ui["SourcePolicy"].CorporateMode
     $PrivateIconModeCheck.IsChecked = [bool]$ui["PrivateIconMode"]
 
-    foreach ($btn in @($SelectAllBtn, $DeselectAllBtn, $CopyCommandBtn, $ExportBtn, $ExportSourcesBtn, $EditSourcePolicyBtn, $DiagnosticsBtn, $UpdatePolicyBtn, $DownloadCacheBtn, $ImportBtn, $GalleryBtn, $InstallWinGetBtn, $ExportReportBtn, $RetryFailedBtn, $CancelBtn, $LoadGroupBtn, $SaveGroupBtn, $DeleteGroupBtn, $ClearSelectionBtn, $PackageDetailsCloseBtn, $ui["PinPackageBtn"], $ui["PinBlockingBtn"], $ui["PinInstalledBtn"], $ui["RemovePinBtn"])) {
+    foreach ($btn in @($SelectAllBtn, $DeselectAllBtn, $CopyCommandBtn, $ExportBtn, $ExportSourcesBtn, $EditSourcePolicyBtn, $DiagnosticsBtn, $UpdatePolicyBtn, $DownloadCacheBtn, $ImportBtn, $GalleryBtn, $InstallWinGetBtn, $ExportReportBtn, $RetryFailedBtn, $CancelBtn, $SkipPackageBtn,$LoadGroupBtn, $SaveGroupBtn, $DeleteGroupBtn, $ClearSelectionBtn, $PackageDetailsCloseBtn, $ui["PinPackageBtn"], $ui["PinBlockingBtn"], $ui["PinInstalledBtn"], $ui["RemovePinBtn"])) {
         [void]$ui["Elements"]["SecButtons"].Add($btn)
     }
     foreach ($chk in @($SilentCheck, $AcceptCheck, $IncludePinnedCheck, $PrivateIconModeCheck, $CorporateModeCheck)) {
@@ -4858,6 +4873,28 @@ function Show-WinGetInstallerGUI {
         $ProgressText.Text = "Stopping after the current package..."
     }.GetNewClosure())
 
+    # "Skip this package" is offered once a package has run past the long-running
+    # limit. It ends that one winget process; the run carries on with the next.
+    $SetSkipPackageOffer = {
+        param([bool]$Offered, [string]$AppName = "", [int]$Minutes = 0)
+
+        if ($Offered) {
+            $minuteText = if ($Minutes -eq 1) { "1 minute" } else { "$Minutes minutes" }
+            & $AddLogEntry $AppName "STILL RUNNING" "" "Running for $minuteText. Skip this package ends it and moves on to the next."
+            $SkipPackageBtn.IsEnabled = $true
+            $SkipPackageBtn.Visibility = [System.Windows.Visibility]::Visible
+        } else {
+            $SkipPackageBtn.Visibility = [System.Windows.Visibility]::Collapsed
+        }
+    }
+    $SkipPackageBtn.Add_Click({
+        if ($ui["OperationCancelToken"]) {
+            try { $ui["OperationCancelToken"]["SkipCurrent"] = $true } catch {}
+        }
+        $SkipPackageBtn.IsEnabled = $false
+        $ProgressText.Text = "Skipping this package..."
+    }.GetNewClosure())
+
     # Helper: add log entry to log panel
     $AddLogEntry = {
         param([string]$AppName, [string]$Status, [string]$Color = "", [string]$Detail = "")
@@ -4948,6 +4985,7 @@ function Show-WinGetInstallerGUI {
         }
         $CancelBtn.IsEnabled = $anyRunning
         $CancelBtn.Visibility = if ($anyRunning) { [System.Windows.Visibility]::Visible } else { [System.Windows.Visibility]::Collapsed }
+        if (-not $pkgRunning) { $SkipPackageBtn.Visibility = [System.Windows.Visibility]::Collapsed }
         # "Retry failed (N)" shares the Stop run cell, so it only shows while
         # nothing runs. N counts the rows a retry can help; rows it can't help
         # are named in the tooltip with the reason.
@@ -5062,9 +5100,14 @@ function Show-WinGetInstallerGUI {
                         $ProgressBar.Value = [int]$message.Percent
                         $ProgressPercent.Text = "$([int]$message.Percent)%"
                         $ProgressText.Text = [string]$message.Text
+                        & $SetSkipPackageOffer $false
                     }
                     "Log" {
                         & $AddLogEntry ([string]$message.AppName) ([string]$message.Status) ([string]$message.Color) ([string]$message.Detail)
+                        & $SetSkipPackageOffer $false
+                    }
+                    "LongRunning" {
+                        & $SetSkipPackageOffer $true ([string]$message.AppName) ([int]$message.Minutes)
                     }
                     "Done" {
                         $Worker.DoneMessage = $message
@@ -7151,6 +7194,30 @@ function Show-WinGetInstallerGUI {
         }
         $ui["LastRunReport"] = $null
         & $SetOperationRunningState $false
+
+        # A package that runs too long gets a Skip button. Its click must reach
+        # the worker's token, and the button must go away when the run ends.
+        $smokeSkipToken = [System.Collections.Concurrent.ConcurrentDictionary[string,bool]]::new()
+        [void]$smokeSkipToken.TryAdd("SkipCurrent", $false)
+        $ui["OperationCancelToken"] = $smokeSkipToken
+        & $SetOperationRunningState $true
+        & $SetSkipPackageOffer $true "Slow App" 20
+        $Window.UpdateLayout()
+        $smokeLongRunningRow = @($LogEntriesPanel.Children | Where-Object { [string]$_.Tag -eq "STILL RUNNING" })
+        if ($SkipPackageBtn.Visibility -ne [System.Windows.Visibility]::Visible -or -not $SkipPackageBtn.IsEnabled -or $smokeLongRunningRow.Count -ne 1) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "A long-running package should show an enabled Skip button and one log row (visible: $($SkipPackageBtn.Visibility), rows: $($smokeLongRunningRow.Count))."
+        }
+        Test-WingetterUiSmokeBounds -Ui $ui -Window $Window -Name "SkipPackageBtn" -Element $SkipPackageBtn
+        Save-WingetterUiSmokeScreenshot -Ui $ui -Window $Window -Name "17-skip-package.png" -Element $Window
+        $SkipPackageBtn.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))
+        if (-not [bool]$smokeSkipToken["SkipCurrent"] -or $SkipPackageBtn.IsEnabled) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Clicking Skip this package did not signal the worker (token: $([bool]$smokeSkipToken["SkipCurrent"]), still enabled: $($SkipPackageBtn.IsEnabled))."
+        }
+        $ui["OperationCancelToken"] = $null
+        & $SetOperationRunningState $false
+        if ($SkipPackageBtn.Visibility -ne [System.Windows.Visibility]::Collapsed) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Skip this package stayed on screen after the run ended."
+        }
 
         [void]$Window.Close()
     } else {

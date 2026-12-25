@@ -982,7 +982,7 @@ function Get-WinGetExitCodeMeaning {
 
 function Test-WinGetResultRetryable {
     param([string]$Status, [int]$ExitCode)
-    if ($Status -eq "CANCELLED") { return $true }
+    if ($Status -in @("CANCELLED", "SKIPPED")) { return $true }
     if ($Status -ne "FAILED") { return $false }
     $info = Get-WinGetExitCodeInfo -ExitCode $ExitCode
     if ($null -ne $info) { return [bool]$info.Retryable }
@@ -995,12 +995,18 @@ function Get-WinGetOperationStatus {
         [string]$StdOut,
         [string]$StdErr,
         [bool]$Cancelled,
-        [ref]$Signal
+        [ref]$Signal,
+        [bool]$Skipped = $false
     )
     if ($PSBoundParameters.ContainsKey('Signal')) { $Signal.Value = 'None' }
     if ($Cancelled) {
         if ($PSBoundParameters.ContainsKey('Signal')) { $Signal.Value = 'Cancelled' }
         return "CANCELLED"
+    }
+    # The user gave up on this one package; the rest of the run carries on.
+    if ($Skipped) {
+        if ($PSBoundParameters.ContainsKey('Signal')) { $Signal.Value = 'Skipped' }
+        return "SKIPPED"
     }
 
     $info = Get-WinGetExitCodeInfo -ExitCode $ExitCode
@@ -1086,6 +1092,45 @@ function New-WinGetPackageOperationArguments {
     return Add-WinGetCleanOutputArguments -Arguments $arguments -WinGetVersion $WinGetVersion
 }
 
+# How long one package may run before the UI offers "Skip this package".
+$Script:WinGetLongRunningAfterSeconds = 1200
+
+# Waits for one winget process. Returns "Exited", "Cancelled" (the whole run was
+# stopped) or "Skipped" (the user gave up on this package). The process is ended
+# for the last two. $OnLongRunning is called once, with the whole minutes waited,
+# when the wait passes $LongRunningAfterSeconds. The clock never ends a process.
+function Wait-WinGetOperationProcess {
+    param(
+        [System.Diagnostics.Process]$Process,
+        [scriptblock]$ShouldCancel = { $false },
+        [scriptblock]$ShouldSkip = { $false },
+        [scriptblock]$OnLongRunning = $null,
+        [int]$LongRunningAfterSeconds = $Script:WinGetLongRunningAfterSeconds,
+        [int]$PollMilliseconds = 100
+    )
+
+    $watch = [System.Diagnostics.Stopwatch]::StartNew()
+    $longRunningReported = $false
+    while (-not $Process.HasExited) {
+        Start-Sleep -Milliseconds $PollMilliseconds
+        if (& $ShouldCancel) {
+            try { $Process.Kill() } catch {}
+            return "Cancelled"
+        }
+        if (& $ShouldSkip) {
+            try { $Process.Kill() } catch {}
+            return "Skipped"
+        }
+        if (-not $longRunningReported -and $LongRunningAfterSeconds -gt 0 -and $watch.Elapsed.TotalSeconds -ge $LongRunningAfterSeconds) {
+            $longRunningReported = $true
+            if ($null -ne $OnLongRunning) {
+                try { & $OnLongRunning ([int][math]::Floor($watch.Elapsed.TotalMinutes)) } catch {}
+            }
+        }
+    }
+    return "Exited"
+}
+
 function Invoke-WinGetPackageOperation {
     param(
         [string]$Action,
@@ -1097,7 +1142,9 @@ function Invoke-WinGetPackageOperation {
         [bool]$IncludePinned,
         [object]$InstallOptions = $null,
         [string]$RunLogDir,
-        [scriptblock]$ShouldCancel = { $false }
+        [scriptblock]$ShouldCancel = { $false },
+        [scriptblock]$ShouldSkip = { $false },
+        [scriptblock]$OnLongRunning = $null
     )
 
     $options = ConvertTo-WingetterInstallOptions -InstallOptions $InstallOptions -AllowCustom $true
@@ -1118,6 +1165,7 @@ function Invoke-WinGetPackageOperation {
     $stderr = ""
     $exitCode = $null
     $cancelled = $false
+    $skipped = $false
     $proc = $null
 
     try {
@@ -1133,14 +1181,9 @@ function Invoke-WinGetPackageOperation {
         $stdoutTask = $proc.StandardOutput.ReadToEndAsync()
         $stderrTask = $proc.StandardError.ReadToEndAsync()
 
-        while (-not $proc.HasExited) {
-            Start-Sleep -Milliseconds 100
-            if (& $ShouldCancel) {
-                $cancelled = $true
-                try { $proc.Kill() } catch {}
-                break
-            }
-        }
+        $waitOutcome = Wait-WinGetOperationProcess -Process $proc -ShouldCancel $ShouldCancel -ShouldSkip $ShouldSkip -OnLongRunning $OnLongRunning
+        $cancelled = ($waitOutcome -eq "Cancelled")
+        $skipped = ($waitOutcome -eq "Skipped")
 
         try { $proc.WaitForExit() } catch {}
         # Async stream readers can throw after Kill() races them; capture
@@ -1148,7 +1191,7 @@ function Invoke-WinGetPackageOperation {
         # exception bubble out and abort the install loop.
         try { $stdout = $stdoutTask.GetAwaiter().GetResult() } catch { $stdout = "" }
         try { $stderr = $stderrTask.GetAwaiter().GetResult() } catch { $stderr = "" }
-        $exitCode = if ($cancelled) { -1 } else { $proc.ExitCode }
+        $exitCode = if ($cancelled -or $skipped) { -1 } else { $proc.ExitCode }
     } catch {
         $stderr = $_.Exception.Message
         $exitCode = -1
@@ -1162,8 +1205,9 @@ function Invoke-WinGetPackageOperation {
     Set-Content -Path $stderrPath -Value $stderr -Encoding UTF8
 
     $signal = 'None'
-    $status = Get-WinGetOperationStatus -ExitCode ([int]$exitCode) -StdOut $stdout -StdErr $stderr -Cancelled $cancelled -Signal ([ref]$signal)
+    $status = Get-WinGetOperationStatus -ExitCode ([int]$exitCode) -StdOut $stdout -StdErr $stderr -Cancelled $cancelled -Signal ([ref]$signal) -Skipped $skipped
     $exitCodeInfo = Get-WinGetExitCodeInfo -ExitCode ([int]$exitCode)
+    $detail = if ($skipped) { "Skipped while it was still running. Retry failed runs it again." } elseif ($null -ne $exitCodeInfo) { [string]$exitCodeInfo.Detail } else { "" }
     $result = [ordered]@{
         TimestampUtc      = (Get-Date).ToUniversalTime().ToString("o")
         Action            = $Action
@@ -1176,11 +1220,12 @@ function Invoke-WinGetPackageOperation {
         ExitCode          = $exitCode
         ExitCodeMeaning   = if ($null -ne $exitCodeInfo) { [string]$exitCodeInfo.Meaning } else { $null }
         ExitCodeClass     = if ($null -ne $exitCodeInfo) { [string]$exitCodeInfo.Class } else { "" }
-        Detail            = if ($null -ne $exitCodeInfo) { [string]$exitCodeInfo.Detail } else { "" }
+        Detail            = $detail
         Status            = $status
         StatusSignal      = $signal
         Retryable         = Test-WinGetResultRetryable -Status $status -ExitCode ([int]$exitCode)
         Cancelled         = $cancelled
+        Skipped           = $skipped
         StdOutPath        = $stdoutPath
         StdErrPath        = $stderrPath
         StdOutExcerpt     = Get-TextExcerpt -Text $stdout

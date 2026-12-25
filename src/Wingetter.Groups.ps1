@@ -548,7 +548,7 @@ function New-WingetterMigrationReport {
 
     $generatedUtc = (Get-Date).ToUniversalTime().ToString("o")
     $statusCounts = @{}
-    foreach ($statusName in @("SUCCESS", "SUCCESS (restart needed)", "UP TO DATE", "FAILED", "CANCELLED")) {
+    foreach ($statusName in @("SUCCESS", "SUCCESS (restart needed)", "UP TO DATE", "FAILED", "CANCELLED", "SKIPPED")) {
         $statusCounts[$statusName] = 0
     }
 
@@ -575,7 +575,7 @@ function New-WingetterMigrationReport {
             exitCode         = if ($result) { $result.ExitCode } else { $null }
             exitCodeMeaning  = if ($result -and $result.PSObject.Properties["ExitCodeMeaning"]) { [string]$result.ExitCodeMeaning } else { "" }
             detail           = if ($result -and $result.PSObject.Properties["Detail"]) { [string]$result.Detail } else { "" }
-            retryable        = if (!$result) { $true } elseif ($result.PSObject.Properties["Retryable"]) { [bool]$result.Retryable } else { ([string]$result.Status) -in @("FAILED", "CANCELLED") }
+            retryable        = if (!$result) { $true } elseif ($result.PSObject.Properties["Retryable"]) { [bool]$result.Retryable } else { ([string]$result.Status) -in @("FAILED", "CANCELLED", "SKIPPED") }
             command          = if ($result) { [string]$result.Command } else { "" }
             installedVersion = if ($installed) { [string]$installed.InstalledVersion } else { "" }
             availableVersion = if ($installed) { [string]$installed.AvailableVersion } else { "" }
@@ -603,6 +603,9 @@ function New-WingetterMigrationReport {
             skipped       = [int]$statusCounts["UP TO DATE"]
             failed        = [int]$statusCounts["FAILED"]
             cancelled     = [int]$statusCounts["CANCELLED"]
+            # Packages the user skipped mid-run. "skipped" above is the older
+            # name for rows that were already current.
+            skippedByUser = [int]$statusCounts["SKIPPED"]
         }
         packages       = @($packages)
     }
@@ -628,6 +631,10 @@ function ConvertTo-WingetterMigrationMarkdown {
     [void]$sb.AppendLine("- Skipped/current: $($Report.summary.skipped)")
     [void]$sb.AppendLine("- Failed: $($Report.summary.failed)")
     [void]$sb.AppendLine("- Cancelled: $($Report.summary.cancelled)")
+    $skippedByUser = [int](Get-WingetterObjectPropertyValue -InputObject $Report.summary -PropertyName "skippedByUser")
+    if ($skippedByUser -gt 0) {
+        [void]$sb.AppendLine("- Skipped by you while running: $skippedByUser")
+    }
     if (@($Report.importWarnings).Count -gt 0) {
         [void]$sb.AppendLine("")
         [void]$sb.AppendLine("## Import Warnings")
@@ -702,7 +709,7 @@ function Get-WingetterRetryPackagesFromReport {
         if ($planId -and -not $planById.ContainsKey($planId)) { $planById[$planId] = $planPkg }
     }
 
-    $retryStatuses = @("FAILED", "CANCELLED", "NOT RUN")
+    $retryStatuses = @("FAILED", "CANCELLED", "SKIPPED", "NOT RUN")
     $rows = [System.Collections.ArrayList]::new()
     foreach ($pkg in @($Report.packages)) {
         $status = [string]$pkg.status
