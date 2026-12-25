@@ -106,6 +106,15 @@ if ($failures.Count -eq 0) {
             }
         }
 
+        $catalogInfoPath = Join-Path $extractRoot "metadata\catalog.json"
+        if (Test-Path -LiteralPath $catalogInfoPath) {
+            $catalogInfo = Get-Content -LiteralPath $catalogInfoPath -Raw | ConvertFrom-Json
+            $recordedElevation = if ($catalogInfo.PSObject.Properties["Elevation"]) { [string]$catalogInfo.Elevation } else { "" }
+            if ($recordedElevation -ne [string](Get-WingetterElevationState).State -or $recordedElevation -notin @("Elevated", "NotElevated")) {
+                Add-Failure "Diagnostics bundle should record whether Wingetter ran elevated, got '$recordedElevation'."
+            }
+        }
+
         $combined = ""
         foreach ($file in @(Get-ChildItem -LiteralPath $extractRoot -Recurse -File)) {
             $combined += [System.IO.File]::ReadAllText($file.FullName)

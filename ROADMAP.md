@@ -16,24 +16,6 @@ The evidence for each item is in RESEARCH.md.
 
 ### P2
 
-- [ ] P2 — Detect elevation and explain its consequences in the preflight plan and results
-  Why: Wingetter never checks whether it runs elevated.
-  - Non-elevated runs show one UAC prompt per machine-scope installer.
-  - Elevated runs fail on user-scope packages: `0x8A15007D` ADMIN_CONTEXT_ACTION_PROHIBITED.
-  - Under Administrator Protection, machine-scope installs aren't matched between the user and the elevated account (#6688).
-  Results already explain `0x8A15007D` and `0x8A150056`. The plan says nothing before the run, and diagnostics don't record the state.
-  Evidence:
-  - Grep finds no `IsInRole`, `WindowsPrincipal`, `RunAs` or `TokenElevation` in `src\` or `tools\`.
-  - Microsoft Learn's winget overview: "When running WinGet without administrator privileges, some applications may require elevation to install".
-  - winget-cli #2999 ("Run as admin to avoid UAC spam?"), #6754 (asks to revert the elevated uninstall blocks on user-scope packages), #6701, #6688.
-  - winutil's source names the code: `$adminContextProhibited = -1978335107`.
-  Touches: `src\Wingetter.WinGet.ps1` (a `Get-WingetterElevationState` helper, `New-WingetterRunPlan`), `Show-WingetterRunPlanDialog` in `src\Wingetter.Ui.ps1`, `src\Wingetter.Diagnostics.ps1`.
-  Acceptance:
-  - The plan header shows "Running as administrator" or "Not elevated: each machine-wide installer may ask for permission".
-  - The diagnostics bundle records the elevation state.
-  - No automatic relaunch is added.
-  Complexity: S
-
 - [ ] P2 — Expose uninstall from the Installed page through the existing preflight plan
   Why: the backend already supports uninstall, but the UI has no uninstall action. `New-WingetterRunPlan -Action uninstall` returns NOT_INSTALLED for missing packages, and the WinGet adapter has an `Uninstall` operation (`src\Wingetter.Sources.ps1`). The repo's working notes say uninstall exists. Grep for "uninstall" in `src\Wingetter.Ui.ps1` finds nothing.
   Evidence: winget-tui v0.15.0 (2026-11-07) added "Batch uninstall from Installed". Patch My PC Home Updater offers bulk uninstall. Nintune warns WinGet uninstall is "particularly spotty", and winget-cli #6754 shows elevated uninstall of user-scope packages being blocked, so results need the elevation work first.

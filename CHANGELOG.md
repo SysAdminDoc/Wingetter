@@ -24,6 +24,7 @@ All notable changes to Wingetter will be documented in this file.
 - Added: Results explain 18 more WinGet failure codes instead of showing a bare number. They cover a failed download, a hash that doesn't match the manifest, no installer for this PC, a full disk, no network, a pin holding the package back, an installer that can't upgrade in place and a new version that needs an uninstall first. A failed download or a lost connection counts as retryable, so "Retry failed" picks those up.
 - Fixed: Pinning a package names its source, the way installs already did. Without one, winget searches every source for the pin and can fail at the Microsoft Store on a freshly installed PC whose App Installer is out of date (error `0x8a15005e`). When that error does come back, the details panel says to update App Installer instead of showing the raw output alone.
 - Security: A WinGet client older than 1.29.280 now gets a warning. Those versions carry CVE-2026-68821, an elevation of privilege flaw that Microsoft fixed in 1.29.280. The WinGet status line reads "security update needed" with an amber dot, and its tooltip names the CVE and the command that updates App Installer.
+- Added: The run plan now says whether Wingetter is running as administrator. Without elevation it warns that each machine-wide installer may ask for permission, so nobody walks away from a run that's waiting on a prompt. The saved plan and the diagnostics bundle record the state too. Wingetter doesn't relaunch itself elevated.
 
 ## [v6.3.0] - 2026-12-07
 

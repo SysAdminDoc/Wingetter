@@ -624,6 +624,21 @@ if ($failures.Count -eq 0) {
         Add-Failure "Install preflight plan did not block a disallowed corporate source package."
     }
 
+    # The plan says before the run whether installers will ask for permission.
+    $elevatedPlan = New-WingetterRunPlan -Action "install" -SelectedPackages $planPackages -ProfileName "Fixture" -ElevationState (New-WingetterElevationState -IsElevated $true)
+    if ($elevatedPlan.Elevation -ne "Elevated" -or $elevatedPlan.ElevationSummary -ne "Running as administrator") {
+        Add-Failure "An elevated run plan should say 'Running as administrator', got '$($elevatedPlan.ElevationSummary)'."
+    }
+    $standardPlan = New-WingetterRunPlan -Action "install" -SelectedPackages $planPackages -ProfileName "Fixture" -ElevationState (New-WingetterElevationState -IsElevated $false)
+    if ($standardPlan.Elevation -ne "NotElevated" -or $standardPlan.ElevationSummary -ne "Not elevated: each machine-wide installer may ask for permission") {
+        Add-Failure "A non-elevated run plan should warn about permission prompts, got '$($standardPlan.ElevationSummary)'."
+    }
+    $processIsAdmin = (New-Object System.Security.Principal.WindowsPrincipal([System.Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)
+    $expectedElevation = if ($processIsAdmin) { "Elevated" } else { "NotElevated" }
+    if ($installPlan.Elevation -ne $expectedElevation) {
+        Add-Failure "A run plan built without an elevation state should detect this process as $expectedElevation, got '$($installPlan.Elevation)'."
+    }
+
     $upgradePlan = New-WingetterRunPlan -Action "upgrade" -SelectedPackages $planPackages -InstalledRecords $installedRecords -SourcePolicy $policy -PinStatusesById $pinStatuses -IncludePinned $false -ProfileName "Fixture"
     $upgradeById = @{}
     foreach ($item in @($upgradePlan.Packages)) { $upgradeById[[string]$item.PackageId] = $item }

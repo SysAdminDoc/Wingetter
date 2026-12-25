@@ -199,6 +199,7 @@ function Get-WingetterDiagnosticsCatalogInfo {
         PowerShellVersion   = [string]$PSVersionTable.PSVersion
         OSVersion           = [string][Environment]::OSVersion.VersionString
         ProcessArchitecture = [string][System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture
+        Elevation           = [string](Get-WingetterElevationState).State
         CatalogCategories   = [int]$categories
         CatalogApps         = [int]$apps
         RootPath            = $root

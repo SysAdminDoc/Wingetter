@@ -664,6 +664,47 @@ function New-WingetterRunLogDirectory {
     return $path
 }
 
+# Describes an elevation state for the preflight plan and diagnostics. Kept apart
+# from the token check so both wordings can be tested from one process.
+function New-WingetterElevationState {
+    param(
+        [bool]$IsElevated,
+        [bool]$IsKnown = $true
+    )
+
+    $state = if (!$IsKnown) { "Unknown" } elseif ($IsElevated) { "Elevated" } else { "NotElevated" }
+    $summary = ""
+    $detail = ""
+    switch ($state) {
+        "Elevated" {
+            $summary = "Running as administrator"
+            $detail = "Machine-wide installers run without a permission prompt. A package that installs for one user can refuse to run from an administrator window."
+        }
+        "NotElevated" {
+            $summary = "Not elevated: each machine-wide installer may ask for permission"
+            $detail = "Windows shows a permission prompt for each installer that needs administrator rights. Stay near the PC, because an unanswered prompt holds up the run."
+        }
+    }
+
+    [PSCustomObject][ordered]@{
+        State      = $state
+        IsElevated = [bool]($IsKnown -and $IsElevated)
+        Summary    = $summary
+        Detail     = $detail
+    }
+}
+
+function Get-WingetterElevationState {
+    try {
+        $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal = New-Object System.Security.Principal.WindowsPrincipal($identity)
+        $isElevated = $principal.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)
+        return New-WingetterElevationState -IsElevated ([bool]$isElevated)
+    } catch {
+        return New-WingetterElevationState -IsElevated $false -IsKnown $false
+    }
+}
+
 function New-WingetterRunPlan {
     param(
         [ValidateSet("install", "upgrade", "uninstall")]
@@ -673,8 +714,11 @@ function New-WingetterRunPlan {
         [object]$SourcePolicy = $null,
         [hashtable]$PinStatusesById = @{},
         [bool]$IncludePinned = $false,
-        [string]$ProfileName = "Manual selection"
+        [string]$ProfileName = "Manual selection",
+        [object]$ElevationState = $null
     )
+
+    if ($null -eq $ElevationState) { $ElevationState = Get-WingetterElevationState }
 
     $items = New-Object System.Collections.ArrayList
     $summary = [ordered]@{
@@ -800,6 +844,9 @@ function New-WingetterRunPlan {
         ProfileName     = $ProfileName
         RequestedAction = $Action
         IncludePinned   = [bool]$IncludePinned
+        Elevation       = [string]$ElevationState.State
+        ElevationSummary = [string]$ElevationState.Summary
+        ElevationDetail = [string]$ElevationState.Detail
         Summary         = [PSCustomObject]$summary
         Packages        = @($items)
     }

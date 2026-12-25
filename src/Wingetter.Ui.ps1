@@ -1255,6 +1255,22 @@ function Show-WingetterRunPlanDialog {
     $summary.Text = "$($RunPlan.Summary.runnable) runnable, $($RunPlan.Summary.skipped) skipped, $($RunPlan.Summary.blocked) blocked, $($RunPlan.Summary.current) current."
     [void]$header.Children.Add($summary)
 
+    # Says before the run whether Windows will ask for permission per installer.
+    $elevationSummary = [string](Get-WingetterObjectPropertyValue -InputObject $RunPlan -PropertyName "ElevationSummary")
+    if (![string]::IsNullOrWhiteSpace($elevationSummary)) {
+        $elevationText = New-Object System.Windows.Controls.TextBlock
+        $elevationText.Name = "RunPlanElevationText"
+        $elevationText.Margin = [System.Windows.Thickness]::new(0, 4, 0, 0)
+        $elevationText.FontSize = 12
+        $elevationText.TextWrapping = [System.Windows.TextWrapping]::Wrap
+        $elevationText.Foreground = $bc.ConvertFromString($subtleFg)
+        $elevationText.Text = "$elevationSummary."
+        $elevationDetail = [string](Get-WingetterObjectPropertyValue -InputObject $RunPlan -PropertyName "ElevationDetail")
+        if (![string]::IsNullOrWhiteSpace($elevationDetail)) { $elevationText.ToolTip = $elevationDetail }
+        [System.Windows.Automation.AutomationProperties]::SetName($elevationText, "$elevationSummary. $elevationDetail".Trim())
+        [void]$header.Children.Add($elevationText)
+    }
+
     $buttonBar = New-Object System.Windows.Controls.StackPanel
     $buttonBar.Orientation = [System.Windows.Controls.Orientation]::Horizontal
     $buttonBar.HorizontalAlignment = [System.Windows.HorizontalAlignment]::Right
