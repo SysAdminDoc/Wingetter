@@ -1,26 +1,30 @@
 # Research — Wingetter
-Date: 2026-12-24. This replaces all earlier research.
+Date: 2026-12-25. This replaces all earlier research.
+
+Each finding carries one of four labels. **Verified** means the code, a live run or the cited page shows it. **Likely** means the evidence points that way but the failing case wasn't reproduced. **Assumption** and **Needs live validation** mean what they say.
 
 ## Executive Summary
-Wingetter is a Windows PowerShell 5.1 + WPF app for setting up a PC. You pick from a curated catalog (765 apps, 39 categories, 10 built-in groups), review a preflight plan, and it runs `winget` installs or upgrades in a background runspace. Around that it has pins, profiles, a hashed profile gallery, exports (PS1, `winget import` JSON, `.winget` configuration), an offline download cache, a check-only update watcher, a source allow-list, diagnostics ZIPs and migration reports.
+Wingetter is a Windows PowerShell 5.1 + WPF app for setting up a PC. You pick from a curated catalog (710 apps, 39 categories, 10 built-in groups), review a preflight plan, and it runs `winget` installs or upgrades in a background runspace. Around that it has pins, profiles, a hashed profile gallery, exports (PS1, `winget import` JSON, `.winget` configuration), an offline download cache, a check-only update watcher, a source allow-list, diagnostics ZIPs and migration reports.
 
-The code base is careful: atomic state writes, hash-pinned launcher downloads, locale fixtures and an 18-check validation suite. The weakest part is the data and the edge where results are read: 17.8% of the catalog no longer resolves in the winget source, several winget exit codes are misread, and the version tables are frozen at mid-2026 winget releases. The best return comes from making the catalog and run results truthful before adding features.
+The 2026-12-24 pass found the catalog data and the reading of results to be the weak spots. Those are fixed on `main` and listed under Unreleased in the changelog: dead catalog IDs, misread exit codes, a launcher that depended on `main`, the WinGet channel label, locale-dependent parsing, the silent installed-scan failure, the slow `winget list` parser and a missing retry action. What's left sits at the edges. One export is rejected by winget itself, many failure codes still show as a bare number, a fresh or half-broken PC trips calls that the app doesn't guard, and several finished backend functions have no button.
 
 Top opportunities, in priority order:
-1. Fix the 136 of 765 catalog IDs that are missing from the winget community source as of 2026-12-24. Six of the ten built-in groups and one gallery profile contain one.
-2. Make validation reject a dead ID. Today the existence check is opt-in and looks at 25 apps per run.
-3. Classify winget exit codes from the upstream table. `0x8A15002A` (invalid manifest) is currently reported as "UP TO DATE", and reboot-required and app-in-use results are reported as plain failures.
-4. Download the launcher's modules from its own release tag instead of `main`, so a saved `Wingetter.ps1` keeps working after the next source change.
-5. Fix the WinGet channel label. Stable 1.29.280 and newer, including the current stable 1.30.320, are shown as "Prerelease". Also move the source-priority gate to 1.30.
-6. Route the startup icon loader through one hardened download helper.
-7. Pass `--output-locale en-US` on parsed winget calls (1.30+), so package details work on non-English Windows.
-8. Report installed-scan failures and fall back to the last good scan, and remove the per-line, per-catalog-ID function calls in the `winget list` fallback parser.
-9. Add retry-failed, elevation awareness and uninstall on top of backend code that already exists.
+1. Make the `winget import` export valid. Every file Wingetter writes is refused by `winget import`, because `WinGetVersion` is written with a leading `v`.
+2. Explain 18 more WinGet failure codes. Hash mismatch, failed download, no applicable installer, full disk and the rest show as FAILED with a number.
+3. Pass the package's source on pin commands, and explain the Microsoft Store certificate error (`0x8A15005E`) that breaks source-less winget calls on freshly installed Windows 11.
+4. Warn when the WinGet client is older than 1.29.280, the first release with the fix for CVE-2026-68821.
+5. Tell users when a newer Wingetter is out. A saved launcher now stays on its own release, and nothing in the window mentions a newer one.
+6. Compare this PC with a saved profile. `New-WingetterComplianceReport` already computes the answer and nothing calls it.
+7. Give a stuck package a way out. A run waits on each winget process with no time limit.
+8. Announce status changes to screen readers.
+9. Find out what breaks under PowerShell 7. Microsoft deprecated Windows PowerShell 5.1 on 2026-11-17.
+10. Finish the items already queued: elevation, uninstall, contribution rules with PR #2, and code signing.
 
 ## Product Map
 - **Core workflows:**
   - Browse or search the catalog, select apps, review the preflight plan, run installs.
   - Update view: see installed apps that have updates, then run upgrades.
+  - After a run with failures, send the failed packages back through the plan with "Retry failed (N)".
   - Save, load, import and export groups and profiles.
   - Offline cache and replay.
   - Diagnostics and migration-report export.
@@ -32,203 +36,256 @@ Top opportunities, in priority order:
   - Windows 10/11, Windows PowerShell 5.1, MIT.
   - Two ways to get it:
     - `Wingetter.exe`: PS2EXE 1.0.18, unsigned, the only v6.3.0 release asset.
-    - `Wingetter.ps1` linked from `main`. When there is no `src\` folder beside it, it downloads 14 modules and `catalog/winget.json` from `raw.githubusercontent.com/.../main/` and checks them against SHA256 values embedded in the launcher (`Wingetter.ps1` `Get-WingetterModuleDirectory`).
+    - `Wingetter.ps1`, linked from `main` in the README. With no `src\` folder beside it, it downloads 14 modules and `catalog/winget.json`, asks for the files of its own release tag first, and checks each one against SHA256 values embedded in the launcher.
 - **Integrations and data flows:**
   - `winget.exe` for install, upgrade, list, show, pin, source and download.
-  - The optional `Microsoft.WinGet.Client` module for the installed scan. It is only installed by the WinGet repair path (`Install-WinGet`, `src\Wingetter.WinGet.ps1`), so most users fall back to `winget list`.
+  - The optional `Microsoft.WinGet.Client` module for the installed scan. When the module is missing or fails, the scan falls back to `winget list`, and a failed scan keeps the last good one.
   - `%APPDATA%\Wingetter` holds settings, policies, groups, logs and caches.
-  - Icons come from Google's favicon service, one request per app domain on first launch and again when the 30-day icon cache (`IconCacheTtlDays`) expires, unless Private icon mode is on. The default is off (`New-WingetterDefaultSettings`, `src\Wingetter.Common.ps1`).
+  - Network: Google's favicon service for icons (first launch, then when the 30-day icon cache expires, unless Private icon mode is on), `raw.githubusercontent.com` for the launcher's modules and for the release manifest that the diagnostics bundle reads, and whatever winget itself contacts. There is no telemetry.
 
 ## Competitive Landscape
-- **UniGetUI (Devolutions/UniGetUI, MIT; v2027.1.0 on 2026-12-09)**
-  - *Strengths:* covers many package managers; per-package ignored updates and saved install options; can ask for administrator rights once per batch. Since 2027.1.0 it names the program that blocks an update, offers to close it, and holds back unattended updates when the installed program may not be the same app.
-  - *Learn:* in-use handling, per-package update holds, a history view that can show only failures.
-  - *Avoid:*
-    - Telemetry that is on by default. Its privacy page says the first-run banner's buttons "only dismiss" it.
-    - An hourly update check.
-    - UI churn. After the Devolutions acquisition was announced (discussion #4444, 2026-03-10), several issues objected to the new UI.
-- **ChrisTitusTech/winutil (PowerShell WPF, MIT; release 26.12.13)**
-  - *Strengths:* the closest architectural analog. It groups winget exit codes (already installed, reboot needed for 3010/1641/`-1978334967`, user-scope refusal `-1978335107`) in `Install-WinUtilProgramWinget.ps1`. PR #5199 (merged 2026-11-03 EST) bundles a 48 px icon per app because the favicon service returned wrong icons.
-  - *Learn:* exit-code grouping, bundled icons.
-  - *Avoid:*
-    - Always running elevated. Its own source notes that elevated runs make every per-user app return `-1978335107`.
-    - Fixing dead IDs by hand. PR #5270 replaced OpenCode's removed ID (`SST.opencode` → `Anomaly.OpenCode`) after the fact.
-- **Winget-AutoUpdate (Romanitho, MIT; v2.12.0)**
-  - *Strengths:* allow and block lists with wildcards, per-app mods and arguments, a user-context mode, a metered-network guard.
-  - *Learn:* wildcard source and package rules, per-package `--locale` (its README notes that apps "revert to English" otherwise).
-  - *Avoid:* unattended installs. Wingetter's watcher is check-only on purpose.
-- **winget-tui (shanselman, v0.15.0 on 2026-11-07) and wintui (kts982)**
-  - *Strengths:* batch uninstall from the installed list; scope shown and kept on upgrade; one UAC prompt per batch; a live preview of the exact winget command; a history filtered to failures; a "doctor" health check.
-  - *Learn:* scope-aware uninstall, command preview in the plan, failed-only history.
-- **winstall.app (now owned by Splashtop) and winget.run**
-  - *Strengths:* web pack builders over the winget index.
-  - *Learn:* their data refreshes from the live index ("every 15 minutes on weekdays"). The catalog should be checked against the same index.
-  - *Avoid:* accounts and ads.
-- **Ninite / Ninite Pro / Nintune**
-  - *Strengths:* "skip any reboot requests" and "No toolbars". Nintune ($1 per machine per year, 17,620 WinGet apps) sells checkboxes to stop desktop shortcuts, force apps to exit before updating, and disable built-in auto-updaters, but only for its Ninite-backed apps (its WinGet apps "don't have all the great features of Ninite apps"), and admits WinGet uninstall is "particularly spotty".
+- **UniGetUI (Devolutions/UniGetUI, MIT, 27,981 stars; v2027.1.0 on 2026-12-09)**
+  - *Strengths:* covers many package managers; per-package ignored updates and saved install options. v2027.1.0 names the program that blocks an update and offers to close it, and holds back unattended WinGet updates "when the installed program might not be the same app as the package". Its settings include "Only show updates that are at least the specified number of days old" and a warning "when the installer URL host changes between the installed version and the new version".
+  - *Learn:* in-use handling, a minimum age for updates, the installer-host warning.
+  - *Avoid:* telemetry that is on by default (its privacy page says the first-run banner's buttons "only dismiss" it), and showing updates winget can't install (issue #5597, 2026-10-24).
+- **ChrisTitusTech/winutil (PowerShell WPF, MIT, 69,011 stars; release 26.12.13 on 2026-12-13)**
+  - *Strengths:* the closest architectural analog. `Install-WinUtilProgramWinget.ps1` groups winget exit codes, including `$adminContextProhibited = -1978335107`. PR #5199 (closed 2026-11-03) bundles a 48 px icon per app after the favicon service returned the GitHub logo or a globe for some apps.
+  - *Learn:* bundled icons.
+  - *Avoid:* fixing dead IDs by hand after users hit them (PR #5270, OpenCode's ID).
+- **Winget-AutoUpdate (Romanitho, MIT, 2,071 stars; v2.12.0 on 2026-05-11, v3.0.0-1 prerelease on 2026-09-08)**
+  - *Strengths:* allow and block lists with wildcards, a metered-network guard, a locale setting for installs.
+  - *Avoid:* unattended installs and the "update deadline prompt system" its 3.0 prerelease adds. Wingetter's watcher is check-only on purpose.
+- **winget-tui (shanselman, 504 stars; v0.15.1 on 2026-12-01) and wintui (kts982, 43 stars; v2.12.1 on 2026-11-01)**
+  - *Strengths:* winget-tui v0.15.0 added batch uninstall from the installed list. wintui's v2.12.1 notes explain two codes users mix up ("`0x8A150019` means "this action requires administrator privileges", and `0x8A150056` means the installer refuses to run elevated"), warn that winget can drop a portable package from PATH on upgrade, and describe elevation under Administrator protection.
+  - *Learn:* scope-aware uninstall, plain-language elevation results.
+- **AltairAppStore (dcryptoniun, 114 stars, created 2026-11-30; v0.6.3 on 2026-12-20)**
+  - *Strengths:* a "Review Update Plan" step that shows "versions, source, scope, UAC, running apps, installer-host changes" before a batch upgrade. That is the same idea as Wingetter's preflight plan, with more columns.
+  - *Learn:* scope and running-app columns in the plan.
+  - *Avoid:* three releases in four days (v0.6.1 to v0.6.3). A setup tool earns trust by being boring.
+- **OpenWin (fsamod, 37 stars) and AppForge (eliron8565/Better-then-ninite, 1 star)**
+  - *Strengths:* OpenWin shows the date its catalog was last checked and "links to a pre-filled issue report for broken packages". AppForge's README says it was "inspired by features in UniGetUI, Patch My PC, winstall and Wingetter", and that when it imports a list "Unmatched apps are reported rather than fabricated".
+  - *Learn:* the catalog check date and the report link.
+- **WinGet Studio (microsoft/winget-studio, 73 stars; last release v0.100.329.0 on 2025-12-02)**
+  - *Strengths:* Microsoft's own GUI for writing WinGet Configuration files.
+  - *Learn:* nothing to copy yet. Its README says "This software should be considered experimental."
+- **Homebrew Bundle (adjacent, macOS and Linux)**
+  - *Strengths:* `brew bundle check` answers "does this machine match the file?" without changing anything, and `brew bundle cleanup` deals with what the file doesn't mention.
+  - *Learn:* the check. Wingetter has the function and no button for it.
+- **Ninite and Nintune**
+  - *Strengths:* Nintune ($1 per machine per year) sells checkboxes to "disable apps' built-in auto updaters, stop desktop shortcuts from being created, or force apps to exit in order to be updated", but only for its Ninite-backed apps. Its page says its WinGet apps "don't have all the great features of Ninite apps" and calls WinGet uninstall "particularly spotty".
   - *Learn:* those paid checkboxes mark what a free tool can add.
-- **Patch My PC Home Updater (free)**
-  - *Strengths:* about 500 apps; suppresses restarts, closes running programs, offers per-app skip and bulk uninstall.
-  - *Learn:* restart and in-use handling count as basic features in this category.
-- **PDQ Deploy, Chocolatey for Business, Intune Enterprise App Catalog**
-  - *Strengths:* paid fleet tools. Intune documents a three-attempt, five-minute retry and restart-behavior options.
-  - *Learn:* retry and restart policy are expected.
-  - *Avoid:* fleet agent features.
-- **Endstate GUI and Wingetix**
-  - *Strengths:* Endstate does portable "reinstall your apps" manifests with a verify command. Wingetix retries per-machine MSI 1603 failures elevated and advertises no telemetry.
-  - *Learn:* verify-against-manifest. Wingetter's `New-WingetterComplianceReport` already computes it, but nothing in the UI calls it.
+- **Patch My PC Home Updater (free for non-commercial use)**
+  - *Strengths:* bulk updates and uninstalls for a fixed app list. Its 5.4.6.2 notes (15-Dec-2026) fix "a compatibility issue where Windows 11 Smart App Control could prevent Home Updater from launching".
+  - *Learn:* Smart App Control is now a launch problem for unsigned tools, not only a warning.
+- **NinjaOne, PDQ, Chocolatey for Business, Intune**
+  - *Strengths:* paid fleet tools. NinjaOne's WinGet patching doc says "If the manufacturer does not provide the release date, NinjaOne will use the first detected date instead" and "WinGet does not support force close". Chocolatey keeps pin reasons for its business edition.
+  - *Learn:* first-detected date as the fallback for an update age rule.
+  - *Avoid:* agents, remote push, deadlines.
+- **Endstate GUI (143 stars) and Wingetix (65 stars)**
+  - *Strengths:* Endstate verifies a machine against a manifest. Wingetix handles MSI 1603 failures and advertises no telemetry.
+- **winstall.app**
+  - *Strengths:* a web pack builder whose data refreshes from the winget index "every 15 minutes".
+  - *Avoid:* accounts and ads.
 - **Microsoft Dev Home**
-  - Archived 2025-06-05, after its README said it "will be going away in May 2025". `winget configure` remains Microsoft's setup path, and Wingetter already exports `.winget` files.
+  - Archived on GitHub. `winget configure` remains Microsoft's setup path, and Wingetter already exports `.winget` files.
 
 ## Reported Issues
-- **#1 "Improve search speed"** (byteshaman, 2026-09-19): fixed in v6.3.0 and closed 2026-12-11 (completed). Don't reopen it. The roadmap's "first key of a broad search" item is the follow-up.
-- **PR #2 "Add Klakk to the Music & Audio catalog"** (levindong2026, opened 2026-12-08, open, mergeable):
-  - Klakk is a paid app with a three-day trial, submitted by its developer. The PR says the installer is unsigned. The ID `Klakk.Klakk` exists in the community index (1.4.5 on 2026-12-24).
-  - Its `iconUrl` is the publisher's own `https://tryklakk.com/assets/images/logo.png`. Every other catalog entry uses the Google favicon URL. `iconUrl` takes precedence over `iconDomain` (`ConvertFrom-WingetterCatalogJsonText`, `src\Wingetter.Catalog.ps1`), so merging it would make every install with icons on contact a vendor server on first launch and whenever the 30-day icon cache expires.
-  - The README's Contributing section gives no rules for including apps.
-  - This is the only open outside contribution, and it is the trigger for the catalog-rules roadmap item.
+- **#1 "Improve search speed"** (opened 2026-09-19): fixed in v6.3.0 and closed as completed on 2026-12-11. The roadmap's "first key of a broad search" item is the follow-up.
+- **PR #2 "Add Klakk to the Music & Audio catalog"** (opened 2026-12-08, open):
+  - It has had no comment or review for 17 days as of 2026-12-25.
+  - It was written against the 765-app catalog (it sets the counts to 766) and touches `README.md`, `Wingetter.ps1` and `catalog/winget.json`, so it no longer applies to the 710-app catalog on `main` without a rebase.
+  - The catalog check now requires every `iconUrl` to be the favicon URL for its `iconDomain`, which settles the mechanical objection the last pass raised about this PR's icon.
+  - The README's Contributing section still shows the old `@{ Name; WingetId; Icon }` entry format, so the contributor had no rules to follow.
+  - Whether a paid app with a trial, submitted by its own developer, belongs in the catalog is the owner's call.
 - **Discussions:** enabled, 0 threads.
 
 ## Security, Privacy, and Reliability
-- **Catalog rot (Verified 2026-12-24)**
-  - 136 of 765 `wingetId` values are absent from `Public/index.db` in `https://cdn.winget.microsoft.com/cache/source2.msix`, which has 17,604 packages and an index write time of 2026-12-24.
-  - About 71 have an obvious renamed successor in the index (name or ID-tail match), for example `MartiCliment.UniGetUI` → `Devolutions.UniGetUI`, `ProtonTechnologies.ProtonVPN` → `Proton.ProtonVPN`, `henrypp.simplewall` → `Henry++.simplewall`, `Zed.Zed` → `ZedIndustries.Zed`, `dbeaver.dbeaver` → `DBeaver.DBeaver.Community`. A few of those matches are spurious (Maven, PHP, Scala, FileZilla), so each needs review.
-  - About 65 have no match: `Microsoft.Skype` (Skype retired 2025-05-05); `RustDesk.RustDesk` (removed from WinGet after an ESET PUA flag, 2026-03-25, see winget-cli #6107); `Scoop.Scoop`; `Gradle.Gradle`; and others.
-  - The GitHub contents API confirmed that these manifest folders are absent from microsoft/winget-pkgs: RustDesk, Zed, Gradle, Scoop, FileZilla, Skype. For `MartiCliment/UniGetUI`, only `Pre-Release` remains.
-  - Built-in groups with dead IDs: Python Developer, Creative Suite, Privacy & Security (2), System Admin, Streaming Setup, Office & Productivity. The `privacy-baseline` gallery profile also lists `ProtonTechnologies.ProtonVPN`.
-  - Another 17 IDs differ from the index only by letter case (e.g. `tailscale.tailscale` vs `Tailscale.Tailscale`). Microsoft Learn says `--exact` checks case, so these may also fail (Needs live validation).
-  - `New-WingetterRunPlan` marks a package UNRESOLVED only when its ID is empty, so a dead ID is planned as READY and fails at run time.
-- **Exit-code misreads (Verified)**
-  - `$Script:WinGetUpToDateExitCodes` (`src\Wingetter.WinGet.ps1`) maps `0x8A15002A` to "UPDATE_NOT_APPLICABLE". Upstream, `0x8A15002A` is `APPINSTALLER_CLI_ERROR_INVALID_MANIFEST`, and `UPDATE_NOT_APPLICABLE` is `0x8A15002B` (winget-cli `AppInstallerErrors.h` and `returnCodes.md`). The result is that an invalid manifest is reported as UP TO DATE. `tools\Test-WinGetRunner.ps1` pins the wrong mapping twice: the R-020 loop, and the Spanish fixture paired with `-1978335190`.
-  - `Get-WinGetOperationStatus` applies its English text fallback ("already installed", …) before it checks for a non-zero exit, so a failed run whose output contains that text also reads as UP TO DATE (Likely).
-  - Reboot-required (`0x8A150109`, `0x8A15010B`, installer 3010/1641), in-use (`0x8A150101`, `0x8A150103`, `0x8A150111`), install-in-progress (`0x8A150102`), no-package-found (`0x8A150014`) and admin-context (`0x8A15007D`) all fall through to FAILED. Grep over `src\` for reboot and restart found no reboot handling at all.
-- **Launcher pinned to `main` (Verified by reading the code)**
-  - `Get-WingetterModuleDirectory` always downloads from `raw.githubusercontent.com/SysAdminDoc/Wingetter/main/src`, but the hashes it checks are frozen into each copy of the launcher.
-  - The first source commit after a user saves `Wingetter.ps1` makes their copy fail with a "SHA256 mismatch … after 3 attempts" error.
-  - Raw URLs accept a tag: `.../v6.3.0/Wingetter.ps1` returned HTTP 200 on 2026-12-24.
-  - The v6.3.0 release has no `Wingetter.ps1` asset; the README links `blob/main`.
-- **Icon downloads (Verified)**
-  - The startup loader (the `$iconScript` runspace block in `Show-WinGetInstallerGUI`, `src\Wingetter.Ui.ps1`) does not use `Save-WingetterIconDownload`, which is where the HTTPS-only check described in the v6.2.0 changelog lives. Neither the loader nor the helper caps the response size.
-  - `Get-AppIcon`, the only caller of the checked helper, has no callers.
-  - `tools\Test-Catalog.ps1` accepts any `^https?://` iconUrl.
-  - No test covers icon downloads.
-  - The catalog's hash pinning limits exposure to merged catalog changes, but the documented guard is missing on the path that runs.
-- **Version tables frozen (Verified)**
-  - `Get-WinGetClientReadiness` hard-codes `LatestStableVersion = "1.28.240"` and `LatestPrereleaseVersion = "1.29.280"`. GitHub releases show 1.29.280 (2026-06-24), 1.29.290 (2026-08-24), 1.29.380 (2026-09-21) and 1.30.320 (2026-12-08) as stable. Some prereleases carry no `-preview` suffix (1.30.310 on 2026-11-24, 1.29.250, 1.29.240), so a version-threshold rule cannot tell the channels apart. Every current user's tooltip and diagnostics therefore say "Prerelease", and `tools\Test-WinGetRunner.ps1` pins 1.29.280 as Prerelease.
-  - `Test-WingetterWinGetSourcePrioritySupported` (`src\Wingetter.Sources.ps1`) emits `--priority` from 1.29.0. The 1.29.380 notes say source priority is "Experimental under `sourcePriority`; defaulted to disabled". It became generally available in 1.30, so exported `winget source add` commands can carry an argument a default 1.29 client rejects (Likely).
-- **Locale (Verified by reading the code)**
-  - `Get-WinGetShowField` parses English labels ("Publisher", "Installer Url", "Installer SHA256"), and `Get-WinGetPackageDetails` does not pass `--output-locale`. The two `source list` parsers (`ConvertFrom-WinGetSourceListText`, `ConvertFrom-WingetterWinGetSourceListText`) look for English `Name` and `Argument` headers. The `winget list` and `pin list` parsers work from ID tokens and do not depend on the display language.
-  - On a non-English Windows display language, the details panel shows "Missing publisher metadata", "Missing installer type metadata" and similar for every package (Likely; Needs live validation).
-  - winget 1.30 added `--output-locale` "on every command".
-- **Installed scan**
-  - A failed scan looks like an empty machine. The scan-done branch of the `$installedTimer` tick (`Show-WinGetInstallerGUI`) ignores the sentinel's `Error` and shows "Installed-app scan complete." `Get-WinGetInstalledCatalogPackages` writes `installed-cache.json` whatever the result, but nothing reads that file, so there is no last good state to show. When the `Microsoft.WinGet.Client` import fails first (the usual case), a non-zero `winget list` exit is never recorded, because `$errorMessage` already holds the import error. A broken winget day, like the 2026-10-23 Microsoft.PowerShell metadata bug in winget-cli #6613 that broke `winget list`, would show no Installed badges and no explanation.
-  - The fallback parser `ConvertFrom-WinGetListText` calls `Find-WinGetPackageIdColumn` once per catalog ID for every output line, which is up to 765 × N function calls in Windows PowerShell 5.1. The repo's own notes record about 1 ms per call. This is Likely a cause of the slow installed badges; Needs live validation.
-- **Elevation**
-  - Nothing detects whether Wingetter is elevated (Grep for `IsInRole`, `WindowsPrincipal`, `RunAs`, `TokenElevation` found nothing).
-  - A non-elevated run gets one UAC prompt per machine-scope installer (Microsoft Learn winget overview).
-  - An elevated run now hits winget 1.30's admin-context limits on user-scope packages: `0x8A15007D`; #6754 asks to revert the elevated uninstall blocks; #6701 reports user-scope portable upgrades failing from a non-elevated terminal. With Administrator Protection on, an elevated winget runs under a separate account (#6688).
-- **Privacy:** Google favicon requests (first launch, then every 30 days) are already on the roadmap. `www.google.com/s2/favicons` now answers with a 301 to `t0.gstatic.com/faviconV2`.
-- **Release integrity:**
-  - PS2EXE-built executables draw recurring antivirus false positives (PS2EXE issues #103 and #153; the maintainer calls it "the fate" of such programs).
-  - The README already tells users to compare SHA256 values. Lookalike download sites are active for comparable tools (UniGetUI README warning; Check Point's 2026-07-27 report of 72 fake domains, reported by Windows Latest), so keeping the official URL and hash prominent matters.
+- **The `winget import` export is invalid (Verified, live run on 2026-12-25 with WinGet 1.30.320)**
+  - `Export-GroupAsWinGetJSON` (`src\Wingetter.Groups.ps1`) writes `WinGetVersion` straight from `winget --version`, which prints `v1.30.320`.
+  - winget's `packages.schema.2.0.json` requires `^[0-9]+\.[0-9]+\.[0-9]+(\-preview)?$` for that field. `winget import` answered "JSON file is not valid", exit `-1978335178` (`0x8A150036`).
+  - The same file without `WinGetVersion` imported cleanly (exit 0). winget's own export writes `"WinGetVersion" : "1.30.320"`.
+  - The export also writes every package under a hard-coded `winget` source, whatever `SourceName` the group entry carries (Verified by reading the code).
+  - No test passes an exported file to winget or checks it against the schema. Upstream, the same opaque message is the subject of winget-cli #6445 (closed 2026-08-23 without a stated cause), so users can't tell from the error what is wrong.
+- **Failure codes without an explanation (Verified)**
+  - `$Script:WinGetExitCodeTable` (`src\Wingetter.WinGet.ps1`) has 17 rows. Upstream `returnCodes.md` documents more that a setup run can meet: `0x8A150008` download failed, `0x8A150010` no applicable installer, `0x8A150011` hash mismatch, `0x8A150019` command requires administrator, `0x8A15005E` pinned certificate mismatch, `0x8A150068` package is pinned, `0x8A15008E` upgrade uses a different install technology, `0x8A150104` missing dependency, `0x8A150105` disk full, `0x8A150106` not enough memory, `0x8A150107` no network, `0x8A150108` contact support, `0x8A15010D` another version installed, `0x8A15010E` higher version installed, `0x8A150110` dependencies failed, `0x8A150112` invalid parameter, `0x8A150113` system not supported, `0x8A150114` installer can't upgrade in place.
+  - Hash mismatches are common and can last. winget-pkgs #416541 (Sysinternals Suite, opened 2026-08-12) is still open with 16 comments, the latest asking "Why this issue still not fixed???".
+- **Fresh Windows 11 and the Store certificate error (Likely)**
+  - A 2026-01-26 r/sysadmin post documents `0x8a15005e : The server certificate did not match any of the expected values` on newly deployed Windows 11 25H2, raised as "Failed when searching source: msstore" by `winget pin add --id` and by upgrades. Commenters report it on fresh installs and on 24H2. Updating App Installer fixes it, and some avoid it with `--source winget`.
+  - Wingetter passes `--source` on install, upgrade, show and download. `Invoke-WinGetPinOperation` and `Get-WinGetPinStatus` don't (Verified by reading the code), and `winget pin add`, `pin list` and `pin remove` all accept `-s,--source` on 1.30.320 (Verified with `--help`).
+  - Not reproduced here: this PC's App Installer is current.
+- **Old WinGet clients (Verified)**
+  - CVE-2026-68821 is an elevation-of-privilege flaw in Windows Package Manager. Microsoft's advisory says an attacker "could gain SYSTEM privileges". A winget-cli maintainer wrote on 2026-08-21 that "v1.29.280+ has the fix" (issue #6476).
+  - `Get-WinGetClientReadiness` only calls a client "Old" below 1.28.190, the oldest release in `$Script:WinGetKnownStableVersions`. A 1.28.240 client gets no warning.
+- **A package that never returns (Verified by reading the code)**
+  - `Invoke-WinGetPackageOperation` loops until the winget process exits or the user cancels the whole run. There is no time limit and no way to skip one package.
+  - Upstream reports of silent hangs: winget-cli #6506 (hangs after "Starting:", 2026-09-04) and #6677 (a large download over a throttled proxy stalls with no error, 2026-11-11).
+- **Upgrades that report success and change nothing (Likely)**
+  - Nothing re-reads the installed version after an upgrade. `Get-WinGetInstalledVersion` is only called for the details panel.
+  - A 2026-07-30 MSEndpointMgr review of winget says "Products that legitimately install side-by-side (VC++ Redistributables, .NET runtimes) can trap winget upgrade --all in perpetual reinstalls". winget-cli #6602 shows an upgrade installing a second instance.
+- **Elevation (Verified by Grep)**
+  - Nothing detects whether Wingetter is elevated: no `IsInRole`, `WindowsPrincipal` or `TokenElevation` in `src\`.
+  - Microsoft Learn's winget overview: "When running WinGet without administrator privileges, some applications may require elevation to install", so a non-elevated run prompts per installer.
+  - An elevated run meets winget's admin-context limits. WinGet 1.29.290's notes list "Block admin uninstall of user package"; #6754 asks to revert those blocks; #6701 reports user-scope portable upgrades failing; under Administrator protection, machine-scope installs aren't matched between the user and the elevated account (#6688).
+  - The exit-code table already explains `0x8A15007D` and `0x8A150056`. The plan and diagnostics still say nothing about elevation.
+  - `Microsoft.WinGet.Client` fails in an elevated session on 1.29.380 (#6560, open, 6 thumbs-up). Wingetter's scan already falls back to `winget list` there.
+- **Supply-chain signals around winget**
+  - A manifest passed review while pointing at "an unofficial, unauthorized third-party GitHub repository" (winget-pkgs #354250, JDownloader, 2026-03-31, closed 2026-04-08). Verified.
+  - Cycode reported a token leak in winget-pkgs moderation tooling and says "Microsoft has since patched this vulnerability" (2026-11-18). The researcher's claim; Likely.
+  - Compass Security showed that `.winget` configuration files run without a Mark of the Web check (March 2026). Wingetter writes `.winget` files and never applies one (Verified by Grep: no `configure` call in `src\`).
+  - Users still pick winget to stay away from fake download pages: "I've started using winget to install my apps for exactly this reason" (Hacker News, 2026-02-14). The same thread worries that "the next "update all" will install whatever".
+  - Devolutions' 2026-11-27 write-up on fake ads aimed at admin tools notes that "software that installs and updates other software carries high system trust".
+- **Release integrity**
+  - `Wingetter.exe` is an unsigned PS2EXE build. Smart App Control's FAQ says there is "no way to bypass Smart App Control protection for individual apps", and both UniGetUI and Patch My PC shipped Smart App Control fixes in December 2026. PS2EXE builds also draw antivirus detections (PS2EXE #153 "EXE Trigger AV quarantine", #103).
+  - SignPath Foundation's terms require a published code signing policy, multi-factor authentication for the team, and that the software "already be released in the form that should be signed". Its GitHub integration expects builds on GitHub-hosted runners.
+  - Copies of the v6.3.0 `Wingetter.ps1` saved before this work read their modules from `main` and check them against their own frozen hashes, so they stop starting once `src\` changes (Verified by reading the v6.3.0 launcher). The launcher on `main` asks for its own tag first. Only a new release gives script users a copy that lasts.
+- **Windows PowerShell 5.1 is deprecated (Verified)**
+  - KB5137172 (published 2026-11-17): "Windows Server 2025 and Windows 11, version 26H2 are the last versions of Windows to include PowerShell 5.1 enabled by default." The next Windows version ships it as a Feature on Demand, and a later one drops it.
+  - Wingetter's launcher says `#Requires -Version 5.1` and has no edition check, the update watcher's task runs `powershell.exe`, and PS2EXE's README says it "can only compile Powershell 5.1 compatible scripts". Whether the window runs under PowerShell 7 is untested (Needs live validation).
+- **Privacy**
+  - Google favicon requests are already on the roadmap. `www.google.com/s2/favicons` answers with a 301 to a `gstatic.com/faviconV2` address.
+  - `Get-WingetterSelfUpdateStatus` fetches `release/manifest.json` from `raw.githubusercontent.com`, and only when the user exports a diagnostics bundle.
+- **Disk use (Verified by reading the code)**
+  - `New-WingetterRunLogDirectory` creates a folder under `%APPDATA%\Wingetter\logs` before the plan dialog opens, so a cancelled review leaves an empty folder. Update-check logs are trimmed to a keep count in `src\Wingetter.UpdateWatcher.ps1`. Run logs are never removed.
 
 ## Architecture Assessment
 - **Built but not reachable from the app.** Tests cover these functions, and Grep of `src\Wingetter.Ui.ps1` finds no caller:
-  - `Get-WingetterRetryPackagesFromReport`, `New-WingetterComplianceReport`, `Export-WingetterRunLockfile` / `Compare-WingetterLockfile` (`src\Wingetter.Groups.ps1`)
+  - `New-WingetterComplianceReport`, `Export-WingetterRunLockfile` and `Compare-WingetterLockfile` (`src\Wingetter.Groups.ps1`)
   - `Get-WingetterPackageRiskWarnings` (`src\Wingetter.WinGet.ps1`)
   - `Get-WingetterSourcePolicyDrift` (`src\Wingetter.Sources.ps1`)
-  - the uninstall adapter and plan path (`src\Wingetter.Sources.ps1` adapter `Uninstall`; `New-WingetterRunPlan -Action uninstall`)
-  - the update-watcher task registration (`Register-WingetterUpdateWatcherTask`), which is only reachable from `tools\Register-UpdateWatcher.ps1` in a repo checkout and so not from the exe or the raw-script launch.
+  - the uninstall adapter and plan path (`src\Wingetter.Sources.ps1`; `New-WingetterRunPlan -Action uninstall`). Grep for "uninstall" in the UI file finds nothing.
+  - `Register-WingetterUpdateWatcherTask`, reachable only from `tools\Register-UpdateWatcher.ps1` in a repo checkout
+  - `Get-WingetterSelfUpdateStatus` (`src\Wingetter.App.ps1`), called only by the diagnostics bundle
 
   Wire each one in or delete it. Unused code with passing tests reads as shipped features.
-- **Stale working notes:** the repo's working notes say install/update/uninstall clicks build plans. The UI has no uninstall action (Grep "uninstall" in `src\Wingetter.Ui.ps1`: no matches).
-- **Size:** `src\Wingetter.Ui.ps1` is 6,962 lines. New work should keep logic in the modules (`WinGet`, `Groups`, `Sources`) with thin WPF handlers.
-- **Catalog list:** rows are built as `Border`/`Grid` children of a plain `StackPanel` per category (`Show-WinGetInstallerGUI`). WPF virtualization only applies when an `ItemsControl` generates its own containers (Microsoft Learn, "Optimizing performance: controls"), which bears on the existing first-key roadmap item.
-- **Test gaps:**
-  - No test covers icon downloads.
-  - The exit-code tests pin a wrong HRESULT.
-  - The readiness test pins a stable version as prerelease.
-  - The catalog existence check (`Test-Catalog.ps1 -CheckWingetAvailability`) is opt-in, samples 25 IDs per run through `winget show`, and is not in `tools\Invoke-Validation.ps1`.
-- **Docs:**
-  - README "Contributing" still describes `@{ Name; WingetId; Icon = "${f}domain" }` module fallback entries. The v6.2.1 changelog says that duplicate PowerShell list was removed. `src\Wingetter.Catalog.ps1` has no such entries.
-  - `work\smoke-*` holds 50 tracked v6.2.0-era screenshots.
-- **i18n:** `src\Wingetter.Ui.ps1` has 6 `Get-WingetterString` calls, so translation remains impractical until strings are extracted.
+- **Size:** `src\Wingetter.Ui.ps1` is 7,134 lines. New work should keep logic in the modules with thin WPF handlers.
+- **Catalog list:** rows are `Border`/`Grid` children of a plain `StackPanel` per category. Microsoft Learn says virtualization is lost when "item containers are added directly to the ItemsControl", which bears on the first-key search item.
+- **Settings:** `New-WingetterDefaultSettings` keeps the icon mode, the icon cache age, the window bounds and the update sort. The run options (`SilentCheck`, `AcceptCheck`, `IncludePinnedCheck`) reset on every launch.
+- **Accessibility:** the XAML has 20 `AutomationProperties.Name` attributes, generated rows get names in code, and `tools\Test-VisualAccessibility.ps1` enforces them. There is no live region, so a screen reader isn't told when the status or progress text changes. WPF has supported `AutomationProperties.LiveSetting` since .NET Framework 4.7.1. Nothing reads `SystemParameters.HighContrast`, and the XAML sets 61 colors as literals.
+- **Tests:** `tools\Invoke-Validation.ps1` runs 20 checks, the catalog ID check among them. Gaps:
+  - no test passes an exported import file to winget or its schema
+  - nothing runs under PowerShell 7
+  - the self-update status is never exercised against the real manifest
+- **Docs and repo:**
+  - README "Contributing" still describes `@{ Name; WingetId; Icon = "${f}domain" }` entries. The catalog is JSON.
+  - `work\` holds 52 tracked files, about 10 MB of design mockups and old smoke screenshots. Nothing in `README.md`, `src\` or `tools\` refers to them, and the UI smoke writes to the temp folder.
+- **i18n:** `src\Wingetter.Ui.ps1` has 6 `Get-WingetterString` calls, so translation stays impractical until strings are extracted. Parsed winget calls ask for English output on 1.30 and later.
+- **Deliberately not planned:**
+  - A plugin API. The catalog JSON, groups and the profile gallery are the extension points.
+  - Mobile. This is a Windows desktop tool.
+  - Multi-user features beyond the elevation work. State is per user under `%APPDATA%`.
 
 ## Rejected Ideas
-- **Elevating once per batch (gsudo style) now:** winget 1.30 restricts admin-context operations on user-scope packages (`0x8A15007D`, winget-cli #6754, #6701), Administrator Protection splits the elevated profile (#6688), and UniGetUI #5843 shows gsudo still prompting more than once. Detect and explain elevation first (see roadmap).
-- **Telemetry or usage analytics:** UniGetUI's on-by-default telemetry is a common complaint (Devolutions privacy page). Wingetter's lack of it is a selling point.
-- **Scheduled auto-install of updates:** `src\Wingetter.UpdateWatcher.ps1` is check-only by design. WAU and Nintune fill that niche.
+- **Elevating once per batch (gsudo style):** winget restricts admin-context operations on user-scope packages (winget-cli #6754, #6701), Administrator protection splits the elevated profile (#6688), and UniGetUI #5843 shows gsudo still prompting more than once. Detect and explain elevation first.
+- **Telemetry or usage analytics:** UniGetUI's on-by-default telemetry needs a privacy page to explain. Wingetter's lack of it is a selling point.
+- **Scheduled auto-install of updates, and update deadlines:** the watcher is check-only by design. Winget-AutoUpdate 3.0's "update deadline prompt system" and Nintune fill that niche.
+- **Replacing the running exe with a downloaded update:** the exe is unsigned, so a silent swap would be the least trustworthy thing the app does. A notice with a link is enough.
+- **More package managers:** UniGetUI covers that ground with a far larger team. Wingetter's value is the reviewed, curated run.
+- **`--include-unknown` on upgrades by default:** winget-cli #6602 shows it installing a second instance.
+- **A button to ignore a hash mismatch:** the mismatch is the protection working. winget-pkgs #416541 shows how long one can last, and the right answer is to say so.
+- **Applying `.winget` files inside Wingetter:** Compass Security's write-up shows why running one unreviewed is risky. Exporting stays; applying is winget's job.
+- **Pin reasons and pin expiry:** Chocolatey keeps pin reasons for its business edition, and winget pins have no note field to store one in.
 - **Translations now:** only 6 strings go through `Get-WingetterString`.
 - **WinGet MCP server integration:** it serves AI agents (Microsoft Learn "WinGet MCP server"), not a reviewed-install GUI.
-- **Parsing `winget list --format json`:** the PR (winget-cli #6346) is a draft and #184 is open. Keep `Microsoft.WinGet.Client` as the structured path.
-- **"Download everything, then install" mode (UniGetUI #4533):** the offline cache plus `install-offline.ps1` already covers it.
-- **Surfacing PUA, deprecated or no-license warnings from `Get-WingetterPackageRiskWarnings` as they are:** its patterns are substring matches (e.g. `(?i)…EOL…` also matches "geolocation"), and the PUA fixture is hand-written. winget handles flagged packages by removing them (RustDesk, #6107). Rework it or delete it rather than wiring it into the details panel.
-- **Fleet agent or remote push (PDQ, Ninite Pro, Intune):** this would change the product. Wingetter is a local reviewed-run tool.
+- **Parsing `winget list` JSON:** the PR that adds it (winget-cli #6346) is still open, as is the request (#184, 56 thumbs-up). Keep `Microsoft.WinGet.Client` as the structured path.
+- **"Download everything, then install" mode (UniGetUI #4533):** the offline cache already covers it.
+- **Surfacing `Get-WingetterPackageRiskWarnings` as it is:** its patterns are substring matches and its fixture is hand-written. winget-cli #6107 shows how contested the "PUA" label is. Rework it or delete it.
+- **Fleet agent or remote push (PDQ, NinjaOne, Intune):** this would change the product.
 
 ## Sources
 WinGet platform:
 - https://github.com/microsoft/winget-cli/releases/tag/v1.30.320
-- https://github.com/microsoft/winget-cli/releases/tag/v1.29.380
+- https://github.com/microsoft/winget-cli/releases/tag/v1.29.290
+- https://github.com/microsoft/winget-cli/releases/tag/v1.29.280
 - https://raw.githubusercontent.com/microsoft/winget-cli/master/doc/windows/package-manager/winget/returnCodes.md
-- https://raw.githubusercontent.com/microsoft/winget-cli/master/src/AppInstallerSharedLib/Public/AppInstallerErrors.h
-- https://learn.microsoft.com/en-us/windows/package-manager/winget/install
+- https://raw.githubusercontent.com/microsoft/winget-cli/v1.30.320/schemas/JSON/packages/packages.schema.2.0.json
 - https://learn.microsoft.com/en-us/windows/package-manager/winget/
+- https://learn.microsoft.com/en-us/windows/package-manager/winget/import
 - https://learn.microsoft.com/en-us/windows/package-manager/winget/mcp-server-overview
-- https://cdn.winget.microsoft.com/cache/source2.msix
-- https://github.com/microsoft/winget-pkgs
-- https://raw.githubusercontent.com/microsoft/winget-cli/master/src/PowerShell/Microsoft.WinGet.Client.Engine/PSObjects/PSInstallResult.cs
 - https://www.powershellgallery.com/api/v2/FindPackagesById()?id='Microsoft.WinGet.Client'
-- https://learn.microsoft.com/en-us/windows/security/application-security/application-control/administrator-protection/
 
 WinGet issues:
-- https://github.com/microsoft/winget-cli/issues/6613
+- https://github.com/microsoft/winget-cli/issues/6476
+- https://github.com/microsoft/winget-cli/issues/6445
+- https://github.com/microsoft/winget-cli/issues/6506
+- https://github.com/microsoft/winget-cli/issues/6677
+- https://github.com/microsoft/winget-cli/issues/6602
+- https://github.com/microsoft/winget-cli/issues/6560
 - https://github.com/microsoft/winget-cli/issues/6754
 - https://github.com/microsoft/winget-cli/issues/6701
 - https://github.com/microsoft/winget-cli/issues/6688
-- https://github.com/microsoft/winget-cli/issues/6107
+- https://github.com/microsoft/winget-cli/issues/6363
+- https://github.com/microsoft/winget-cli/issues/2999
 - https://github.com/microsoft/winget-cli/issues/6178
 - https://github.com/microsoft/winget-cli/issues/1545
 - https://github.com/microsoft/winget-cli/issues/6068
-- https://github.com/microsoft/winget-cli/issues/2999
+- https://github.com/microsoft/winget-cli/issues/1045
+- https://github.com/microsoft/winget-cli/issues/6107
+- https://github.com/microsoft/winget-cli/issues/184
 - https://github.com/microsoft/winget-cli/pull/6346
+- https://github.com/microsoft/winget-cli/pull/6730
+- https://github.com/microsoft/winget-pkgs/issues/354250
+- https://github.com/microsoft/winget-pkgs/issues/416541
+
+Windows platform and signing:
+- https://support.microsoft.com/en-us/servicing/os/windows/docs/2026/11/kb5137172-windows-powershell-5-1-deprecation
+- https://api.msrc.microsoft.com/sug/v2.0/en-US/vulnerability/CVE-2026-68821
+- https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions
+- https://learn.microsoft.com/en-us/windows/security/application-security/application-control/administrator-protection/
+- https://learn.microsoft.com/en-us/dotnet/framework/whats-new/whats-new-in-accessibility
+- https://learn.microsoft.com/en-us/dotnet/api/system.windows.systemparameters.highcontrast
+- https://learn.microsoft.com/en-us/dotnet/desktop/wpf/advanced/optimizing-performance-controls
+- https://signpath.org/terms
+- https://docs.signpath.io/trusted-build-systems/github
+- https://raw.githubusercontent.com/MScholtes/PS2EXE/master/README.md
+- https://github.com/MScholtes/PS2EXE/issues/153
+- https://github.com/MScholtes/PS2EXE/issues/103
 
 Competitors:
-- https://github.com/Devolutions/UniGetUI
 - https://github.com/Devolutions/UniGetUI/releases/tag/v2027.1.0
-- https://github.com/Devolutions/UniGetUI/discussions/4444
+- https://raw.githubusercontent.com/Devolutions/UniGetUI/main/src/Languages/lang_en.json
+- https://github.com/Devolutions/UniGetUI/issues/5597
 - https://github.com/Devolutions/UniGetUI/issues/5843
-- https://github.com/Devolutions/UniGetUI/issues/4528
 - https://github.com/Devolutions/UniGetUI/issues/4533
+- https://github.com/Devolutions/UniGetUI/issues/4528
 - https://docs.devolutions.net/unigetui/guides/understand/privacy
-- https://github.com/ChrisTitusTech/winutil
 - https://raw.githubusercontent.com/ChrisTitusTech/winutil/main/functions/private/Install-WinUtilProgramWinget.ps1
 - https://github.com/ChrisTitusTech/winutil/pull/5199
 - https://github.com/ChrisTitusTech/winutil/pull/5270
-- https://github.com/Romanitho/Winget-AutoUpdate
+- https://raw.githubusercontent.com/Romanitho/Winget-AutoUpdate/main/README.md
+- https://github.com/Romanitho/Winget-AutoUpdate/releases/tag/v3.0.0-0
 - https://github.com/shanselman/winget-tui/releases/tag/v0.15.0
-- https://github.com/kts982/wintui
-- https://winstall.app/about
-- https://github.com/substrate-systems/endstate-gui
-- https://github.com/joselyky/Wingetix
+- https://github.com/kts982/wintui/releases/tag/v2.12.1
+- https://raw.githubusercontent.com/dcryptoniun/AltairAppStore/main/README.md
+- https://raw.githubusercontent.com/fsamod/openwin/main/README.md
+- https://raw.githubusercontent.com/eliron8565/Better-then-ninite/main/README.md
+- https://raw.githubusercontent.com/microsoft/winget-studio/main/README.md
+- https://raw.githubusercontent.com/substrate-systems/endstate-gui/main/README.md
+- https://raw.githubusercontent.com/joselyky/Wingetix/main/README.md
 - https://github.com/microsoft/devhome
+- https://winstall.app/about
 
-Commercial:
-- https://ninite.com/pro
+Commercial and adjacent:
 - https://ninite.com/nintune
-- https://patchmypc.com/product/home-updater
-- https://www.pdq.com/pricing/
-- https://chocolatey.org/pricing
-- https://learn.microsoft.com/en-us/intune/intune-service/apps/apps-add-enterprise-app
+- https://patchmypc.com/home-updater-release-notes
+- https://patchmypc.com/product/home-updater/
+- https://www.ninjaone.com/docs/patch-management/winget/
+- https://raw.githubusercontent.com/chocolatey/docs/master/src/content/docs/en-us/choco/commands/pin.mdx
+- https://raw.githubusercontent.com/Homebrew/brew/main/docs/Brew-Bundle-and-Brewfile.md
+- https://mpm.run/cooldown/
 
 Community and security:
-- https://hn.algolia.com/api/v1/items/47517071
-- https://github.com/MScholtes/PS2EXE/issues/153
-- https://www.windowslatest.com/2026/07/27/be-careful-downloading-windows-11-apps-from-google-70-fake-sites-are-pushing-malware-right-now/
-- https://support.microsoft.com/en-us/skype/skype-is-retiring-in-may-2025-what-you-need-to-know-2a7d2501-427f-485e-8be0-2068a9f90472
-- https://learn.microsoft.com/en-us/dotnet/desktop/wpf/advanced/optimizing-performance-controls
-- https://docs.github.com/en/rest/repos/contents
+- https://old.reddit.com/r/sysadmin/comments/1qn1csw/solution_winget_certificate_error_0x8a15005e/
+- https://hn.algolia.com/api/v1/items/47014995
+- https://msendpointmgr.com/2026/07/30/is-winget-enterprise-ready/
+- https://devolutions.net/blog/malvertising-how-fake-ads-target-sysadmin-tools/
+- https://blog.compass-security.com/2026/03/winget-desired-state-initial-access-established/
+- https://cycode.com/blog/winget-zero-click-supply-chain-vulnerability/
 
 ## Open Questions
-- **Minimum release age before an update is offered** (winget-cli #6178, 26 reactions; UniGetUI #4528, done there). The winget 1.30.320 notes list "Backport ReleaseDate projection to release 1.30 under contract 30" (PR #6730). This needs a check that `Microsoft.WinGet.Client` 1.30.320 exposes a release date on available versions in Windows PowerShell 5.1 before it can be planned.
-- **Whether `winget install --id <id> --exact` really fails on a case-only mismatch.** Microsoft Learn says `--exact` is case-sensitive. The answer decides whether the 17 case-only differences go into the same fix as the 136 missing IDs.
-- **Catalog inclusion policy for PR #2:** paid or trial software, developer-submitted entries, unsigned installers. This is the owner's call; the roadmap item covers only the mechanical checks.
+- **Release v6.4.0.** The unreleased fixes are user-facing, and script users need a release that carries `Wingetter.ps1` as an asset before the README can link to a copy that lasts. This waits on the owner.
+- **PR #2 and the catalog's inclusion policy:** paid or trial software, developer-submitted entries, unsigned installers. The owner's call. The roadmap item covers the written rules and the reply.
+- **A minimum age before an update is offered.** winget-cli #6178 asks for it (26 thumbs-up) and UniGetUI shipped it (#4528, closed 2026-04-16). The 1.30.320 notes include the `ReleaseDate` backport (PR #6730). NinjaOne falls back to the first-detected date, and mpm's documentation calls the manifest date "author-supplied too and no sounder". Before planning it, check whether Windows PowerShell 5.1 can read a release date for an available version, or settle for first-detected.
+- **An installer-host warning in the plan.** UniGetUI and AltairAppStore show one, and winget-pkgs #354250 is the case for it. It needs a stored baseline per package and a `winget show` per package at plan time, which would slow the review of a large selection.
+- **Packages outside the catalog.** The Installed and Updates pages only know the 710 catalog IDs. Showing everything winget sees would move Wingetter toward UniGetUI and into the mis-identification problem in winget-cli #6475.
+- **Does the Store certificate failure also hit pin calls that carry `--source winget`?** The Reddit thread disagrees with itself. It needs a PC in that state.
+- **Will SignPath Foundation accept a PS2EXE-wrapped script?** Their terms don't say. Ask before building the workflow.
