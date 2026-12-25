@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for .github/workflows/release-signed.yml.
+  This copy is the source of truth: paste it into the SignPath project whenever it changes.
+  The workflow uploads one folder holding Wingetter.exe, which GitHub zips into the artifact.
+  SignPath Foundation requires every signed file to carry the project's product name and the
+  release's product version. tools\Build-WingetterExe.ps1 sets both through PS2EXE.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file-set product-name="Wingetter" product-version="${version}">
+      <include path="Wingetter.exe" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>

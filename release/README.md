@@ -35,6 +35,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Test-ReleaseArtifact
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Invoke-Validation.ps1
 ```
 
+### Signed builds
+
+Once the SignPath Foundation project is approved, the release exe comes from `.github/workflows/release-signed.yml` instead. Start it by hand from the Actions tab on the release commit, approve the signing request in SignPath, then download the `wingetter-signed` artifact, put its `Wingetter.exe` at the repository root and run `Test-ReleaseArtifact.ps1 -Update` so the manifest records the signed file. Until the `SIGNPATH_*` repository variables and the `SIGNPATH_API_TOKEN` secret exist, the workflow builds the same exe unsigned. `packaging/signpath/release.xml` is the artifact configuration to paste into the SignPath project whenever it changes.
+
 ## Publishing
 
 `Wingetter.ps1` downloads its modules and the catalog from the tag named by its `.VERSION` header (`v6.3.0` for version 6.3.0) and checks them against the hashes it carries. Two things follow for a release:

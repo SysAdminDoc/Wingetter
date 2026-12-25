@@ -26,7 +26,7 @@ A PowerShell GUI for picking Windows software and installing it in bulk with [Wi
 
 It's one file either way, so open it and take a look before you run it. Double-click the `.exe`, or right-click `Wingetter.ps1` and choose **Run with PowerShell**. The script fetches its own modules from GitHub and checks each one's SHA256 against the hashes baked into the launcher, so a tampered download won't load. There's nothing to install.
 
-`Wingetter.exe` isn't code-signed, so Windows SmartScreen may warn the first time you run it. Every release page lists the file's SHA256, and you can compare it with `Get-FileHash .\Wingetter.exe`.
+`Wingetter.exe` isn't code-signed yet (see [Code signing policy](#code-signing-policy)), so Windows SmartScreen may warn the first time you run it. Every release page lists the file's SHA256, and you can compare it with `Get-FileHash .\Wingetter.exe`.
 
 ## Features
 
@@ -261,6 +261,24 @@ A new entry gets reviewed on a few points:
 - The ID resolves in the `winget` source with the same letter case. `winget show --id <ID> --exact --source winget` should find it.
 - The domain belongs to the app's publisher. A download mirror doesn't count.
 - The pull request says whether the app is free, paid or a trial, and what it costs.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+Signing is still being set up, so `Wingetter.exe` stays unsigned until the first signed release. From then on the exe on the release page is built from this repository by GitHub Actions ([the release workflow](.github/workflows/release-signed.yml), with the signing rules in [packaging/signpath](packaging/signpath/release.xml)), and each release is approved by hand before it's signed.
+
+- Committers and reviewers: [SysAdminDoc](https://github.com/SysAdminDoc)
+- Approvers: [SysAdminDoc](https://github.com/SysAdminDoc)
+
+**Privacy.** Wingetter collects no telemetry or analytics and never gives your PC an ID. These are the only connections it makes:
+
+- winget, which Wingetter runs for every scan, install and update, talks to Microsoft's package sources and to each app publisher's download server.
+- Once a day at startup the update notice reads `release/manifest.json` from `raw.githubusercontent.com`. The request carries nothing about your PC, and **Tell me when a newer Wingetter is out** on the Settings page turns it off. A diagnostics bundle reads the same file when you make one.
+- `Wingetter.ps1` downloads its modules, catalog and icon pack from `raw.githubusercontent.com` when there's no `src` folder beside it. `Wingetter.exe` has them built in.
+- With **Fetch missing app icons from Google** turned on (it's off by default), icons the app doesn't include come from Google's favicon service.
+
+The release link and "Report this entry" open a page in your browser only when you click them, and a report is sent only if you submit it on GitHub.
 
 ## License
 
