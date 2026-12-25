@@ -702,6 +702,43 @@ Google Chrome Google.Chrome 124.0   Blocking
         Add-Failure "Get-WinGetPinStatusFromText did not parse an unpinned package."
     }
 
+    # Pin commands name the package's source. Without one, winget searches
+    # every source and fails at the Microsoft Store on a PC whose App Installer
+    # is too old for the Store's certificate (0x8A15005E).
+    $pinVerbs = @{ Pin = "add"; Block = "add"; PinInstalled = "add"; Remove = "remove"; List = "list" }
+    $pinFlags = @{ Block = "--blocking"; PinInstalled = "--installed" }
+    foreach ($pinOperation in @("Pin", "Block", "PinInstalled", "Remove", "List")) {
+        $pinArguments = @(New-WinGetPinArguments -Operation $pinOperation -PackageId "Git.Git" -SourceName "winget")
+        $pinSourceIndex = [array]::IndexOf($pinArguments, "--source")
+        if ($pinSourceIndex -lt 0 -or $pinArguments[$pinSourceIndex + 1] -ne "winget") {
+            Add-Failure "Pin operation '$pinOperation' should pass --source winget, got: $($pinArguments -join ' ')"
+        }
+        if ($pinArguments[0] -ne "pin" -or $pinArguments[1] -ne $pinVerbs[$pinOperation] -or $pinArguments -notcontains "Git.Git" -or $pinArguments -notcontains "--exact") {
+            Add-Failure "Pin operation '$pinOperation' built the wrong command: $($pinArguments -join ' ')"
+        }
+        if ($pinFlags.ContainsKey($pinOperation) -and $pinArguments -notcontains $pinFlags[$pinOperation]) {
+            Add-Failure "Pin operation '$pinOperation' lost its $($pinFlags[$pinOperation]) flag."
+        }
+        if (@(New-WinGetPinArguments -Operation $pinOperation -PackageId "Git.Git") -contains "--source") {
+            Add-Failure "Pin operation '$pinOperation' should add no --source when the package has none."
+        }
+    }
+    $storeCertificateText = "Failed when searching source: msstore`nAn unexpected error occurred while executing the command:`n0x8a15005e : The server certificate did not match any of the expected values."
+    $storeCertificateDetail = "The Microsoft Store source failed its certificate check. Update App Installer, then try again."
+    if ((Get-WinGetFailureDetail -ExitCode -1978335138 -Text "") -ne $storeCertificateDetail) {
+        Add-Failure "Exit code -1978335138 should explain the Store certificate failure."
+    }
+    if ((Get-WinGetFailureDetail -ExitCode 1 -Text $storeCertificateText) -ne $storeCertificateDetail) {
+        Add-Failure "Output holding 0x8a15005e should explain the Store certificate failure whatever the exit code."
+    }
+    if ((Get-WinGetFailureDetail -ExitCode 1 -Text "No package found matching input criteria.") -ne "") {
+        Add-Failure "An unknown failure should get no invented detail."
+    }
+    $storePinStatus = Get-WinGetPinStatusFromText -Text $storeCertificateText -PackageId "Git.Git" -ExitCode -1978335138
+    if ($storePinStatus.IsPinned -or $storePinStatus.Summary -ne "Pin lookup failed. $storeCertificateDetail") {
+        Add-Failure "A pin lookup that hit the Store certificate failure should say so, got '$($storePinStatus.Summary)'."
+    }
+
     $sourceListFixture = Get-Content -Path (Join-Path $PSScriptRoot "fixtures\winget\source-list-default.txt") -Raw
     $parsedSources = ConvertFrom-WinGetSourceListText -Text $sourceListFixture
     if (@($parsedSources).Count -ne 2) { Add-Failure "ConvertFrom-WinGetSourceListText did not parse 2 sources from fixture (got $(@($parsedSources).Count))." }

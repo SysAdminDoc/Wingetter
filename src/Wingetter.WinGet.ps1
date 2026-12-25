@@ -1633,6 +1633,8 @@ function Get-WinGetPinStatusFromText {
         $signal = "Timeout"
     } elseif ($ExitCode -ne 0 -and -not $isPinned) {
         $summary = "Pin lookup failed"
+        $failureDetail = Get-WinGetFailureDetail -ExitCode $ExitCode -Text $combined
+        if ($failureDetail) { $summary = "Pin lookup failed. $failureDetail" }
         $signal = "ExitCode"
     } elseif ($isPinned) {
         $columnPinType = Get-WinGetPinTypeFromColumnValue -Value $row.PinTypeToken
@@ -1668,23 +1670,41 @@ function Get-WinGetPinStatusFromText {
     }
 }
 
-function Get-WinGetPinStatus {
-    param([string]$PackageId)
+function Get-WinGetFailureDetail {
+    # What to tell the user about a failed winget call: the exit-code table's
+    # detail, or the Store certificate text when winget printed that error
+    # ("0x8a15005e : The server certificate did not match...") without
+    # returning its code.
+    param(
+        [int]$ExitCode,
+        [string]$Text = ""
+    )
 
-    $arguments = Add-WinGetCleanOutputArguments -Arguments @("pin", "list", "--id", $PackageId, "--exact", "--disable-interactivity")
-    $capture = Invoke-WinGetCapture -Arguments $arguments -TimeoutSeconds 20
-    $combined = "$($capture.StdOut)`n$($capture.StdErr)"
-    return Get-WinGetPinStatusFromText -Text $combined -PackageId $PackageId -ExitCode $capture.ExitCode -TimedOut ([bool]$capture.TimedOut)
+    $info = Get-WinGetExitCodeInfo -ExitCode $ExitCode
+    if ($null -ne $info -and ![string]::IsNullOrWhiteSpace([string]$info.Detail)) { return [string]$info.Detail }
+    if ($Text -match '(?i)0x8a15005e') {
+        $storeInfo = Get-WinGetExitCodeInfo -ExitCode (0x8A15005E)
+        if ($null -ne $storeInfo) { return [string]$storeInfo.Detail }
+    }
+    return ""
 }
 
-function Invoke-WinGetPinOperation {
+function New-WinGetPinArguments {
+    # Arguments for one "winget pin" call. A pin command with no --source
+    # searches every source, the Microsoft Store included, and fails there on a
+    # PC whose App Installer is too old for the Store's certificate
+    # (0x8A15005E). Naming the package's source keeps the Store out of it.
     param(
+        [ValidateSet("Pin", "Block", "PinInstalled", "Remove", "List")]
+        [string]$Operation,
         [string]$PackageId,
-        [ValidateSet("Pin", "Block", "PinInstalled", "Remove")]
-        [string]$Operation
+        [string]$SourceName = ""
     )
 
     switch ($Operation) {
+        "List" {
+            $arguments = @("pin", "list", "--id", $PackageId, "--exact", "--disable-interactivity")
+        }
         "Remove" {
             $arguments = @("pin", "remove", "--id", $PackageId, "--exact", "--disable-interactivity")
         }
@@ -1698,18 +1718,47 @@ function Invoke-WinGetPinOperation {
             $arguments = @("pin", "add", "--id", $PackageId, "--exact", "--force", "--accept-source-agreements", "--disable-interactivity")
         }
     }
+    if (![string]::IsNullOrWhiteSpace($SourceName)) {
+        $arguments += "--source"
+        $arguments += $SourceName
+    }
+    return [string[]]$arguments
+}
 
+function Get-WinGetPinStatus {
+    param(
+        [string]$PackageId,
+        [string]$SourceName = ""
+    )
+
+    $arguments = Add-WinGetCleanOutputArguments -Arguments (New-WinGetPinArguments -Operation "List" -PackageId $PackageId -SourceName $SourceName)
+    $capture = Invoke-WinGetCapture -Arguments $arguments -TimeoutSeconds 20
+    $combined = "$($capture.StdOut)`n$($capture.StdErr)"
+    return Get-WinGetPinStatusFromText -Text $combined -PackageId $PackageId -ExitCode $capture.ExitCode -TimedOut ([bool]$capture.TimedOut)
+}
+
+function Invoke-WinGetPinOperation {
+    param(
+        [string]$PackageId,
+        [ValidateSet("Pin", "Block", "PinInstalled", "Remove")]
+        [string]$Operation,
+        [string]$SourceName = ""
+    )
+
+    $arguments = New-WinGetPinArguments -Operation $Operation -PackageId $PackageId -SourceName $SourceName
     $arguments = Add-WinGetCleanOutputArguments -Arguments $arguments
     $capture = Invoke-WinGetCapture -Arguments $arguments -TimeoutSeconds 60
     $combined = "$($capture.StdOut)`n$($capture.StdErr)".Trim()
+    $succeeded = ($capture.ExitCode -eq 0 -and -not $capture.TimedOut)
     [PSCustomObject]@{
         PackageId = $PackageId
         Operation = $Operation
         Command   = "winget " + (Join-ProcessArguments -Arguments $arguments)
         ExitCode  = $capture.ExitCode
-        Success   = ($capture.ExitCode -eq 0 -and -not $capture.TimedOut)
+        Success   = $succeeded
         TimedOut  = [bool]$capture.TimedOut
         Output    = Get-TextExcerpt -Text $combined -MaxLength 600
+        Detail    = if ($succeeded) { "" } else { Get-WinGetFailureDetail -ExitCode ([int]$capture.ExitCode) -Text $combined }
     }
 }
 

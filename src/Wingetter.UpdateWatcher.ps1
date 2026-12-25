@@ -472,7 +472,7 @@ function Invoke-WingetterUpdateCheck {
     $pinStatuses = @{}
     foreach ($record in @($scanPackages | Where-Object { $_.IsUpdateAvailable })) {
         try {
-            $pinStatuses[[string]$record.PackageId] = Get-WingetterPackageSourcePinStatus -PackageId ([string]$record.PackageId)
+            $pinStatuses[[string]$record.PackageId] = Get-WingetterPackageSourcePinStatus -PackageId ([string]$record.PackageId) -SourceName ([string](Get-WingetterObjectPropertyValue -InputObject $record -PropertyName "Source"))
         } catch {}
     }
 

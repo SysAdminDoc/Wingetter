@@ -183,15 +183,19 @@ function Get-WingetterWinGetSourceAdapter {
             Get-WinGetInstalledCatalogPackages -PackageIds $PackageIds -SourceName $SourceName
         }
         GetPinStatus = {
-            param([string]$PackageId)
-            Get-WinGetPinStatus -PackageId $PackageId
+            param(
+                [string]$PackageId,
+                [string]$SourceName = ""
+            )
+            Get-WinGetPinStatus -PackageId $PackageId -SourceName $SourceName
         }
         InvokePinOperation = {
             param(
                 [string]$PackageId,
-                [string]$Operation
+                [string]$Operation,
+                [string]$SourceName = ""
             )
-            Invoke-WinGetPinOperation -PackageId $PackageId -Operation $Operation
+            Invoke-WinGetPinOperation -PackageId $PackageId -Operation $Operation -SourceName $SourceName
         }
         GetInstallCommand = {
             param(
@@ -381,25 +385,31 @@ function Get-WingetterPackageSourceInstalledCatalogPackages {
 }
 
 function Get-WingetterPackageSourcePinStatus {
+    # SourceName is only handed to the adapter when there is one, so an adapter
+    # whose pin lookup takes no source keeps working.
     param(
         [object]$SourceAdapter,
-        [string]$PackageId
+        [string]$PackageId,
+        [string]$SourceName = ""
     )
-    Invoke-WingetterPackageSourceOperation -SourceAdapter $SourceAdapter -Operation "GetPinStatus" -Parameters @{
-        PackageId = $PackageId
-    }
+    $pinParameters = @{ PackageId = $PackageId }
+    if (![string]::IsNullOrWhiteSpace($SourceName)) { $pinParameters["SourceName"] = $SourceName }
+    Invoke-WingetterPackageSourceOperation -SourceAdapter $SourceAdapter -Operation "GetPinStatus" -Parameters $pinParameters
 }
 
 function Invoke-WingetterPackageSourcePinOperation {
     param(
         [object]$SourceAdapter,
         [string]$PackageId,
-        [string]$Operation
+        [string]$Operation,
+        [string]$SourceName = ""
     )
-    Invoke-WingetterPackageSourceOperation -SourceAdapter $SourceAdapter -Operation "InvokePinOperation" -Parameters @{
+    $pinParameters = @{
         PackageId = $PackageId
         Operation = $Operation
     }
+    if (![string]::IsNullOrWhiteSpace($SourceName)) { $pinParameters["SourceName"] = $SourceName }
+    Invoke-WingetterPackageSourceOperation -SourceAdapter $SourceAdapter -Operation "InvokePinOperation" -Parameters $pinParameters
 }
 
 function Get-WingetterPackageSourceInstallCommand {

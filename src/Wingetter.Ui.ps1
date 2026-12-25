@@ -3440,7 +3440,7 @@ function Show-WinGetInstallerGUI {
                 . $sourcesPath
                 $adapter = Get-WingetterPackageSourceAdapter -Name $packageSourceName
                 $details = Get-WingetterPackageSourceDetails -SourceAdapter $adapter -PackageId $packageId -SourceName $sourceName
-                $pinStatus = Get-WingetterPackageSourcePinStatus -SourceAdapter $adapter -PackageId $packageId
+                $pinStatus = Get-WingetterPackageSourcePinStatus -SourceAdapter $adapter -PackageId $packageId -SourceName $sourceName
                 $queue.Enqueue([PSCustomObject]@{
                     FetchId     = $fetchId
                     PackageId   = $packageId
@@ -3485,14 +3485,16 @@ function Show-WinGetInstallerGUI {
             }
             [void]$Window.Dispatcher.Invoke([System.Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
 
-            $result = Invoke-WingetterPackageSourcePinOperation -SourceAdapter $ui["PackageSource"] -PackageId $package.WingetId -Operation $Operation
-            $pinStatus = Get-WingetterPackageSourcePinStatus -SourceAdapter $ui["PackageSource"] -PackageId $package.WingetId
+            $pinSource = Get-WingetterPackageCatalogSourceName -App $package -DefaultSource $ui["PackageSource"].Name
+            $result = Invoke-WingetterPackageSourcePinOperation -SourceAdapter $ui["PackageSource"] -PackageId $package.WingetId -Operation $Operation -SourceName $pinSource
+            $pinStatus = Get-WingetterPackageSourcePinStatus -SourceAdapter $ui["PackageSource"] -PackageId $package.WingetId -SourceName $pinSource
             & $SetPinVisual $package.WingetId $pinStatus
             & $RefreshPinControls $pinStatus
             if ($result.Success) {
                 $ui["PackageDetailsSubtitle"].Text = "$($package.WingetId) - pin command completed"
             } else {
-                $ui["DetailWarnings"].Text = "Pin command failed: $($result.Output)"
+                $pinFailureDetail = [string](Get-WingetterObjectPropertyValue -InputObject $result -PropertyName "Detail")
+                $ui["DetailWarnings"].Text = (@("Pin command failed:", $pinFailureDetail, [string]$result.Output) | Where-Object { $_ }) -join " "
                 $ui["PackageDetailsSubtitle"].Text = "$($package.WingetId) - pin command failed"
             }
         } catch {

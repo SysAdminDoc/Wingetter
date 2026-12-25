@@ -54,20 +54,6 @@ The evidence for each item is in RESEARCH.md.
   - PR #2 gets a reply that points at those rules and says what it needs.
   Complexity: S
 
-- [ ] P2 — Pass the package's source on pin commands and explain the Store certificate error
-  Why: on a freshly installed Windows 11 with an old App Installer, a winget call that searches every source fails at `msstore` with `0x8A15005E`. Wingetter's pin calls carry no `--source`, so pinning can fail there for a package that installs fine.
-  Evidence:
-  - r/sysadmin, 2026-01-26: `winget pin add --id` fails with "Failed when searching source: msstore ... 0x8a15005e" on new Windows 11 25H2 deployments. Updating App Installer fixes it.
-  - `Invoke-WinGetPinOperation` and `Get-WinGetPinStatus` build `pin add`, `pin remove` and `pin list --id` without a source. Install, upgrade, show and download pass one.
-  - `winget pin add --help`, `pin list --help` and `pin remove --help` on 1.30.320 all list `-s,--source`.
-  - Not reproduced on a PC in the failing state (Likely).
-  Touches: `src\Wingetter.WinGet.ps1` (`Invoke-WinGetPinOperation`, `Get-WinGetPinStatus`), their callers in `src\Wingetter.Ui.ps1`, `tools\Test-WinGetRunner.ps1`.
-  Acceptance:
-  - Pin add, remove and list calls for a package with a known source include `--source <name>`.
-  - A pin result or capture with exit `-1978335138`, or with `0x8a15005e` in its text, logs "The Microsoft Store source failed its certificate check. Update App Installer, then try again."
-  - A test asserts the arguments for all four pin operations.
-  Complexity: S
-
 - [ ] P2 — Warn when the WinGet client predates the CVE-2026-68821 fix
   Why: clients below 1.29.280 carry a known elevation-of-privilege flaw, and Wingetter runs winget on the user's behalf without saying so.
   Evidence: Microsoft's advisory for CVE-2026-68821 (Windows Package Manager, "could gain SYSTEM privileges"). A winget-cli maintainer in #6476 on 2026-08-21: "v1.29.280+ has the fix." `Get-WinGetClientReadiness` only marks a client "Old" below 1.28.190, so 1.28.240 shows as "Stable" with no warning.
