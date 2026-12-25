@@ -15,16 +15,6 @@ The evidence for each item is in RESEARCH.md.
 
 ### P3
 
-- [ ] P3 — Remember the run options between sessions
-  Why: "Install silently when supported", "Accept package and source agreements" and "Include pinned updates" go back to their defaults at every launch, so anyone who works differently has to untick them each time.
-  Evidence: `New-WingetterDefaultSettings` (`src\Wingetter.Common.ps1`) stores the icon mode, icon cache age, window bounds and update sort. `SilentCheck` and `AcceptCheck` are `IsChecked="True"` in the XAML and `IncludePinnedCheck` is `IsChecked="False"`, with no load or save.
-  Touches: `src\Wingetter.Common.ps1` (settings schema and defaults), `src\Wingetter.Ui.ps1` (load at startup, save on change), `tools\Test-UiSmoke.ps1`.
-  Acceptance:
-  - The three options are saved when changed and restored at the next launch.
-  - A settings file without them loads with today's defaults.
-  - The UI smoke starts from a settings file that turns two of them off and checks the boxes.
-  Complexity: S
-
 - [ ] P3 — Prune old run logs and stop creating a folder for a cancelled review
   Why: every review of a plan leaves a folder under `%APPDATA%\Wingetter\logs`, even when the user cancels, and nothing ever removes run logs.
   Evidence: `New-WingetterRunLogDirectory` (`src\Wingetter.WinGet.ps1`) is called before the plan dialog opens. Update-check logs are trimmed to a keep count in `src\Wingetter.UpdateWatcher.ps1`. Run logs have no such step.

@@ -83,6 +83,17 @@ if ($failures.Count -eq 0) {
     }
 }
 
+# The window reads and writes settings, groups, policies and run logs under
+# %APPDATA%\Wingetter. The smoke points APPDATA at a temp folder so it never
+# touches the real files, and seeds a settings file with two run options off
+# to check they load as saved. Icons are cached under %TEMP%, so they stay.
+$savedAppData = $env:APPDATA
+$smokeAppData = Join-Path ([System.IO.Path]::GetTempPath()) ("wingetter-smoke-appdata-" + [System.Guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path (Join-Path $smokeAppData "Wingetter") -Force | Out-Null
+$seedSettings = [ordered]@{ Schema = "Wingetter.Settings.v1"; RunSilent = $false; RunAcceptAgreements = $false }
+Set-Content -LiteralPath (Join-Path $smokeAppData "Wingetter\settings.json") -Value (ConvertTo-Json -InputObject $seedSettings) -Encoding UTF8
+$env:APPDATA = $smokeAppData
+
 if ($failures.Count -eq 0) {
     foreach ($moduleName in @(
         "Wingetter.Common.ps1",
@@ -179,11 +190,18 @@ if ($failures.Count -eq 0) {
             }
             Write-Host ("Typed search shows results {0} ms after the last key" -f $result[0].TypedSearchMs)
             Write-Host ("Select Visible on the whole catalog: {0} ms" -f $result[0].SelectAllMs)
+
+            if ([string]$result[0].RunOptionsAtStart -ne "Silent=False;Accept=False;IncludePinned=False") {
+                Add-Failure "The run options didn't load from the seeded settings file: $($result[0].RunOptionsAtStart)."
+            }
         }
     } catch {
         Add-Failure "UI smoke validation threw: $($_.Exception.Message)"
     }
 }
+
+$env:APPDATA = $savedAppData
+Remove-Item -LiteralPath $smokeAppData -Recurse -Force -ErrorAction SilentlyContinue
 
 if ($failures.Count -gt 0) {
     Write-Host "UI smoke validation failed:" -ForegroundColor Red

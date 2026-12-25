@@ -54,6 +54,9 @@ function New-WingetterDefaultSettings {
         UpdateSortBy    = "Name"
         CheckForUpdates = $true
         LastUpdateCheckUtc = ""
+        RunSilent       = $true
+        RunAcceptAgreements = $true
+        RunIncludePinned = $false
         RemoveNewDesktopShortcuts = $false
         UpdateWatcherEnabled = $false
         UpdateWatcherCommand = ""
@@ -92,7 +95,7 @@ function Set-WingetterCheckForUpdates {
 
 function Set-WingetterRunOption {
     param(
-        [ValidateSet("RemoveNewDesktopShortcuts")]
+        [ValidateSet("RunSilent", "RunAcceptAgreements", "RunIncludePinned", "RemoveNewDesktopShortcuts")]
         [string]$Name,
         [bool]$Enabled,
         [string]$Path = (Get-WingetterSettingsPath)
@@ -206,8 +209,9 @@ function Get-WingetterSettings {
     $settings.Schema = "Wingetter.Settings.v1"
     $settings.PrivateIconMode = [bool]$settings.PrivateIconMode
     $settings.CheckForUpdates = [bool]$settings.CheckForUpdates
-    $settings.RemoveNewDesktopShortcuts = [bool]$settings.RemoveNewDesktopShortcuts
-    $settings.UpdateWatcherEnabled = [bool]$settings.UpdateWatcherEnabled
+    foreach ($switchName in @("RunSilent", "RunAcceptAgreements", "RunIncludePinned", "RemoveNewDesktopShortcuts", "UpdateWatcherEnabled")) {
+        $settings.$switchName = [bool]$settings.$switchName
+    }
     $settings.UpdateWatcherCommand = [string]$settings.UpdateWatcherCommand
     # PowerShell 7 reads an ISO date in JSON back as a DateTime.
     if ($settings.LastUpdateCheckUtc -is [datetime]) {
@@ -237,8 +241,9 @@ function Save-WingetterSettings {
     $settingsToSave.Schema = "Wingetter.Settings.v1"
     $settingsToSave.PrivateIconMode = [bool]$settingsToSave.PrivateIconMode
     $settingsToSave.CheckForUpdates = [bool]$settingsToSave.CheckForUpdates
-    $settingsToSave.RemoveNewDesktopShortcuts = [bool]$settingsToSave.RemoveNewDesktopShortcuts
-    $settingsToSave.UpdateWatcherEnabled = [bool]$settingsToSave.UpdateWatcherEnabled
+    foreach ($switchName in @("RunSilent", "RunAcceptAgreements", "RunIncludePinned", "RemoveNewDesktopShortcuts", "UpdateWatcherEnabled")) {
+        $settingsToSave.$switchName = [bool]$settingsToSave.$switchName
+    }
     $settingsToSave.UpdatedAtUtc = (Get-Date).ToUniversalTime().ToString("o")
 
     $json = ($settingsToSave | ConvertTo-Json -Depth 6) + [Environment]::NewLine

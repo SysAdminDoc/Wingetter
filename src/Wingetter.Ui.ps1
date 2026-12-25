@@ -2998,6 +2998,33 @@ function Show-WinGetInstallerGUI {
     $CorporateModeCheck.IsChecked = [bool]$ui["SourcePolicy"].CorporateMode
     $PrivateIconModeCheck.IsChecked = [bool]$ui["PrivateIconMode"]
     $RemoveShortcutsCheck.IsChecked = [bool]$ui["Settings"].RemoveNewDesktopShortcuts
+    # The run options come back as they were left. They're saved on every
+    # change, including one made from the Settings page copies.
+    $SilentCheck.IsChecked = [bool]$ui["Settings"].RunSilent
+    $AcceptCheck.IsChecked = [bool]$ui["Settings"].RunAcceptAgreements
+    $IncludePinnedCheck.IsChecked = [bool]$ui["Settings"].RunIncludePinned
+    $SaveRunOption = {
+        param([string]$OptionName, [System.Windows.Controls.CheckBox]$OptionCheck, [string]$MirrorName)
+        try {
+            $ui["Settings"] = Set-WingetterRunOption -Name $OptionName -Enabled ([bool]$OptionCheck.IsChecked)
+            $mirror = if ($MirrorName) { $ui["PageControls"][$MirrorName] } else { $null }
+            if ($mirror) { $mirror.IsChecked = [bool]$OptionCheck.IsChecked }
+        } catch {
+            $ProgressText.Text = "Could not save the run option: $($_.Exception.Message)"
+        }
+    }
+    foreach ($runOption in @(
+        @{ Check = $SilentCheck; Name = "RunSilent"; Mirror = "SettingsSilentCheck" },
+        @{ Check = $AcceptCheck; Name = "RunAcceptAgreements"; Mirror = "SettingsAgreementsCheck" },
+        @{ Check = $IncludePinnedCheck; Name = "RunIncludePinned"; Mirror = "" }
+    )) {
+        $optionCheck = $runOption.Check
+        $optionName = [string]$runOption.Name
+        $optionMirror = [string]$runOption.Mirror
+        $saveHandler = { & $SaveRunOption $optionName $optionCheck $optionMirror }.GetNewClosure()
+        $optionCheck.Add_Checked($saveHandler)
+        $optionCheck.Add_Unchecked($saveHandler)
+    }
 
     foreach ($btn in @($SelectAllBtn, $DeselectAllBtn, $CopyCommandBtn, $ExportBtn, $ExportSourcesBtn, $EditSourcePolicyBtn, $DiagnosticsBtn, $UpdatePolicyBtn, $DownloadCacheBtn, $ImportBtn, $GalleryBtn, $InstallWinGetBtn, $ExportReportBtn, $RetryFailedBtn, $CancelBtn, $SkipPackageBtn, $LoadGroupBtn, $CompareGroupBtn, $SaveGroupBtn, $DeleteGroupBtn, $ClearSelectionBtn, $PackageDetailsCloseBtn, $ui["PinPackageBtn"], $ui["PinBlockingBtn"], $ui["PinInstalledBtn"], $ui["RemovePinBtn"])) {
         [void]$ui["Elements"]["SecButtons"].Add($btn)
@@ -7401,6 +7428,24 @@ function Show-WinGetInstallerGUI {
         & $UpdateCardLayout
         $Window.UpdateLayout()
 
+        # The harness seeds the settings file; report what the run options
+        # loaded as, then check that a change is written back.
+        $ui["SmokeRunOptionsAtStart"] = "Silent=$([bool]$SilentCheck.IsChecked);Accept=$([bool]$AcceptCheck.IsChecked);IncludePinned=$([bool]$IncludePinnedCheck.IsChecked)"
+        $smokeSavedSettings = Get-WingetterSettings
+        $smokeSavedOptions = "Silent=$([bool]$smokeSavedSettings.RunSilent);Accept=$([bool]$smokeSavedSettings.RunAcceptAgreements);IncludePinned=$([bool]$smokeSavedSettings.RunIncludePinned)"
+        if ($ui["SmokeRunOptionsAtStart"] -ne $smokeSavedOptions) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "The run options loaded as $($ui["SmokeRunOptionsAtStart"]) but the settings file says $smokeSavedOptions."
+        }
+        $smokeSilentBefore = [bool]$SilentCheck.IsChecked
+        $SilentCheck.IsChecked = -not $smokeSilentBefore
+        if ([bool](Get-WingetterSettings).RunSilent -ne (-not $smokeSilentBefore)) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Changing 'Install silently' wasn't saved to the settings file."
+        }
+        if ([bool]$ui["PageControls"]["SettingsSilentCheck"].IsChecked -ne (-not $smokeSilentBefore)) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "The Settings page copy of 'Install silently' didn't follow the change."
+        }
+        $SilentCheck.IsChecked = $smokeSilentBefore
+
         Add-WingetterUiSmokeInstalledFixtures -Ui $ui
         Test-WingetterUiSmokeBaseline -Ui $ui -Window $Window -Controls $ui["SmokeControls"]
         Save-WingetterUiSmokeScreenshot -Ui $ui -Window $Window -Name "01-dark-main.png" -Element $Window
@@ -7873,6 +7918,7 @@ function Show-WinGetInstallerGUI {
             SearchKeystrokeMs = [long[]]$ui["SmokeSearchTimings"].ToArray()
             SelectAllMs = [long]$ui["SmokeSelectAllMs"]
             TypedSearchMs = [long]$ui["SmokeTypedSearchMs"]
+            RunOptionsAtStart = [string]$ui["SmokeRunOptionsAtStart"]
         }
     }
 }
