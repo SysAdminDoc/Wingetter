@@ -5378,6 +5378,11 @@ function Show-WinGetInstallerGUI {
             }
         }
         $ui["LastRunReport"] = $Message.Report
+        try {
+            $null = Remove-OldWingetterRunLogs -Keep ([int]$ui["Settings"].RunLogKeepCount) -ProtectPaths @([string]$ui["LastRunLogDir"])
+        } catch {
+            & $AddLogEntry "Run logs" "ERROR" "" "Couldn't remove old run logs: $($_.Exception.Message)"
+        }
 
         # An uninstalled app is gone from the post-run scan, so drop its
         # installed record and its Installed mark.
@@ -5601,25 +5606,25 @@ function Show-WinGetInstallerGUI {
             -PinStatusesById $pinStatuses `
             -IncludePinned ([bool]$IncludePinnedCheck.IsChecked) `
             -ProfileName $profileName
-        $runLogDir = New-WingetterRunLogDirectory -Action $operation
-        $runPlanPath = Join-Path $runLogDir "preflight-plan.json"
-        $runPlan | Add-Member -MemberType NoteProperty -Name PlanPath -Value $runPlanPath -Force
-        Export-WingetterRunPlan -RunPlan $runPlan -FilePath $runPlanPath | Out-Null
+        # The run log folder is made once a run really starts, so a review
+        # that's cancelled or leaves nothing to run leaves no folder behind.
         if (-not (Show-WingetterRunPlanDialog -RunPlan $runPlan -Owner $Window -IsDark $ui["IsDark"])) {
-            Export-WingetterRunPlan -RunPlan $runPlan -FilePath $runPlanPath | Out-Null
-            $ProgressText.Text = "Run cancelled before execution. Preflight plan: $runPlanPath"
+            $ProgressText.Text = "Run cancelled before execution."
             return
         }
-        Export-WingetterRunPlan -RunPlan $runPlan -FilePath $runPlanPath | Out-Null
         $selectedIdsToRun = @{}
         foreach ($planItem in @($runPlan.Packages | Where-Object { $_.SelectedForRun })) {
             $selectedIdsToRun[[string]$planItem.PackageId] = $true
         }
         $selectedToRun = @($selected | Where-Object { $selectedIdsToRun.ContainsKey([string]$_.WingetId) })
         if ($selectedToRun.Count -eq 0) {
-            $ProgressText.Text = "No packages selected to run after preflight. Plan: $runPlanPath"
+            $ProgressText.Text = "No packages selected to run after preflight."
             return
         }
+        $runLogDir = New-WingetterRunLogDirectory -Action $operation
+        $runPlanPath = Join-Path $runLogDir "preflight-plan.json"
+        $runPlan | Add-Member -MemberType NoteProperty -Name PlanPath -Value $runPlanPath -Force
+        Export-WingetterRunPlan -RunPlan $runPlan -FilePath $runPlanPath | Out-Null
 
         # Show log panel and clear previous entries
         $LogEntriesPanel.Children.Clear()
@@ -6676,6 +6681,15 @@ function Show-WinGetInstallerGUI {
             Write-WingetterScheduledUpdateCheckError -Message "Turning the daily check $(if ($wantWatcher) { 'on' } else { 'off' }) failed: $($_.Exception.Message)"
         }
     }.GetNewClosure())
+    # Old run log folders beyond the keep count go once the window is idle.
+    [void]$Window.Dispatcher.BeginInvoke([System.Action]{
+        try {
+            $null = Remove-OldWingetterRunLogs -Keep ([int]$ui["Settings"].RunLogKeepCount) -ProtectPaths @([string]$ui["LastRunLogDir"])
+        } catch {
+            $ProgressText.Text = "Couldn't remove old run logs: $($_.Exception.Message)"
+        }
+    }.GetNewClosure(), [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)
+
     # While the daily check is on, keep its copied modules current and follow
     # Wingetter.exe if it moved. The task is only registered again when its
     # command changed.
@@ -7869,6 +7883,8 @@ function Show-WinGetInstallerGUI {
             }
         }
         [void]$Window.Dispatcher.BeginInvoke($Script:WingetterUiSmokeUninstallAction, [System.Windows.Threading.DispatcherPriority]::Background)
+        $smokeLogRoot = Join-Path $env:APPDATA "Wingetter\logs"
+        $smokeLogFoldersBefore = @(Get-ChildItem -LiteralPath $smokeLogRoot -Directory -ErrorAction SilentlyContinue).Count
         try {
             & $StartPackageRun @(
                 [PSCustomObject]@{ Name = "Google Chrome"; WingetId = "Google.Chrome"; SourceName = "winget" },
@@ -7885,6 +7901,10 @@ function Show-WinGetInstallerGUI {
         }
         if ([bool]$ui["OperationRunning"]) {
             Add-WingetterUiSmokeFailure -Ui $ui -Message "Cancelling the uninstall review still started a run."
+        }
+        $smokeLogFoldersAfter = @(Get-ChildItem -LiteralPath $smokeLogRoot -Directory -ErrorAction SilentlyContinue).Count
+        if ($smokeLogFoldersAfter -ne $smokeLogFoldersBefore) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Cancelling the review left a run log folder behind ($smokeLogFoldersBefore before, $smokeLogFoldersAfter after)."
         }
 
         [void]$Window.Close()

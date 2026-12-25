@@ -15,17 +15,6 @@ The evidence for each item is in RESEARCH.md.
 
 ### P3
 
-- [ ] P3 — Prune old run logs and stop creating a folder for a cancelled review
-  Why: every review of a plan leaves a folder under `%APPDATA%\Wingetter\logs`, even when the user cancels, and nothing ever removes run logs.
-  Evidence: `New-WingetterRunLogDirectory` (`src\Wingetter.WinGet.ps1`) is called before the plan dialog opens. Update-check logs are trimmed to a keep count in `src\Wingetter.UpdateWatcher.ps1`. Run logs have no such step.
-  Touches: `src\Wingetter.WinGet.ps1`, `src\Wingetter.Ui.ps1` (the three call sites), `src\Wingetter.Common.ps1` (keep count), `tools\Test-WinGetRunner.ps1`.
-  Acceptance:
-  - The run log folder is created when a run starts, not when the review opens. A cancelled review leaves nothing behind.
-  - At startup, run log folders beyond the newest 50 are deleted, and the count is a setting.
-  - The folder of the report currently shown is never deleted.
-  - A test with a temp log root covers the pruning.
-  Complexity: S
-
 - [ ] P3 — Add "Report this entry" to a not-found result and show the catalog's check date
   Why: catalog IDs go stale as publishers rename packages. 136 had gone by 2026-12-24, and the people who hit a dead one first are users.
   Evidence: OpenWin shows its catalog check date and "links to a pre-filled issue report for broken packages". winutil fixed OpenCode's renamed ID only after it broke (PR #5270). Wingetter's results already identify `0x8A150014` as "WinGet has no package with this ID", and `catalog/winget.json` has no check date field.

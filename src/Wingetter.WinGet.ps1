@@ -664,6 +664,34 @@ function New-WingetterRunLogDirectory {
     return $path
 }
 
+function Remove-OldWingetterRunLogs {
+    # Keeps the newest $Keep run log folders (the ones New-WingetterRunLogDirectory
+    # names yyyyMMdd-HHmmss-fff-xxxx-action) and deletes the rest. Folders in
+    # $ProtectPaths, such as the run whose report is on screen, are always kept.
+    # Other folders and files under logs, update-checks included, are left alone.
+    param(
+        [string]$LogRoot = (Join-Path $env:APPDATA "Wingetter\logs"),
+        [int]$Keep = 50,
+        [string[]]$ProtectPaths = @()
+    )
+
+    if ($Keep -lt 1 -or !(Test-Path -LiteralPath $LogRoot)) { return @() }
+    $protected = @{}
+    foreach ($protectPath in @($ProtectPaths)) {
+        if (![string]::IsNullOrWhiteSpace($protectPath)) { $protected[$protectPath.TrimEnd('\').ToLowerInvariant()] = $true }
+    }
+    $runFolders = @(Get-ChildItem -LiteralPath $LogRoot -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^\d{8}-\d{6}-\d{3}-[0-9a-f]{4}-\w+$' } |
+        Sort-Object Name -Descending)
+    $removed = [System.Collections.Generic.List[string]]::new()
+    foreach ($oldFolder in @($runFolders | Select-Object -Skip $Keep)) {
+        if ($protected.ContainsKey($oldFolder.FullName.TrimEnd('\').ToLowerInvariant())) { continue }
+        Remove-Item -LiteralPath $oldFolder.FullName -Recurse -Force -ErrorAction SilentlyContinue
+        if (!(Test-Path -LiteralPath $oldFolder.FullName)) { $removed.Add($oldFolder.FullName) }
+    }
+    return [string[]]$removed.ToArray()
+}
+
 # Describes an elevation state for the preflight plan and diagnostics. Kept apart
 # from the token check so both wordings can be tested from one process.
 function New-WingetterElevationState {

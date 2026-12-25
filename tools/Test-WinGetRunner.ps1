@@ -927,6 +927,24 @@ Google Chrome Google.Chrome 124.0   Blocking
     }
 }
 
+# Run log pruning keeps the newest folders and the protected one, and leaves
+# folders and files it didn't create alone.
+$pruneRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("wingetter-prune-" + [System.Guid]::NewGuid().ToString("N"))
+try {
+    $runFolderNames = @("20261201-090000-000-aaaa-install", "20261202-090000-000-bbbb-upgrade", "20261203-090000-000-cccc-install", "20261204-090000-000-dddd-uninstall", "20261205-090000-000-eeee-download")
+    foreach ($folderName in $runFolderNames + @("update-checks")) { [void](New-Item -ItemType Directory -Path (Join-Path $pruneRoot $folderName) -Force) }
+    Set-Content -LiteralPath (Join-Path $pruneRoot "self-update-check.log") -Value "x" -Encoding ASCII
+    $protectedFolder = Join-Path $pruneRoot $runFolderNames[0]
+    $removedFolders = @(Remove-OldWingetterRunLogs -LogRoot $pruneRoot -Keep 2 -ProtectPaths @($protectedFolder))
+    $leftNames = @(Get-ChildItem -LiteralPath $pruneRoot | ForEach-Object { $_.Name } | Sort-Object)
+    $expectedLeft = @($runFolderNames[0], $runFolderNames[3], $runFolderNames[4], "self-update-check.log", "update-checks") | Sort-Object
+    if (($leftNames -join ",") -ne ($expectedLeft -join ",") -or $removedFolders.Count -ne 2) {
+        Add-Failure "Run log pruning left '$($leftNames -join ", ")' and removed $($removedFolders.Count) folders."
+    }
+} finally {
+    Remove-Item -LiteralPath $pruneRoot -Recurse -Force -ErrorAction SilentlyContinue
+}
+
 # After an upgrade that exited 0 the installed version is read once from
 # `winget list`. Captured output stands in for the before and after reads.
 $listHeader = "Name            Id              Version Available Source`r`n------------------------------------------------------------`r`n"

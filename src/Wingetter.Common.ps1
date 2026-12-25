@@ -58,6 +58,7 @@ function New-WingetterDefaultSettings {
         RunAcceptAgreements = $true
         RunIncludePinned = $false
         RemoveNewDesktopShortcuts = $false
+        RunLogKeepCount = 50
         UpdateWatcherEnabled = $false
         UpdateWatcherCommand = ""
         UpdatedAtUtc    = (Get-Date).ToUniversalTime().ToString("o")
@@ -216,6 +217,11 @@ function Get-WingetterSettings {
     # PowerShell 7 reads an ISO date in JSON back as a DateTime.
     if ($settings.LastUpdateCheckUtc -is [datetime]) {
         $settings.LastUpdateCheckUtc = $settings.LastUpdateCheckUtc.ToUniversalTime().ToString("o")
+    }
+    if ($null -eq $settings.RunLogKeepCount -or "$($settings.RunLogKeepCount)" -notmatch '^\d+$' -or [int]$settings.RunLogKeepCount -lt 1) {
+        $settings.RunLogKeepCount = 50
+    } else {
+        $settings.RunLogKeepCount = [int]$settings.RunLogKeepCount
     }
     if ($null -eq $settings.IconCacheTtlDays -or "$($settings.IconCacheTtlDays)" -notmatch '^\d+$') {
         $settings.IconCacheTtlDays = 30
