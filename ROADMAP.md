@@ -54,21 +54,6 @@ The evidence for each item is in RESEARCH.md.
   - PR #2 gets a reply that points at those rules and says what it needs.
   Complexity: S
 
-- [ ] P2 — Explain 18 more WinGet failure codes in results
-  Why: these codes show as FAILED with a bare number, so the user can't tell a full disk from a manifest that is behind the vendor's download.
-  Evidence:
-  - `$Script:WinGetExitCodeTable` has 17 rows. Upstream `returnCodes.md` also documents `0x8A150008` (download failed), `0x8A150010` (no applicable installer), `0x8A150011` (hash mismatch), `0x8A150019` (command requires administrator), `0x8A15005E` (pinned certificate mismatch), `0x8A150068` (package is pinned), `0x8A15008E` (different install technology), `0x8A150104`, `0x8A150105` (disk full), `0x8A150106`, `0x8A150107` (no network), `0x8A150108`, `0x8A15010D` (another version installed), `0x8A15010E` (higher version installed), `0x8A150110`, `0x8A150112`, `0x8A150113` (system not supported) and `0x8A150114` (installer can't upgrade in place).
-  - winget-pkgs #416541: a Sysinternals Suite hash mismatch open since 2026-08-12.
-  - UniGetUI #5597 quotes winget's own text for `0x8A150114`.
-  Touches: `src\Wingetter.WinGet.ps1` (`$Script:WinGetExitCodeTable`), `tools\Test-WinGetRunner.ps1`.
-  Acceptance:
-  - `Get-WinGetExitCodeInfo` returns a meaning and a one-sentence detail for each of the 18 codes.
-  - `0x8A150008` and `0x8A150107` are retryable. The other 16 are not.
-  - The hash-mismatch detail says the vendor's file no longer matches winget's manifest and that the manifest has to catch up. No bypass is offered.
-  - `0x8A15008E` says to uninstall the app and install it again.
-  - One table-driven test covers all 18 rows.
-  Complexity: S
-
 - [ ] P2 — Pass the package's source on pin commands and explain the Store certificate error
   Why: on a freshly installed Windows 11 with an old App Installer, a winget call that searches every source fails at `msstore` with `0x8A15005E`. Wingetter's pin calls carry no `--source`, so pinning can fail there for a package that installs fine.
   Evidence:

@@ -875,7 +875,25 @@ foreach ($exitCodeRow in @(
     @(0x8A150103, 'INSTALL_FILE_IN_USE', 'InUse', $true, 'One of its files is in use. Close the app and try again.'),                    # -1978334973
     @(0x8A150111, 'INSTALL_PACKAGE_IN_USE_BY_APPLICATION', 'InUse', $true, 'Another app is using it. Close that app and try again.'),    # -1978334959
     @(0x8A150102, 'INSTALL_INSTALL_IN_PROGRESS', 'InstallInProgress', $true, 'Another install is running. Try again when it finishes.'), # -1978334974
-    @(0x8A15010C, 'INSTALL_CANCELLED_BY_USER', 'CancelledInInstaller', $true, 'The installer was cancelled.')                            # -1978334964
+    @(0x8A15010C, 'INSTALL_CANCELLED_BY_USER', 'CancelledInInstaller', $true, 'The installer was cancelled.'),                           # -1978334964
+    @(0x8A150008, 'DOWNLOAD_FAILED', 'DownloadFailed', $true, 'The installer download failed. Check the connection and try again.'),     # -1978335224
+    @(0x8A150010, 'NO_APPLICABLE_INSTALLER', 'NoApplicableInstaller', $false, 'WinGet has no installer for this PC. The architecture, scope or Windows version does not match.'), # -1978335216
+    @(0x8A150011, 'INSTALLER_HASH_MISMATCH', 'HashMismatch', $false, 'The download does not match the hash in WinGet''s manifest. The publisher has probably replaced the file, and the manifest has to catch up.'), # -1978335215
+    @(0x8A150019, 'COMMAND_REQUIRES_ADMIN', 'NeedsAdmin', $false, 'WinGet needs administrator rights for this. Run Wingetter as administrator and try again.'), # -1978335207
+    @(0x8A15005E, 'PINNED_CERTIFICATE_MISMATCH', 'StoreCertificate', $false, 'The Microsoft Store source failed its certificate check. Update App Installer, then try again.'), # -1978335138
+    @(0x8A150068, 'PACKAGE_IS_PINNED', 'Pinned', $false, 'A pin holds this package back. Remove the pin, or include pinned updates.'),    # -1978335128
+    @(0x8A15008E, 'UPDATE_INSTALL_TECHNOLOGY_MISMATCH', 'InstallTechnologyMismatch', $false, 'The new version uses a different installer type. Uninstall the app, then install it again.'), # -1978335090
+    @(0x8A150104, 'INSTALL_MISSING_DEPENDENCY', 'MissingDependency', $false, 'Something this package depends on is missing from this PC.'), # -1978334972
+    @(0x8A150105, 'INSTALL_DISK_FULL', 'DiskFull', $false, 'The disk is full. Free some space, then try again.'),                        # -1978334971
+    @(0x8A150106, 'INSTALL_INSUFFICIENT_MEMORY', 'InsufficientMemory', $false, 'There is not enough free memory. Close other apps, then try again.'), # -1978334970
+    @(0x8A150107, 'INSTALL_NO_NETWORK', 'NoNetwork', $true, 'The installer needs an internet connection. Connect and try again.'),       # -1978334969
+    @(0x8A150108, 'INSTALL_CONTACT_SUPPORT', 'InstallerError', $false, 'The installer reported an error it did not explain. The publisher''s support is the next stop.'), # -1978334968
+    @(0x8A15010D, 'INSTALL_ALREADY_INSTALLED', 'OtherVersionInstalled', $false, 'Another version of this app is already installed.'),    # -1978334963
+    @(0x8A15010E, 'INSTALL_DOWNGRADE', 'NewerVersionInstalled', $false, 'A newer version of this app is already installed.'),            # -1978334962
+    @(0x8A150110, 'INSTALL_DEPENDENCIES', 'DependenciesFailed', $false, 'One of this package''s dependencies failed to install.'),       # -1978334960
+    @(0x8A150112, 'INSTALL_INVALID_PARAMETER', 'InvalidParameter', $false, 'The installer rejected one of its arguments. Check the custom install options.'), # -1978334958
+    @(0x8A150113, 'INSTALL_SYSTEM_NOT_SUPPORTED', 'SystemNotSupported', $false, 'This PC does not meet the package''s requirements.'),   # -1978334957
+    @(0x8A150114, 'INSTALL_UPGRADE_NOT_SUPPORTED', 'UpgradeNotSupported', $false, 'The installer cannot upgrade in place. Use the app''s own updater, or uninstall it and install it again.') # -1978334956
 )) {
     $Script:WinGetExitCodeTable[[int]$exitCodeRow[0]] = [PSCustomObject]@{
         ExitCode  = [int]$exitCodeRow[0]

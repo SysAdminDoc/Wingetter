@@ -145,6 +145,24 @@ if ($failures.Count -eq 0) {
         @(-1978334959, "FAILED", "INSTALL_PACKAGE_IN_USE_BY_APPLICATION", $true),
         @(-1978334974, "FAILED", "INSTALL_INSTALL_IN_PROGRESS", $true),
         @(-1978334964, "FAILED", "INSTALL_CANCELLED_BY_USER", $true),
+        @(-1978335224, "FAILED", "DOWNLOAD_FAILED", $true),
+        @(-1978335216, "FAILED", "NO_APPLICABLE_INSTALLER", $false),
+        @(-1978335215, "FAILED", "INSTALLER_HASH_MISMATCH", $false),
+        @(-1978335207, "FAILED", "COMMAND_REQUIRES_ADMIN", $false),
+        @(-1978335138, "FAILED", "PINNED_CERTIFICATE_MISMATCH", $false),
+        @(-1978335128, "FAILED", "PACKAGE_IS_PINNED", $false),
+        @(-1978335090, "FAILED", "UPDATE_INSTALL_TECHNOLOGY_MISMATCH", $false),
+        @(-1978334972, "FAILED", "INSTALL_MISSING_DEPENDENCY", $false),
+        @(-1978334971, "FAILED", "INSTALL_DISK_FULL", $false),
+        @(-1978334970, "FAILED", "INSTALL_INSUFFICIENT_MEMORY", $false),
+        @(-1978334969, "FAILED", "INSTALL_NO_NETWORK", $true),
+        @(-1978334968, "FAILED", "INSTALL_CONTACT_SUPPORT", $false),
+        @(-1978334963, "FAILED", "INSTALL_ALREADY_INSTALLED", $false),
+        @(-1978334962, "FAILED", "INSTALL_DOWNGRADE", $false),
+        @(-1978334960, "FAILED", "INSTALL_DEPENDENCIES", $false),
+        @(-1978334958, "FAILED", "INSTALL_INVALID_PARAMETER", $false),
+        @(-1978334957, "FAILED", "INSTALL_SYSTEM_NOT_SUPPORTED", $false),
+        @(-1978334956, "FAILED", "INSTALL_UPGRADE_NOT_SUPPORTED", $false),
         @(0, "SUCCESS", $null, $false),
         @(1603, "FAILED", $null, $true)
     )
@@ -163,6 +181,22 @@ if ($failures.Count -eq 0) {
         if ($retryable -ne [bool]$case[3]) {
             Add-Failure "Exit code $caseCode retryable flag should be $($case[3]), got $retryable."
         }
+        if ([string]$case[1] -eq "FAILED" -and $null -ne $case[2]) {
+            $caseInfo = Get-WinGetExitCodeInfo -ExitCode $caseCode
+            if ([string]::IsNullOrWhiteSpace([string]$caseInfo.Detail)) {
+                Add-Failure "Exit code $caseCode ($($case[2])) has no detail text to show the user."
+            }
+        }
+    }
+    # A hash mismatch is winget's protection working: the text explains it and
+    # offers no way around it. A changed installer type names the one fix.
+    $hashDetail = [string](Get-WinGetExitCodeInfo -ExitCode -1978335215).Detail
+    if ($hashDetail -notmatch 'manifest' -or $hashDetail -match '(?i)ignore|bypass|skip') {
+        Add-Failure "Hash mismatch detail should explain the manifest and offer no bypass, got '$hashDetail'."
+    }
+    $technologyDetail = [string](Get-WinGetExitCodeInfo -ExitCode -1978335090).Detail
+    if ($technologyDetail -notmatch 'Uninstall the app, then install it again') {
+        Add-Failure "Install technology mismatch detail should say to uninstall and install again, got '$technologyDetail'."
     }
 
     $availableStatus = ConvertTo-WinGetAvailabilityStatus -CommandFound $true -Path "C:\Windows\winget.exe" -VersionOutput @("v1.29.280") -ExitCode 0 -LanguageMode "FullLanguage"
