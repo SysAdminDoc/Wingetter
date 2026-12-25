@@ -27,15 +27,6 @@ The evidence for each item is in RESEARCH.md.
   Complexity: M
   Depends on: the elevation item above.
 
-- [ ] P2 — Write catalog contribution rules and answer PR #2
-  Why: open PR #2 (2026-12-08, Klakk) has had no reply for 17 days as of 2026-12-25, and the README gives a contributor nothing to go on. Its Contributing section still documents `@{ Name; WingetId; Icon = "${f}domain" }` module entries that v6.2.1 removed. The PR was written against the 765-app catalog and needs a rebase onto the 710-app one.
-  Evidence: PR #2 changes `README.md`, `Wingetter.ps1` and `catalog/winget.json` and sets the counts to 766. `tools\Test-Catalog.ps1` now requires every `iconUrl` to be the favicon URL for its `iconDomain`, and `tools\Test-CatalogIds.ps1` checks every ID against the winget source index, so the mechanical rules are enforced already. CHANGELOG v6.2.1 ("The duplicate 765-app PowerShell list was removed").
-  Touches: README "Contributing", `catalog/winget.json` schema notes.
-  Acceptance:
-  - The README Contributing section shows the real JSON entry format, names the two checks a new entry has to pass, and lists the review criteria: the ID resolves in the `winget` source, the domain is the publisher's, and paid or trial status is stated in the PR.
-  - PR #2 gets a reply that points at those rules and says what it needs.
-  Complexity: S
-
 - [ ] P2 — Show a notice when a newer Wingetter release exists
   Why: a saved `Wingetter.ps1` now stays on its own release tag, and the exe never changed by itself. Nothing in the window says a newer version is out, so fixes like the catalog repair don't reach people who already have a copy.
   Evidence: `Get-WingetterSelfUpdateStatus` (`src\Wingetter.App.ps1`) is called only by the diagnostics bundle. Grep of `src\Wingetter.Ui.ps1` finds no caller. UniGetUI goes further and ships an "Update UniGetUI automatically" setting.

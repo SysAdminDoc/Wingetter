@@ -224,13 +224,35 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Invoke-Validation.ps
 
 ## Contributing
 
-Contributions are welcome. To add applications to the database, edit `catalog/winget.json`, run `tools\Sync-EmbeddedCatalog.ps1`, and then run `tools\Test-Catalog.ps1`. Each module fallback entry follows this format:
+Pull requests are welcome, and a new app is the usual one. The whole catalog is `catalog/winget.json`. Add the app to the `apps` list of the category it fits:
 
-```powershell
-@{ Name = "App Name"; WingetId = "Publisher.PackageName"; Icon = "${f}domain.com" }
+```json
+{
+    "name": "Google Chrome",
+    "wingetId": "Google.Chrome",
+    "iconDomain": "google.com",
+    "iconUrl": "https://www.google.com/s2/favicons?sz=32&domain=google.com"
+}
 ```
 
-The `${f}` variable expands to the Google Favicon API prefix. Use the app's primary domain for the best icon match.
+`iconDomain` is the publisher's bare domain, and `iconUrl` is the favicon address for that same domain, written exactly as above. Raise the category's `count` and the file's `appCount` by one. This README repeats the app total in the badge, the Features line and the category table, so change those too.
+
+Then refresh the generated files and run the two catalog checks:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Sync-EmbeddedCatalog.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Sync-LauncherManifest.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Test-Catalog.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Test-CatalogIds.ps1
+```
+
+`Test-Catalog.ps1` checks the counts, the icon address and duplicate IDs. `Test-CatalogIds.ps1` looks the ID up in the winget source index.
+
+A new entry gets reviewed on a few points:
+
+- The ID resolves in the `winget` source with the same letter case. `winget show --id <ID> --exact --source winget` should find it.
+- The domain belongs to the app's publisher. A download mirror doesn't count.
+- The pull request says whether the app is free, paid or a trial, and what it costs.
 
 ## License
 
