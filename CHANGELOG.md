@@ -8,6 +8,9 @@ All notable changes to Wingetter will be documented in this file.
 - Fixed: 17 more IDs had the wrong letter case, for example `tailscale.tailscale` for `Tailscale.Tailscale`. winget's exact match is case-sensitive, so those installs failed too.
 - Fixed: Six built-in groups and the Privacy Baseline gallery profile listed dead IDs. Python Developer, Privacy & Security, System Admin and Office & Productivity point at the current IDs, and Creative Suite and Streaming Setup lost DaVinci Resolve and VB-Cable, which winget no longer carries.
 - Changed: ArmCord is listed as Legcord, Revolt as Stoat and Mendeley Desktop as Mendeley Reference Manager, following their publishers' renames. PHP now installs PHP 8.6 and Beyond Compare installs version 5.
+- Fixed: Install results now follow winget's own exit codes. An invalid package manifest used to show as UP TO DATE, because that code was filed under the wrong name. An install that needs a restart shows "SUCCESS (restart needed)", and the finish line names those apps. Failures say why when winget does: the app is running, another install is in progress, the ID wasn't found, a policy blocked it, or the package can't be installed from an administrator window.
+- Fixed: A failed install is no longer reported as UP TO DATE just because its output says "already installed". That wording check now only applies when winget exits cleanly.
+- Added: Run reports record each package's exit code meaning and whether a retry can work, plus a count of installs waiting on a restart.
 
 ## [v6.3.0] - 2026-12-07
 

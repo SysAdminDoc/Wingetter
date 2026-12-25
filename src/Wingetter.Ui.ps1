@@ -556,6 +556,7 @@ function Start-WingetterOperationWorker {
             $ok = 0
             $fail = 0
             $skip = 0
+            $restartNeeded = [System.Collections.ArrayList]::new()
             $actionVerb = if ($isUpdate) { "Updating" } else { "Installing" }
 
             foreach ($app in @($selectedPackages)) {
@@ -597,6 +598,11 @@ function Start-WingetterOperationWorker {
                         $ok++
                         Send-WingetterOperationMessage @{ Type = "Log"; AppName = [string]$app.Name; Status = "SUCCESS" }
                     }
+                    "SUCCESS (restart needed)" {
+                        $ok++
+                        [void]$restartNeeded.Add([string]$app.Name)
+                        Send-WingetterOperationMessage @{ Type = "Log"; AppName = [string]$app.Name; Status = "SUCCESS (restart needed)" }
+                    }
                     "UP TO DATE" {
                         $skip++
                         Send-WingetterOperationMessage @{ Type = "Log"; AppName = [string]$app.Name; Status = "UP TO DATE" }
@@ -607,7 +613,7 @@ function Start-WingetterOperationWorker {
                     }
                     default {
                         $fail++
-                        Send-WingetterOperationMessage @{ Type = "Log"; AppName = [string]$app.Name; Status = "FAILED" }
+                        Send-WingetterOperationMessage @{ Type = "Log"; AppName = [string]$app.Name; Status = "FAILED"; Detail = [string]$result.Detail }
                     }
                 }
                 if ([bool]$cancelToken["Cancelled"]) { break }
@@ -648,6 +654,7 @@ function Start-WingetterOperationWorker {
                 Ok               = $ok
                 Fail             = $fail
                 Skip             = $skip
+                RestartNeeded    = @($restartNeeded.ToArray())
                 Total            = $total
                 IsUpdate         = $isUpdate
             }
@@ -3195,6 +3202,7 @@ function Show-WinGetInstallerGUI {
             $ui["LogSubtitle"].Foreground = $bc.ConvertFromString($t["FooterText"])
             foreach ($logEntry in @($LogEntriesPanel.Children)) {
                 $logStatus = [string]$logEntry.Tag
+                if ($logStatus -like "SUCCESS (*") { $logStatus = "SUCCESS" }
                 $logBg = switch ($logStatus) {
                     "SUCCESS" { if ($ui["IsDark"]) { "#183a2c" } else { "#ecfaf2" } }
                     "DOWNLOADED" { if ($ui["IsDark"]) { "#183a2c" } else { "#ecfaf2" } }
@@ -4759,10 +4767,12 @@ function Show-WinGetInstallerGUI {
 
     # Helper: add log entry to log panel
     $AddLogEntry = {
-        param([string]$AppName, [string]$Status, [string]$Color = "")
+        param([string]$AppName, [string]$Status, [string]$Color = "", [string]$Detail = "")
         [void]$Color
+        # "SUCCESS (restart needed)" is coloured like a plain success.
+        $statusKind = if ($Status -like "SUCCESS (*") { "SUCCESS" } else { $Status }
         $statusBg = if ($ui["IsDark"]) {
-            switch ($Status) {
+            switch ($statusKind) {
                 "SUCCESS" { "#183a2c" }
                 "DOWNLOADED" { "#183a2c" }
                 "UP TO DATE" { "#3d3119" }
@@ -4772,7 +4782,7 @@ function Show-WinGetInstallerGUI {
                 default { "#132132" }
             }
         } else {
-            switch ($Status) {
+            switch ($statusKind) {
                 "SUCCESS" { "#ecfaf2" }
                 "DOWNLOADED" { "#ecfaf2" }
                 "UP TO DATE" { "#fff8ea" }
@@ -4793,7 +4803,9 @@ function Show-WinGetInstallerGUI {
         $eCol2 = New-Object System.Windows.Controls.ColumnDefinition; $eCol2.Width = [System.Windows.GridLength]::Auto
         $entryGrid.ColumnDefinitions.Add($eCol1); $entryGrid.ColumnDefinitions.Add($eCol2)
         $nameText = New-Object System.Windows.Controls.TextBlock
-        $nameText.Text = $AppName; $nameText.FontSize = 11.5
+        $nameText.Text = if ([string]::IsNullOrWhiteSpace($Detail)) { $AppName } else { "${AppName}: $Detail" }
+        $nameText.TextWrapping = [System.Windows.TextWrapping]::Wrap
+        $nameText.FontSize = 11.5
         $theme = if ($ui["IsDark"]) { $ui["Themes"]["Dark"] } else { $ui["Themes"]["Light"] }
         $nameText.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($theme["LogText"])
         [System.Windows.Controls.Grid]::SetColumn($nameText, 0)
@@ -4802,7 +4814,7 @@ function Show-WinGetInstallerGUI {
         $statusBadge.CornerRadius = [System.Windows.CornerRadius]::new(8)
         $statusBadge.Padding = [System.Windows.Thickness]::new(8, 3, 8, 3)
         [System.Windows.Controls.Grid]::SetColumn($statusBadge, 1)
-        $statusColor = switch ($Status) {
+        $statusColor = switch ($statusKind) {
             "SUCCESS" { $theme["LogSuccess"] }
             "DOWNLOADED" { $theme["LogSuccess"] }
             "FAILED" { $theme["LogFail"] }
@@ -4886,13 +4898,16 @@ function Show-WinGetInstallerGUI {
         if (-not [bool]$Message.Cancelled) {
             $ProgressBar.Value = 100
             $ProgressPercent.Text = "100%"
-            $ProgressText.Text = "Finished: $($Message.Ok) $doneVerb, $($Message.Skip) already current, $($Message.Fail) failed. Logs: $($Message.RunLogDir). Report: $($Message.ReportPath)"
+            $restartNames = @($Message.RestartNeeded | Where-Object { ![string]::IsNullOrWhiteSpace([string]$_) })
+            $restartText = if ($restartNames.Count -gt 0) { " Restart Windows to finish: $($restartNames -join ', ')." } else { "" }
+            $ProgressText.Text = "Finished: $($Message.Ok) $doneVerb, $($Message.Skip) already current, $($Message.Fail) failed.$restartText Logs: $($Message.RunLogDir). Report: $($Message.ReportPath)"
 
             try {
                 [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
                 [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom, ContentType = WindowsRuntime] | Out-Null
                 $toastXml = [Windows.Data.Xml.Dom.XmlDocument]::new()
-                $toastBody = [System.Security.SecurityElement]::Escape("$($Message.Ok) $doneVerb, $($Message.Skip) skipped, $($Message.Fail) failed (of $($Message.Total))")
+                $toastRestart = if ($restartNames.Count -gt 0) { ". Restart needed for $($restartNames.Count)" } else { "" }
+                $toastBody = [System.Security.SecurityElement]::Escape("$($Message.Ok) $doneVerb, $($Message.Skip) skipped, $($Message.Fail) failed (of $($Message.Total))$toastRestart")
                 $toastXml.LoadXml("<toast><visual><binding template='ToastGeneric'><text>Wingetter Complete</text><text>$toastBody</text></binding></visual></toast>")
                 $toast = [Windows.UI.Notifications.ToastNotification]::new($toastXml)
                 [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier("Wingetter").Show($toast)
@@ -4940,7 +4955,7 @@ function Show-WinGetInstallerGUI {
                         $ProgressText.Text = [string]$message.Text
                     }
                     "Log" {
-                        & $AddLogEntry ([string]$message.AppName) ([string]$message.Status) ([string]$message.Color)
+                        & $AddLogEntry ([string]$message.AppName) ([string]$message.Status) ([string]$message.Color) ([string]$message.Detail)
                     }
                     "Done" {
                         $Worker.DoneMessage = $message

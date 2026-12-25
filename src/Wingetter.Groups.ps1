@@ -485,7 +485,7 @@ function New-WingetterMigrationReport {
 
     $generatedUtc = (Get-Date).ToUniversalTime().ToString("o")
     $statusCounts = @{}
-    foreach ($statusName in @("SUCCESS", "UP TO DATE", "FAILED", "CANCELLED")) {
+    foreach ($statusName in @("SUCCESS", "SUCCESS (restart needed)", "UP TO DATE", "FAILED", "CANCELLED")) {
         $statusCounts[$statusName] = 0
     }
 
@@ -510,6 +510,9 @@ function New-WingetterMigrationReport {
             status           = if ($result) { [string]$result.Status } else { "NOT RUN" }
             action           = if ($result) { [string]$result.Action } else { "" }
             exitCode         = if ($result) { $result.ExitCode } else { $null }
+            exitCodeMeaning  = if ($result -and $result.PSObject.Properties["ExitCodeMeaning"]) { [string]$result.ExitCodeMeaning } else { "" }
+            detail           = if ($result -and $result.PSObject.Properties["Detail"]) { [string]$result.Detail } else { "" }
+            retryable        = if (!$result) { $true } elseif ($result.PSObject.Properties["Retryable"]) { [bool]$result.Retryable } else { ([string]$result.Status) -in @("FAILED", "CANCELLED") }
             command          = if ($result) { [string]$result.Command } else { "" }
             installedVersion = if ($installed) { [string]$installed.InstalledVersion } else { "" }
             availableVersion = if ($installed) { [string]$installed.AvailableVersion } else { "" }
@@ -532,10 +535,11 @@ function New-WingetterMigrationReport {
         runPlan        = $RunPlan
         summary        = [ordered]@{
             selected  = @($SelectedPackages).Count
-            succeeded = [int]$statusCounts["SUCCESS"]
-            skipped   = [int]$statusCounts["UP TO DATE"]
-            failed    = [int]$statusCounts["FAILED"]
-            cancelled = [int]$statusCounts["CANCELLED"]
+            succeeded     = [int]$statusCounts["SUCCESS"] + [int]$statusCounts["SUCCESS (restart needed)"]
+            restartNeeded = [int]$statusCounts["SUCCESS (restart needed)"]
+            skipped       = [int]$statusCounts["UP TO DATE"]
+            failed        = [int]$statusCounts["FAILED"]
+            cancelled     = [int]$statusCounts["CANCELLED"]
         }
         packages       = @($packages)
     }
@@ -555,6 +559,9 @@ function ConvertTo-WingetterMigrationMarkdown {
     }
     [void]$sb.AppendLine("- Selected: $($Report.summary.selected)")
     [void]$sb.AppendLine("- Succeeded: $($Report.summary.succeeded)")
+    if ([int]$Report.summary.restartNeeded -gt 0) {
+        [void]$sb.AppendLine("- Restart needed: $($Report.summary.restartNeeded)")
+    }
     [void]$sb.AppendLine("- Skipped/current: $($Report.summary.skipped)")
     [void]$sb.AppendLine("- Failed: $($Report.summary.failed)")
     [void]$sb.AppendLine("- Cancelled: $($Report.summary.cancelled)")
@@ -722,7 +729,7 @@ function Export-WingetterRunLockfile {
     $entries = [System.Collections.ArrayList]::new()
     foreach ($pkg in @($Report.packages)) {
         $status = [string]$pkg.status
-        if ($status -ne "SUCCESS" -and $status -ne "UP TO DATE") { continue }
+        if ($status -notin @("SUCCESS", "SUCCESS (restart needed)", "UP TO DATE")) { continue }
 
         $installOptions = $null
         if ($Report.runPlan -and $Report.runPlan.Packages) {

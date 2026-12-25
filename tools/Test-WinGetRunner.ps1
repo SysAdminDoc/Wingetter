@@ -98,8 +98,11 @@ if ($failures.Count -eq 0) {
     if ((Get-WinGetOperationStatus -ExitCode 0 -StdOut "Successfully installed" -StdErr "" -Cancelled $false) -ne "SUCCESS") {
         Add-Failure "Status classifier did not classify success."
     }
-    if ((Get-WinGetOperationStatus -ExitCode 1 -StdOut "No available upgrade" -StdErr "" -Cancelled $false) -ne "UP TO DATE") {
+    if ((Get-WinGetOperationStatus -ExitCode 0 -StdOut "No available upgrade" -StdErr "" -Cancelled $false) -ne "UP TO DATE") {
         Add-Failure "Status classifier did not classify up-to-date output."
+    }
+    if ((Get-WinGetOperationStatus -ExitCode 1 -StdOut "No available upgrade" -StdErr "" -Cancelled $false) -ne "FAILED") {
+        Add-Failure "A non-zero exit should stay FAILED even when the output has the up-to-date wording."
     }
     if ((Get-WinGetOperationStatus -ExitCode -1 -StdOut "" -StdErr "" -Cancelled $true) -ne "CANCELLED") {
         Add-Failure "Status classifier did not classify cancellation."
@@ -114,27 +117,52 @@ if ($failures.Count -eq 0) {
     [void](Get-WinGetOperationStatus -ExitCode 0 -StdOut "Successfully installed" -StdErr "" -Cancelled $false -Signal ([ref]$signal))
     if ($signal -ne 'ExitCode') { Add-Failure "Status classifier signal should be ExitCode for plain success, got '$signal'." }
     $signal = 'None'
-    [void](Get-WinGetOperationStatus -ExitCode 1 -StdOut "No available upgrade" -StdErr "" -Cancelled $false -Signal ([ref]$signal))
+    [void](Get-WinGetOperationStatus -ExitCode 0 -StdOut "No available upgrade" -StdErr "" -Cancelled $false -Signal ([ref]$signal))
     if ($signal -ne 'Text') { Add-Failure "Status classifier signal should be Text when only English-text matches, got '$signal'." }
     $signal = 'None'
     [void](Get-WinGetOperationStatus -ExitCode -1 -StdOut "" -StdErr "" -Cancelled $true -Signal ([ref]$signal))
     if ($signal -ne 'Cancelled') { Add-Failure "Status classifier signal should be Cancelled when cancellation flag is set, got '$signal'." }
 
-    # R-020: documented WinGet HRESULT codes classify as UP TO DATE without any
+    # R-020: documented WinGet exit codes classify on the code alone, with no
     # English text in stdout/stderr, even when the user's WinGet is localized.
-    foreach ($hresultCode in @(-1978335189, -1978335135, -1978335190)) {
+    # Signed values and names are from winget-cli's returnCodes.md; 3010 and 1641
+    # are the Windows Installer restart codes. Columns: code, status, meaning,
+    # retryable.
+    $restartStatus = "SUCCESS (restart needed)"
+    $exitCodeCases = @(
+        @(-1978335189, "UP TO DATE", "UPDATE_NOT_APPLICABLE", $false),
+        @(-1978335135, "UP TO DATE", "PACKAGE_ALREADY_INSTALLED", $false),
+        @(-1978334967, $restartStatus, "INSTALL_REBOOT_REQUIRED_TO_FINISH", $false),
+        @(-1978334965, $restartStatus, "INSTALL_REBOOT_INITIATED", $false),
+        @(3010, $restartStatus, "ERROR_SUCCESS_REBOOT_REQUIRED", $false),
+        @(1641, $restartStatus, "ERROR_SUCCESS_REBOOT_INITIATED", $false),
+        @(-1978335212, "FAILED", "NO_APPLICATIONS_FOUND", $false),
+        @(-1978335190, "FAILED", "INVALID_MANIFEST", $false),
+        @(-1978335107, "FAILED", "ADMIN_CONTEXT_ACTION_PROHIBITED", $false),
+        @(-1978334961, "FAILED", "INSTALL_BLOCKED_BY_POLICY", $false),
+        @(-1978334975, "FAILED", "INSTALL_PACKAGE_IN_USE", $true),
+        @(-1978334973, "FAILED", "INSTALL_FILE_IN_USE", $true),
+        @(-1978334959, "FAILED", "INSTALL_PACKAGE_IN_USE_BY_APPLICATION", $true),
+        @(-1978334974, "FAILED", "INSTALL_INSTALL_IN_PROGRESS", $true),
+        @(-1978334964, "FAILED", "INSTALL_CANCELLED_BY_USER", $true),
+        @(0, "SUCCESS", $null, $false),
+        @(1603, "FAILED", $null, $true)
+    )
+    foreach ($case in $exitCodeCases) {
+        $caseCode = [int]$case[0]
         $signal = 'None'
-        $status = Get-WinGetOperationStatus -ExitCode $hresultCode -StdOut "" -StdErr "" -Cancelled $false -Signal ([ref]$signal)
-        if ($status -ne 'UP TO DATE' -or $signal -ne 'ExitCode') {
-            Add-Failure "Documented WinGet exit code $hresultCode should classify as UP TO DATE via ExitCode signal, got '$status'/'$signal'."
+        $status = Get-WinGetOperationStatus -ExitCode $caseCode -StdOut "" -StdErr "" -Cancelled $false -Signal ([ref]$signal)
+        if ($status -ne [string]$case[1] -or $signal -ne 'ExitCode') {
+            Add-Failure "Exit code $caseCode should classify as '$($case[1])' via the ExitCode signal, got '$status'/'$signal'."
         }
-        $meaning = Get-WinGetExitCodeMeaning -ExitCode $hresultCode
-        if ([string]::IsNullOrWhiteSpace($meaning)) {
-            Add-Failure "Get-WinGetExitCodeMeaning should map documented exit code $hresultCode to a non-empty meaning."
+        $meaning = Get-WinGetExitCodeMeaning -ExitCode $caseCode
+        if ($meaning -ne $case[2]) {
+            Add-Failure "Exit code $caseCode should mean '$($case[2])', got '$meaning'."
         }
-    }
-    if ($null -ne (Get-WinGetExitCodeMeaning -ExitCode 1603)) {
-        Add-Failure "Get-WinGetExitCodeMeaning should return `$null for unknown exit codes."
+        $retryable = Test-WinGetResultRetryable -Status $status -ExitCode $caseCode
+        if ($retryable -ne [bool]$case[3]) {
+            Add-Failure "Exit code $caseCode retryable flag should be $($case[3]), got $retryable."
+        }
     }
 
     $availableStatus = ConvertTo-WinGetAvailabilityStatus -CommandFound $true -Path "C:\Windows\winget.exe" -VersionOutput @("v1.29.280") -ExitCode 0 -LanguageMode "FullLanguage"
@@ -217,7 +245,7 @@ if ($failures.Count -eq 0) {
         }
         $uptodateEs = Get-Fixture "upgrade-uptodate-es.txt"
         $signal = 'None'
-        $status = Get-WinGetOperationStatus -ExitCode -1978335190 -StdOut $uptodateEs -StdErr "" -Cancelled $false -Signal ([ref]$signal)
+        $status = Get-WinGetOperationStatus -ExitCode -1978335189 -StdOut $uptodateEs -StdErr "" -Cancelled $false -Signal ([ref]$signal)
         if ($status -ne 'UP TO DATE' -or $signal -ne 'ExitCode') {
             Add-Failure "Spanish up-to-date fixture should classify as UP TO DATE via ExitCode, got '$status'/'$signal'."
         }

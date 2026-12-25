@@ -809,28 +809,70 @@ function Get-TextExcerpt {
     return $clean.Substring(0, $MaxLength)
 }
 
-# Documented WinGet HRESULT exit codes that classify as a non-failure no-op rather
-# than a real install/upgrade failure. Values come from the Microsoft Learn
-# "winget return codes" reference and are locale-independent across WinGet UI
-# languages. PowerShell surfaces $proc.ExitCode as an Int32, so the hex literals
-# below (which the parser stores as Int32) compare equal to the signed forms a
-# WinGet process actually returns; the inline comment lists the signed form for
-# reviewers.
-$Script:WinGetUpToDateExitCodes = @{
-    # APPINSTALLER_CLI_ERROR_NO_APPLICABLE_UPDATE_FOUND (signed: -1978335189).
-    0x8A15002B = 'NO_APPLICABLE_UPDATE_FOUND'
-    # APPINSTALLER_CLI_ERROR_PACKAGE_ALREADY_INSTALLED (signed: -1978335135).
-    0x8A150061 = 'PACKAGE_ALREADY_INSTALLED'
-    # APPINSTALLER_CLI_ERROR_UPDATE_NOT_APPLICABLE (signed: -1978335190).
-    0x8A15002A = 'UPDATE_NOT_APPLICABLE'
+# WinGet and installer exit codes that Wingetter reports as something other than
+# a plain failure. Names and meanings come from winget-cli's
+# doc/windows/package-manager/winget/returnCodes.md and are the same in every
+# WinGet display language. PowerShell surfaces $proc.ExitCode as an Int32 and
+# stores these hex literals as Int32 too, so the keys compare equal to the signed
+# values a WinGet process returns (the signed form is in each row's comment).
+# 3010 and 1641 are the Windows Installer "restart needed" codes.
+#
+# Class picks the status: UpToDate gives "UP TO DATE", RestartNeeded gives
+# "SUCCESS (restart needed)", every other class gives "FAILED". Retryable says
+# whether running the same package again can work without changing anything
+# outside the package first.
+$Script:WinGetRestartNeededStatus = "SUCCESS (restart needed)"
+$Script:WinGetExitCodeTable = @{}
+foreach ($exitCodeRow in @(
+    @(0x8A15002B, 'UPDATE_NOT_APPLICABLE', 'UpToDate', $false, ''),                                                                      # -1978335189
+    @(0x8A150061, 'PACKAGE_ALREADY_INSTALLED', 'UpToDate', $false, ''),                                                                  # -1978335135
+    @(0x8A150109, 'INSTALL_REBOOT_REQUIRED_TO_FINISH', 'RestartNeeded', $false, 'Restart Windows to finish the install.'),               # -1978334967
+    @(0x8A15010B, 'INSTALL_REBOOT_INITIATED', 'RestartNeeded', $false, 'Windows is restarting to finish the install.'),                  # -1978334965
+    @(3010, 'ERROR_SUCCESS_REBOOT_REQUIRED', 'RestartNeeded', $false, 'Restart Windows to finish the install.'),
+    @(1641, 'ERROR_SUCCESS_REBOOT_INITIATED', 'RestartNeeded', $false, 'Windows is restarting to finish the install.'),
+    @(0x8A150014, 'NO_APPLICATIONS_FOUND', 'NotFound', $false, 'WinGet has no package with this ID.'),                                   # -1978335212
+    @(0x8A15002A, 'INVALID_MANIFEST', 'InvalidManifest', $false, 'The package manifest is invalid.'),                                    # -1978335190
+    @(0x8A150056, 'INSTALLER_PROHIBITS_ELEVATION', 'AdminContext', $false, 'Run Wingetter without administrator rights for this package.'),   # -1978335146
+    @(0x8A15007D, 'ADMIN_CONTEXT_ACTION_PROHIBITED', 'AdminContext', $false, 'Run Wingetter without administrator rights for this package.'), # -1978335107
+    @(0x8A15010F, 'INSTALL_BLOCKED_BY_POLICY', 'BlockedByPolicy', $false, 'An organization policy blocked the install.'),                # -1978334961
+    @(0x8A15010A, 'INSTALL_REBOOT_REQUIRED_FOR_INSTALL', 'RestartFirst', $false, 'Restart Windows, then install it again.'),             # -1978334966
+    @(0x8A150101, 'INSTALL_PACKAGE_IN_USE', 'InUse', $true, 'The app is running. Close it and try again.'),                              # -1978334975
+    @(0x8A150103, 'INSTALL_FILE_IN_USE', 'InUse', $true, 'One of its files is in use. Close the app and try again.'),                    # -1978334973
+    @(0x8A150111, 'INSTALL_PACKAGE_IN_USE_BY_APPLICATION', 'InUse', $true, 'Another app is using it. Close that app and try again.'),    # -1978334959
+    @(0x8A150102, 'INSTALL_INSTALL_IN_PROGRESS', 'InstallInProgress', $true, 'Another install is running. Try again when it finishes.'), # -1978334974
+    @(0x8A15010C, 'INSTALL_CANCELLED_BY_USER', 'CancelledInInstaller', $true, 'The installer was cancelled.')                            # -1978334964
+)) {
+    $Script:WinGetExitCodeTable[[int]$exitCodeRow[0]] = [PSCustomObject]@{
+        ExitCode  = [int]$exitCodeRow[0]
+        Meaning   = [string]$exitCodeRow[1]
+        Class     = [string]$exitCodeRow[2]
+        Retryable = [bool]$exitCodeRow[3]
+        Detail    = [string]$exitCodeRow[4]
+    }
+}
+
+function Get-WinGetExitCodeInfo {
+    param([int]$ExitCode)
+    if ($Script:WinGetExitCodeTable.ContainsKey($ExitCode)) {
+        return $Script:WinGetExitCodeTable[$ExitCode]
+    }
+    return $null
 }
 
 function Get-WinGetExitCodeMeaning {
     param([int]$ExitCode)
-    if ($Script:WinGetUpToDateExitCodes.ContainsKey($ExitCode)) {
-        return $Script:WinGetUpToDateExitCodes[$ExitCode]
-    }
+    $info = Get-WinGetExitCodeInfo -ExitCode $ExitCode
+    if ($null -ne $info) { return [string]$info.Meaning }
     return $null
+}
+
+function Test-WinGetResultRetryable {
+    param([string]$Status, [int]$ExitCode)
+    if ($Status -eq "CANCELLED") { return $true }
+    if ($Status -ne "FAILED") { return $false }
+    $info = Get-WinGetExitCodeInfo -ExitCode $ExitCode
+    if ($null -ne $info) { return [bool]$info.Retryable }
+    return $true
 }
 
 function Get-WinGetOperationStatus {
@@ -847,23 +889,28 @@ function Get-WinGetOperationStatus {
         return "CANCELLED"
     }
 
-    $meaning = Get-WinGetExitCodeMeaning -ExitCode $ExitCode
-    if ($meaning) {
+    $info = Get-WinGetExitCodeInfo -ExitCode $ExitCode
+    if ($null -ne $info) {
         if ($PSBoundParameters.ContainsKey('Signal')) { $Signal.Value = 'ExitCode' }
-        return "UP TO DATE"
+        if ([string]$info.Class -eq 'UpToDate') { return "UP TO DATE" }
+        if ([string]$info.Class -eq 'RestartNeeded') { return $Script:WinGetRestartNeededStatus }
+        return "FAILED"
+    }
+    if ($ExitCode -ne 0) {
+        if ($PSBoundParameters.ContainsKey('Signal')) { $Signal.Value = 'ExitCode' }
+        return "FAILED"
     }
 
+    # Exit code 0 only. Older WinGet builds exit 0 when there is nothing to do,
+    # and the English wording is the one way to tell that from a real install.
+    # A failed run that happens to print the same words stays FAILED.
     $combined = "$StdOut`n$StdErr"
     if ($combined -match "already installed|No available upgrade|No newer package|No applicable update") {
         if ($PSBoundParameters.ContainsKey('Signal')) { $Signal.Value = 'Text' }
         return "UP TO DATE"
     }
-    if ($ExitCode -eq 0) {
-        if ($PSBoundParameters.ContainsKey('Signal')) { $Signal.Value = 'ExitCode' }
-        return "SUCCESS"
-    }
     if ($PSBoundParameters.ContainsKey('Signal')) { $Signal.Value = 'ExitCode' }
-    return "FAILED"
+    return "SUCCESS"
 }
 
 function New-WinGetPackageOperationArguments {
@@ -1002,7 +1049,7 @@ function Invoke-WinGetPackageOperation {
 
     $signal = 'None'
     $status = Get-WinGetOperationStatus -ExitCode ([int]$exitCode) -StdOut $stdout -StdErr $stderr -Cancelled $cancelled -Signal ([ref]$signal)
-    $exitCodeMeaning = Get-WinGetExitCodeMeaning -ExitCode ([int]$exitCode)
+    $exitCodeInfo = Get-WinGetExitCodeInfo -ExitCode ([int]$exitCode)
     $result = [ordered]@{
         TimestampUtc      = (Get-Date).ToUniversalTime().ToString("o")
         Action            = $Action
@@ -1013,9 +1060,12 @@ function Invoke-WinGetPackageOperation {
         InstallOptionsSummary = ConvertTo-WingetterInstallOptionsSummary -InstallOptions $options
         Command           = "winget " + (Join-ProcessArguments -Arguments $arguments)
         ExitCode          = $exitCode
-        ExitCodeMeaning   = $exitCodeMeaning
+        ExitCodeMeaning   = if ($null -ne $exitCodeInfo) { [string]$exitCodeInfo.Meaning } else { $null }
+        ExitCodeClass     = if ($null -ne $exitCodeInfo) { [string]$exitCodeInfo.Class } else { "" }
+        Detail            = if ($null -ne $exitCodeInfo) { [string]$exitCodeInfo.Detail } else { "" }
         Status            = $status
         StatusSignal      = $signal
+        Retryable         = Test-WinGetResultRetryable -Status $status -ExitCode ([int]$exitCode)
         Cancelled         = $cancelled
         StdOutPath        = $stdoutPath
         StdErrPath        = $stderrPath

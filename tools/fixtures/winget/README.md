@@ -8,8 +8,8 @@ Each fixture pairs a representative piece of `winget` output with what the runne
 |---|---|
 | `install-success-en.txt` | English install success with exit code 0. Expected status `SUCCESS`. |
 | `upgrade-uptodate-en.txt` | English "No available upgrade found" with exit code 0. Expected status `UP TO DATE` through the text fallback. |
-| `upgrade-uptodate-de.txt` | German "Es wurde kein verfügbares Upgrade gefunden". Expected status `UP TO DATE` through the HRESULT, since the text fallback doesn't match German prose. |
-| `upgrade-uptodate-es.txt` | Spanish "No se encontró ninguna actualización aplicable". Expected status `UP TO DATE` through the HRESULT. |
+| `upgrade-uptodate-de.txt` | German "Es wurde kein verfügbares Upgrade gefunden" with exit code `-1978335189` (`0x8A15002B`, UPDATE_NOT_APPLICABLE). Expected status `UP TO DATE` through the exit code, since the text fallback doesn't match German prose. |
+| `upgrade-uptodate-es.txt` | Spanish "No se encontró ninguna actualización aplicable" with the same exit code, `-1978335189`. Expected status `UP TO DATE` through the exit code. |
 | `install-failure-en.txt` | English installer failure with a non-zero exit. Expected status `FAILED`. |
 | `pin-list-blocking.txt` | A `winget pin list` row with `Blocking` in the pin type column. |
 | `pin-list-gating.txt` | A `winget pin list` row with `Gating` in the pin type column. |
@@ -19,4 +19,4 @@ Each fixture pairs a representative piece of `winget` output with what the runne
 | `show-full-en.txt` | `winget show` output with the full installer block (publisher, installer type, URL, SHA256 and homepage). |
 | `list-name-collision.txt` | `winget list` with a package whose ID (`Test`) is a substring of another row's ID (`TestTools.Pro`) and of the column-name word "Test". It exercises the column-boundary matcher, so a substring match on the longer ID isn't mistaken for the shorter one. |
 
-When you add a locale fixture for `UP TO DATE` classification, pair it with the exit code WinGet returns for that locale's run. Classification should pass on the exit code alone, so the test still catches a regression if the English text fallback regex is removed.
+When you add a locale fixture for `UP TO DATE` classification, pair it with the exit code WinGet returns for that locale's run. Classification has to pass on the exit code alone. The English text fallback only runs when the exit code is 0, so it never rescues a failed run.

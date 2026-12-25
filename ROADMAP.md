@@ -16,22 +16,6 @@ Research pass of 2026-12-24. The evidence is in RESEARCH.md.
 
 ### P1
 
-- [ ] P1 — Classify winget exit codes from the upstream return-code table
-  Why: the current mapping hides failures and misreports results. `$Script:WinGetUpToDateExitCodes` in `src\Wingetter.WinGet.ps1` maps `0x8A15002A` to "UPDATE_NOT_APPLICABLE", but upstream that code is `APPINSTALLER_CLI_ERROR_INVALID_MANIFEST`, so an invalid manifest shows as UP TO DATE. Reboot-required, app-in-use, not-found and admin-context results all show as plain FAILED.
-  Evidence:
-  - winget-cli `src/AppInstallerSharedLib/Public/AppInstallerErrors.h` (`0x8A15002A` INVALID_MANIFEST, `0x8A15002B` UPDATE_NOT_APPLICABLE) and `doc/.../returnCodes.md`. The codes needed: `0x8A150109`/`0x8A15010B` reboot; `0x8A150101`/`0x8A150103`/`0x8A150111` in use; `0x8A150102` install in progress; `0x8A150014` no package found; `0x8A15007D` admin context; `0x8A15010F` blocked by policy; `0x8A15010C` cancelled by user.
-  - winutil's `Install-WinUtilProgramWinget.ps1` treats 3010 and 1641 as "a restart is needed".
-  - `tools\Test-WinGetRunner.ps1` currently asserts that `-1978335190` means UP TO DATE (in the R-020 loop and the Spanish fixture check).
-  Touches: `src\Wingetter.WinGet.ps1` (`$Script:WinGetUpToDateExitCodes`, `Get-WinGetExitCodeMeaning`, `Get-WinGetOperationStatus`), the run-summary and log colouring in `src\Wingetter.Ui.ps1`, `src\Wingetter.Groups.ps1` (migration report counts), `tools\Test-WinGetRunner.ps1`, `tools\fixtures\winget\README.md`.
-  Acceptance:
-  - A table-driven test covers each code above, plus 3010, 1641, 0 and 1603.
-  - `0x8A15002A` classifies as FAILED.
-  - Reboot codes give a "SUCCESS (restart needed)" status, and the run summary names the packages that need a restart.
-  - In-use and install-in-progress results are marked retryable.
-  - The English text fallback only runs when the exit code is 0.
-  - The Spanish fixture is paired with `-1978335189`.
-  Complexity: S
-
 - [ ] P1 — Make catalog ID existence a default validation check, using the winget source index
   Why: the opt-in `-CheckWingetAvailability` sampler in `tools\Test-Catalog.ps1` (`Assert-PackageAvailability`) runs `winget show` on 25 IDs per run and is not part of `tools\Invoke-Validation.ps1`. That is how 136 dead IDs built up.
   Evidence: `Assert-PackageAvailability` and the `$CheckWingetAvailability` switch in `tools\Test-Catalog.ps1`. The `source2.msix` index holds every community ID in one 4.3 MB download (`packages.id`). winutil also has no ID check, and its PR #5270 replaced a removed ID (`SST.opencode` → `Anomaly.OpenCode`) after the fact.
