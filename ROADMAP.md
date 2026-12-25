@@ -16,16 +16,6 @@ Research pass of 2026-12-24. The evidence is in RESEARCH.md.
 
 ### P2
 
-- [ ] P2 — Pass `--output-locale en-US` on every winget call whose output Wingetter parses (winget 1.30+)
-  Why: `Get-WinGetShowField` matches English labels ("Publisher", "Installer Url", "Installer SHA256"). On a non-English display language the details panel will probably warn "Missing publisher metadata" for every package (needs live validation). The two `source list` parsers look for the English `Name` and `Argument` headers. The `winget list` and `pin list` parsers work from ID tokens and need no change.
-  Evidence: the v1.30.320 release notes describe `--output-locale`, "available on every command … takes precedence over" the `output.locale` setting. Code: `Get-WinGetPackageDetails` (the `show` call and its `Get-WinGetShowField` reads), `ConvertFrom-WinGetSourceListText` used by `Get-WingetterSourceHealth` in `src\Wingetter.WinGet.ps1`, and `ConvertFrom-WingetterWinGetSourceListText` used by `Get-WingetterSourcePolicyDrift` in `src\Wingetter.Sources.ps1`.
-  Touches: `src\Wingetter.WinGet.ps1` (one `Add-WinGetParseLocaleArguments` helper beside `Add-WinGetCleanOutputArguments`), `src\Wingetter.Sources.ps1`, `src\Wingetter.Diagnostics.ps1`, `tools\Test-WinGetRunner.ps1`.
-  Acceptance:
-  - For winget 1.30 and later, every `show` and `source list` call whose output is parsed includes `--output-locale en-US`. Older clients get no new argument.
-  - Install and upgrade runs, whose output the user reads, are not forced to English.
-  - A unit test checks the argument builder at 1.29.380 and 1.30.320.
-  Complexity: S
-
 - [ ] P2 — Report installed-scan failures, and fall back to the last good scan
   Why: a failed installed scan looks like a machine with nothing installed.
   - The scan-done branch of the `$installedTimer` tick in `Show-WinGetInstallerGUI` (`src\Wingetter.Ui.ps1`) never reads the sentinel's `Error` and shows "Installed-app scan complete." with zero badges.

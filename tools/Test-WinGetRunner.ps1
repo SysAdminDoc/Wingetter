@@ -393,6 +393,21 @@ if ($failures.Count -eq 0) {
     if ($cleanArgs -notcontains "--no-progress") {
         Add-Failure "WinGet 1.29 install arguments did not include --no-progress."
     }
+
+    # Parsed calls ask for English output from 1.30 on; install runs never do.
+    $showArgs = @("show", "--id", "Google.Chrome", "--exact")
+    $legacyLocaleArgs = Add-WinGetParseLocaleArguments -Arguments $showArgs -WinGetVersion "v1.29.380"
+    if (($legacyLocaleArgs -join " ") -ne ($showArgs -join " ")) {
+        Add-Failure "WinGet 1.29 parsed-call arguments should be unchanged, got: $($legacyLocaleArgs -join ' ')"
+    }
+    $localeArgs = Add-WinGetParseLocaleArguments -Arguments $showArgs -WinGetVersion "v1.30.320"
+    if (($localeArgs -join " ") -ne (($showArgs + @("--output-locale", "en-US")) -join " ")) {
+        Add-Failure "WinGet 1.30 parsed-call arguments should end with --output-locale en-US, got: $($localeArgs -join ' ')"
+    }
+    $currentInstallArgs = New-WinGetPackageOperationArguments -Action "install" -PackageId "Google.Chrome" -Silent $false -AcceptAgreements $false -IncludePinned $false -WinGetVersion "v1.30.320"
+    if ($currentInstallArgs -contains "--output-locale") {
+        Add-Failure "Install arguments must not force an output locale; the user reads that output."
+    }
     $optionArgs = New-WinGetPackageOperationArguments `
         -Action "install" `
         -PackageId "Example.Tool" `

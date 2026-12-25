@@ -300,6 +300,27 @@ function Add-WinGetCleanOutputArguments {
     return [string[]]$updated
 }
 
+function Add-WinGetParseLocaleArguments {
+    # For calls whose output Wingetter parses by English labels or headers
+    # ("Publisher", "Name  Argument"). WinGet 1.30 added --output-locale to
+    # every command; an older client rejects the argument, so it gets none.
+    # Not for install, upgrade or uninstall runs: the user reads that output.
+    param(
+        [string[]]$Arguments,
+        [string]$WinGetVersion = ""
+    )
+
+    $updated = @($Arguments)
+    if ([string]::IsNullOrWhiteSpace($WinGetVersion)) {
+        $WinGetVersion = Get-WinGetCliVersionText
+    }
+    if ((Test-WinGetVersionAtLeast -VersionText $WinGetVersion -MinimumVersion ([version]"1.30.0")) -and $updated -notcontains "--output-locale") {
+        $updated += "--output-locale"
+        $updated += "en-US"
+    }
+    return [string[]]$updated
+}
+
 function ConvertFrom-WinGetSourceListText {
     param([string]$Text)
 
@@ -404,7 +425,7 @@ function Get-WingetterSourceHealth {
     )
 
     if ($null -eq $SourceListCapture -and -not $SkipLiveProbe) {
-        $SourceListCapture = Invoke-WinGetCapture -Arguments @("source", "list", "--disable-interactivity") -TimeoutSeconds $TimeoutSeconds
+        $SourceListCapture = Invoke-WinGetCapture -Arguments (Add-WinGetParseLocaleArguments -Arguments @("source", "list", "--disable-interactivity")) -TimeoutSeconds $TimeoutSeconds
     }
     $parsedSources = if ($SourceListCapture) { ConvertFrom-WinGetSourceListText -Text $SourceListCapture.StdOut } else { @() }
     $results = [System.Collections.ArrayList]::new()
@@ -1566,6 +1587,7 @@ function Get-WinGetPackageDetails {
         $arguments += $SourceName
     }
     $arguments = Add-WinGetCleanOutputArguments -Arguments $arguments
+    $arguments = Add-WinGetParseLocaleArguments -Arguments $arguments
     $capture = Invoke-WinGetCapture -Arguments $arguments -TimeoutSeconds 20
     $combined = "$($capture.StdOut)`n$($capture.StdErr)"
     $warnings = [System.Collections.ArrayList]::new()

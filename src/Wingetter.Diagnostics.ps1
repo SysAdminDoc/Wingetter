@@ -364,7 +364,7 @@ function Export-WingetterDiagnosticsBundle {
         $captureMap = if ($CommandCaptures) { $CommandCaptures } else { @{} }
         $commandSpecs = @(
             @{ Key = "info"; BaseName = "winget-info"; Arguments = @("--info") },
-            @{ Key = "source-list"; BaseName = "source-list"; Arguments = (Add-WinGetCleanOutputArguments -Arguments @("source", "list", "--disable-interactivity")) },
+            @{ Key = "source-list"; BaseName = "source-list"; Arguments = (Add-WinGetParseLocaleArguments -Arguments (Add-WinGetCleanOutputArguments -Arguments @("source", "list", "--disable-interactivity"))) },
             @{ Key = "pin-list"; BaseName = "pin-list"; Arguments = (Add-WinGetCleanOutputArguments -Arguments @("pin", "list", "--disable-interactivity")) }
         )
         foreach ($spec in $commandSpecs) {

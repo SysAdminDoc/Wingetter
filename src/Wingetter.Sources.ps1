@@ -933,6 +933,7 @@ function Get-WingetterSourcePolicyDrift {
 
     $arguments = @("source", "list", "--disable-interactivity")
     $arguments = Add-WinGetCleanOutputArguments -Arguments $arguments
+    $arguments = Add-WinGetParseLocaleArguments -Arguments $arguments
     $capture = Invoke-WinGetCapture -Arguments $arguments -TimeoutSeconds $TimeoutSeconds
     $liveSources = ConvertFrom-WingetterWinGetSourceListText -Text "$($capture.StdOut)`n$($capture.StdErr)"
     $drift = Compare-WingetterSourcePolicyDrift -Policy $Policy -LiveSources $liveSources
