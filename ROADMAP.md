@@ -16,16 +16,6 @@ Research pass of 2026-12-24. The evidence is in RESEARCH.md.
 
 ### P2
 
-- [ ] P2 — Remove the per-line, per-catalog-ID function calls from the `winget list` fallback parser
-  Why: most users have no `Microsoft.WinGet.Client`, because only the repair path installs it. `ConvertFrom-WinGetListText` calls `Find-WinGetPackageIdColumn` for every unmatched catalog ID on every output line, which is up to 765 × N function calls under Windows PowerShell 5.1. The repo's own notes put that at about 1 ms per call, so installed badges probably arrive late (needs live validation).
-  Evidence: `ConvertFrom-WinGetListText` and `Find-WinGetPackageIdColumn` in `src\Wingetter.WinGet.ps1`. The repo's working note of 2026-12-07 ("Don't put a function call or a pipeline per app back into the keystroke path").
-  Touches: `src\Wingetter.WinGet.ps1`, `tools\Test-WinGetRunner.ps1`, `tools\fixtures\winget\`.
-  Acceptance:
-  - Each line is split into whitespace tokens once, and tokens are looked up in a case-insensitive `HashSet[string]` of catalog IDs, keeping the "rightmost, longest ID wins" rule.
-  - `list-name-collision.txt` and `list-updates-available.txt` still pass.
-  - A new 300-row fixture parses in under 1 s under Windows PowerShell 5.1, measured before and after in the test output.
-  Complexity: S
-
 - [ ] P2 — Add "Retry failed" after a run, using the existing report helper and the new exit-code classes
   Why: a failed run leaves the user to find and re-select the failed rows by hand. `Get-WingetterRetryPackagesFromReport` already extracts failed, cancelled and not-run packages with their install options, but no UI calls it.
   Evidence:

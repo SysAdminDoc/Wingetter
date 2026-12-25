@@ -18,5 +18,6 @@ Each fixture pairs a representative piece of `winget` output with what the runne
 | `list-updates-available.txt` | `winget list` with two catalog packages, one of which has an update available. |
 | `show-full-en.txt` | `winget show` output with the full installer block (publisher, installer type, URL, SHA256 and homepage). |
 | `list-name-collision.txt` | `winget list` with a package whose ID (`Test`) is a substring of another row's ID (`TestTools.Pro`) and of the column-name word "Test". It exercises the column-boundary matcher, so a substring match on the longer ID isn't mistaken for the shorter one. |
+| `list-300-rows.txt` | A 300-row `winget list`. 120 rows carry a `Fixture.AppNNN` ID the test asks about, the rest are `Contoso.ToolNNN`, every seventh row has an available version, and row 3 prints its ID in lower case. The test parses it against 710 IDs and fails if that takes a second of CPU time. |
 
 When you add a locale fixture for `UP TO DATE` classification, pair it with the exit code WinGet returns for that locale's run. Classification has to pass on the exit code alone. The English text fallback only runs when the exit code is 0, so it never rescues a failed run.

@@ -1,0 +1,302 @@
+Name                    Id               Version   Available  Source
+--------------------------------------------------------------------
+Fixture App 1 Suite     Fixture.App001   2.1.1                winget
+Contoso Tool 2 (x64)    Contoso.Tool002  3.2.2                winget
+Fixture App 3 Suite     fixture.app003   4.3.3                winget
+Contoso Tool 4 (x64)    Contoso.Tool004  5.4.4                winget
+Contoso Tool 5 (x64)    Contoso.Tool005  6.5.5                winget
+Fixture App 6 Suite     Fixture.App006   7.6.6                winget
+Contoso Tool 7 (x64)    Contoso.Tool007  8.7.7     9.0.7      winget
+Fixture App 8 Suite     Fixture.App008   9.8.8                winget
+Contoso Tool 9 (x64)    Contoso.Tool009  1.9.9                winget
+Contoso Tool 10 (x64)   Contoso.Tool010  2.10.10              winget
+Fixture App 11 Suite    Fixture.App011   3.11.11              winget
+Contoso Tool 12 (x64)   Contoso.Tool012  4.12.12              winget
+Fixture App 13 Suite    Fixture.App013   5.13.13              winget
+Contoso Tool 14 (x64)   Contoso.Tool014  6.14.14   7.0.14     winget
+Contoso Tool 15 (x64)   Contoso.Tool015  7.15.15              winget
+Fixture App 16 Suite    Fixture.App016   8.16.16              winget
+Contoso Tool 17 (x64)   Contoso.Tool017  9.17.17              winget
+Fixture App 18 Suite    Fixture.App018   1.18.18              winget
+Contoso Tool 19 (x64)   Contoso.Tool019  2.19.19              winget
+Contoso Tool 20 (x64)   Contoso.Tool020  3.0.20               winget
+Fixture App 21 Suite    Fixture.App021   4.1.21    5.0.21     winget
+Contoso Tool 22 (x64)   Contoso.Tool022  5.2.22               winget
+Fixture App 23 Suite    Fixture.App023   6.3.23               winget
+Contoso Tool 24 (x64)   Contoso.Tool024  7.4.24               winget
+Contoso Tool 25 (x64)   Contoso.Tool025  8.5.25               winget
+Fixture App 26 Suite    Fixture.App026   9.6.26               winget
+Contoso Tool 27 (x64)   Contoso.Tool027  1.7.27               winget
+Fixture App 28 Suite    Fixture.App028   2.8.28    3.0.28     winget
+Contoso Tool 29 (x64)   Contoso.Tool029  3.9.29               winget
+Contoso Tool 30 (x64)   Contoso.Tool030  4.10.30              winget
+Fixture App 31 Suite    Fixture.App031   5.11.31              winget
+Contoso Tool 32 (x64)   Contoso.Tool032  6.12.32              winget
+Fixture App 33 Suite    Fixture.App033   7.13.33              winget
+Contoso Tool 34 (x64)   Contoso.Tool034  8.14.34              winget
+Contoso Tool 35 (x64)   Contoso.Tool035  9.15.35   10.0.35    winget
+Fixture App 36 Suite    Fixture.App036   1.16.36              winget
+Contoso Tool 37 (x64)   Contoso.Tool037  2.17.37              winget
+Fixture App 38 Suite    Fixture.App038   3.18.38              winget
+Contoso Tool 39 (x64)   Contoso.Tool039  4.19.39              winget
+Contoso Tool 40 (x64)   Contoso.Tool040  5.0.40               winget
+Fixture App 41 Suite    Fixture.App041   6.1.41               winget
+Contoso Tool 42 (x64)   Contoso.Tool042  7.2.42    8.0.42     winget
+Fixture App 43 Suite    Fixture.App043   8.3.43               winget
+Contoso Tool 44 (x64)   Contoso.Tool044  9.4.44               winget
+Contoso Tool 45 (x64)   Contoso.Tool045  1.5.45               winget
+Fixture App 46 Suite    Fixture.App046   2.6.46               winget
+Contoso Tool 47 (x64)   Contoso.Tool047  3.7.47               winget
+Fixture App 48 Suite    Fixture.App048   4.8.48               winget
+Contoso Tool 49 (x64)   Contoso.Tool049  5.9.49    6.0.49     winget
+Contoso Tool 50 (x64)   Contoso.Tool050  6.10.50              winget
+Fixture App 51 Suite    Fixture.App051   7.11.51              winget
+Contoso Tool 52 (x64)   Contoso.Tool052  8.12.52              winget
+Fixture App 53 Suite    Fixture.App053   9.13.53              winget
+Contoso Tool 54 (x64)   Contoso.Tool054  1.14.54              winget
+Contoso Tool 55 (x64)   Contoso.Tool055  2.15.55              winget
+Fixture App 56 Suite    Fixture.App056   3.16.56   4.0.56     winget
+Contoso Tool 57 (x64)   Contoso.Tool057  4.17.57              winget
+Fixture App 58 Suite    Fixture.App058   5.18.58              winget
+Contoso Tool 59 (x64)   Contoso.Tool059  6.19.59              winget
+Contoso Tool 60 (x64)   Contoso.Tool060  7.0.60               winget
+Fixture App 61 Suite    Fixture.App061   8.1.61               winget
+Contoso Tool 62 (x64)   Contoso.Tool062  9.2.62               winget
+Fixture App 63 Suite    Fixture.App063   1.3.63    2.0.63     winget
+Contoso Tool 64 (x64)   Contoso.Tool064  2.4.64               winget
+Contoso Tool 65 (x64)   Contoso.Tool065  3.5.65               winget
+Fixture App 66 Suite    Fixture.App066   4.6.66               winget
+Contoso Tool 67 (x64)   Contoso.Tool067  5.7.67               winget
+Fixture App 68 Suite    Fixture.App068   6.8.68               winget
+Contoso Tool 69 (x64)   Contoso.Tool069  7.9.69               winget
+Contoso Tool 70 (x64)   Contoso.Tool070  8.10.70   9.0.70     winget
+Fixture App 71 Suite    Fixture.App071   9.11.71              winget
+Contoso Tool 72 (x64)   Contoso.Tool072  1.12.72              winget
+Fixture App 73 Suite    Fixture.App073   2.13.73              winget
+Contoso Tool 74 (x64)   Contoso.Tool074  3.14.74              winget
+Contoso Tool 75 (x64)   Contoso.Tool075  4.15.75              winget
+Fixture App 76 Suite    Fixture.App076   5.16.76              winget
+Contoso Tool 77 (x64)   Contoso.Tool077  6.17.77   7.0.77     winget
+Fixture App 78 Suite    Fixture.App078   7.18.78              winget
+Contoso Tool 79 (x64)   Contoso.Tool079  8.19.79              winget
+Contoso Tool 80 (x64)   Contoso.Tool080  9.0.80               winget
+Fixture App 81 Suite    Fixture.App081   1.1.81               winget
+Contoso Tool 82 (x64)   Contoso.Tool082  2.2.82               winget
+Fixture App 83 Suite    Fixture.App083   3.3.83               winget
+Contoso Tool 84 (x64)   Contoso.Tool084  4.4.84    5.0.84     winget
+Contoso Tool 85 (x64)   Contoso.Tool085  5.5.85               winget
+Fixture App 86 Suite    Fixture.App086   6.6.86               winget
+Contoso Tool 87 (x64)   Contoso.Tool087  7.7.87               winget
+Fixture App 88 Suite    Fixture.App088   8.8.88               winget
+Contoso Tool 89 (x64)   Contoso.Tool089  9.9.89               winget
+Contoso Tool 90 (x64)   Contoso.Tool090  1.10.90              winget
+Fixture App 91 Suite    Fixture.App091   2.11.91   3.0.91     winget
+Contoso Tool 92 (x64)   Contoso.Tool092  3.12.92              winget
+Fixture App 93 Suite    Fixture.App093   4.13.93              winget
+Contoso Tool 94 (x64)   Contoso.Tool094  5.14.94              winget
+Contoso Tool 95 (x64)   Contoso.Tool095  6.15.95              winget
+Fixture App 96 Suite    Fixture.App096   7.16.96              winget
+Contoso Tool 97 (x64)   Contoso.Tool097  8.17.97              winget
+Fixture App 98 Suite    Fixture.App098   9.18.98   10.0.98    winget
+Contoso Tool 99 (x64)   Contoso.Tool099  1.19.99              winget
+Contoso Tool 100 (x64)  Contoso.Tool100  2.0.100              winget
+Fixture App 101 Suite   Fixture.App101   3.1.101              winget
+Contoso Tool 102 (x64)  Contoso.Tool102  4.2.102              winget
+Fixture App 103 Suite   Fixture.App103   5.3.103              winget
+Contoso Tool 104 (x64)  Contoso.Tool104  6.4.104              winget
+Contoso Tool 105 (x64)  Contoso.Tool105  7.5.105   8.0.105    winget
+Fixture App 106 Suite   Fixture.App106   8.6.106              winget
+Contoso Tool 107 (x64)  Contoso.Tool107  9.7.107              winget
+Fixture App 108 Suite   Fixture.App108   1.8.108              winget
+Contoso Tool 109 (x64)  Contoso.Tool109  2.9.109              winget
+Contoso Tool 110 (x64)  Contoso.Tool110  3.10.110             winget
+Fixture App 111 Suite   Fixture.App111   4.11.111             winget
+Contoso Tool 112 (x64)  Contoso.Tool112  5.12.112  6.0.112    winget
+Fixture App 113 Suite   Fixture.App113   6.13.113             winget
+Contoso Tool 114 (x64)  Contoso.Tool114  7.14.114             winget
+Contoso Tool 115 (x64)  Contoso.Tool115  8.15.115             winget
+Fixture App 116 Suite   Fixture.App116   9.16.116             winget
+Contoso Tool 117 (x64)  Contoso.Tool117  1.17.117             winget
+Fixture App 118 Suite   Fixture.App118   2.18.118             winget
+Contoso Tool 119 (x64)  Contoso.Tool119  3.19.119  4.0.119    winget
+Contoso Tool 120 (x64)  Contoso.Tool120  4.0.120              winget
+Fixture App 121 Suite   Fixture.App121   5.1.121              winget
+Contoso Tool 122 (x64)  Contoso.Tool122  6.2.122              winget
+Fixture App 123 Suite   Fixture.App123   7.3.123              winget
+Contoso Tool 124 (x64)  Contoso.Tool124  8.4.124              winget
+Contoso Tool 125 (x64)  Contoso.Tool125  9.5.125              winget
+Fixture App 126 Suite   Fixture.App126   1.6.126   2.0.126    winget
+Contoso Tool 127 (x64)  Contoso.Tool127  2.7.127              winget
+Fixture App 128 Suite   Fixture.App128   3.8.128              winget
+Contoso Tool 129 (x64)  Contoso.Tool129  4.9.129              winget
+Contoso Tool 130 (x64)  Contoso.Tool130  5.10.130             winget
+Fixture App 131 Suite   Fixture.App131   6.11.131             winget
+Contoso Tool 132 (x64)  Contoso.Tool132  7.12.132             winget
+Fixture App 133 Suite   Fixture.App133   8.13.133  9.0.133    winget
+Contoso Tool 134 (x64)  Contoso.Tool134  9.14.134             winget
+Contoso Tool 135 (x64)  Contoso.Tool135  1.15.135             winget
+Fixture App 136 Suite   Fixture.App136   2.16.136             winget
+Contoso Tool 137 (x64)  Contoso.Tool137  3.17.137             winget
+Fixture App 138 Suite   Fixture.App138   4.18.138             winget
+Contoso Tool 139 (x64)  Contoso.Tool139  5.19.139             winget
+Contoso Tool 140 (x64)  Contoso.Tool140  6.0.140   7.0.140    winget
+Fixture App 141 Suite   Fixture.App141   7.1.141              winget
+Contoso Tool 142 (x64)  Contoso.Tool142  8.2.142              winget
+Fixture App 143 Suite   Fixture.App143   9.3.143              winget
+Contoso Tool 144 (x64)  Contoso.Tool144  1.4.144              winget
+Contoso Tool 145 (x64)  Contoso.Tool145  2.5.145              winget
+Fixture App 146 Suite   Fixture.App146   3.6.146              winget
+Contoso Tool 147 (x64)  Contoso.Tool147  4.7.147   5.0.147    winget
+Fixture App 148 Suite   Fixture.App148   5.8.148              winget
+Contoso Tool 149 (x64)  Contoso.Tool149  6.9.149              winget
+Contoso Tool 150 (x64)  Contoso.Tool150  7.10.150             winget
+Fixture App 151 Suite   Fixture.App151   8.11.151             winget
+Contoso Tool 152 (x64)  Contoso.Tool152  9.12.152             winget
+Fixture App 153 Suite   Fixture.App153   1.13.153             winget
+Contoso Tool 154 (x64)  Contoso.Tool154  2.14.154  3.0.154    winget
+Contoso Tool 155 (x64)  Contoso.Tool155  3.15.155             winget
+Fixture App 156 Suite   Fixture.App156   4.16.156             winget
+Contoso Tool 157 (x64)  Contoso.Tool157  5.17.157             winget
+Fixture App 158 Suite   Fixture.App158   6.18.158             winget
+Contoso Tool 159 (x64)  Contoso.Tool159  7.19.159             winget
+Contoso Tool 160 (x64)  Contoso.Tool160  8.0.160              winget
+Fixture App 161 Suite   Fixture.App161   9.1.161   10.0.161   winget
+Contoso Tool 162 (x64)  Contoso.Tool162  1.2.162              winget
+Fixture App 163 Suite   Fixture.App163   2.3.163              winget
+Contoso Tool 164 (x64)  Contoso.Tool164  3.4.164              winget
+Contoso Tool 165 (x64)  Contoso.Tool165  4.5.165              winget
+Fixture App 166 Suite   Fixture.App166   5.6.166              winget
+Contoso Tool 167 (x64)  Contoso.Tool167  6.7.167              winget
+Fixture App 168 Suite   Fixture.App168   7.8.168   8.0.168    winget
+Contoso Tool 169 (x64)  Contoso.Tool169  8.9.169              winget
+Contoso Tool 170 (x64)  Contoso.Tool170  9.10.170             winget
+Fixture App 171 Suite   Fixture.App171   1.11.171             winget
+Contoso Tool 172 (x64)  Contoso.Tool172  2.12.172             winget
+Fixture App 173 Suite   Fixture.App173   3.13.173             winget
+Contoso Tool 174 (x64)  Contoso.Tool174  4.14.174             winget
+Contoso Tool 175 (x64)  Contoso.Tool175  5.15.175  6.0.175    winget
+Fixture App 176 Suite   Fixture.App176   6.16.176             winget
+Contoso Tool 177 (x64)  Contoso.Tool177  7.17.177             winget
+Fixture App 178 Suite   Fixture.App178   8.18.178             winget
+Contoso Tool 179 (x64)  Contoso.Tool179  9.19.179             winget
+Contoso Tool 180 (x64)  Contoso.Tool180  1.0.180              winget
+Fixture App 181 Suite   Fixture.App181   2.1.181              winget
+Contoso Tool 182 (x64)  Contoso.Tool182  3.2.182   4.0.182    winget
+Fixture App 183 Suite   Fixture.App183   4.3.183              winget
+Contoso Tool 184 (x64)  Contoso.Tool184  5.4.184              winget
+Contoso Tool 185 (x64)  Contoso.Tool185  6.5.185              winget
+Fixture App 186 Suite   Fixture.App186   7.6.186              winget
+Contoso Tool 187 (x64)  Contoso.Tool187  8.7.187              winget
+Fixture App 188 Suite   Fixture.App188   9.8.188              winget
+Contoso Tool 189 (x64)  Contoso.Tool189  1.9.189   2.0.189    winget
+Contoso Tool 190 (x64)  Contoso.Tool190  2.10.190             winget
+Fixture App 191 Suite   Fixture.App191   3.11.191             winget
+Contoso Tool 192 (x64)  Contoso.Tool192  4.12.192             winget
+Fixture App 193 Suite   Fixture.App193   5.13.193             winget
+Contoso Tool 194 (x64)  Contoso.Tool194  6.14.194             winget
+Contoso Tool 195 (x64)  Contoso.Tool195  7.15.195             winget
+Fixture App 196 Suite   Fixture.App196   8.16.196  9.0.196    winget
+Contoso Tool 197 (x64)  Contoso.Tool197  9.17.197             winget
+Fixture App 198 Suite   Fixture.App198   1.18.198             winget
+Contoso Tool 199 (x64)  Contoso.Tool199  2.19.199             winget
+Contoso Tool 200 (x64)  Contoso.Tool200  3.0.200              winget
+Fixture App 201 Suite   Fixture.App201   4.1.201              winget
+Contoso Tool 202 (x64)  Contoso.Tool202  5.2.202              winget
+Fixture App 203 Suite   Fixture.App203   6.3.203   7.0.203    winget
+Contoso Tool 204 (x64)  Contoso.Tool204  7.4.204              winget
+Contoso Tool 205 (x64)  Contoso.Tool205  8.5.205              winget
+Fixture App 206 Suite   Fixture.App206   9.6.206              winget
+Contoso Tool 207 (x64)  Contoso.Tool207  1.7.207              winget
+Fixture App 208 Suite   Fixture.App208   2.8.208              winget
+Contoso Tool 209 (x64)  Contoso.Tool209  3.9.209              winget
+Contoso Tool 210 (x64)  Contoso.Tool210  4.10.210  5.0.210    winget
+Fixture App 211 Suite   Fixture.App211   5.11.211             winget
+Contoso Tool 212 (x64)  Contoso.Tool212  6.12.212             winget
+Fixture App 213 Suite   Fixture.App213   7.13.213             winget
+Contoso Tool 214 (x64)  Contoso.Tool214  8.14.214             winget
+Contoso Tool 215 (x64)  Contoso.Tool215  9.15.215             winget
+Fixture App 216 Suite   Fixture.App216   1.16.216             winget
+Contoso Tool 217 (x64)  Contoso.Tool217  2.17.217  3.0.217    winget
+Fixture App 218 Suite   Fixture.App218   3.18.218             winget
+Contoso Tool 219 (x64)  Contoso.Tool219  4.19.219             winget
+Contoso Tool 220 (x64)  Contoso.Tool220  5.0.220              winget
+Fixture App 221 Suite   Fixture.App221   6.1.221              winget
+Contoso Tool 222 (x64)  Contoso.Tool222  7.2.222              winget
+Fixture App 223 Suite   Fixture.App223   8.3.223              winget
+Contoso Tool 224 (x64)  Contoso.Tool224  9.4.224   10.0.224   winget
+Contoso Tool 225 (x64)  Contoso.Tool225  1.5.225              winget
+Fixture App 226 Suite   Fixture.App226   2.6.226              winget
+Contoso Tool 227 (x64)  Contoso.Tool227  3.7.227              winget
+Fixture App 228 Suite   Fixture.App228   4.8.228              winget
+Contoso Tool 229 (x64)  Contoso.Tool229  5.9.229              winget
+Contoso Tool 230 (x64)  Contoso.Tool230  6.10.230             winget
+Fixture App 231 Suite   Fixture.App231   7.11.231  8.0.231    winget
+Contoso Tool 232 (x64)  Contoso.Tool232  8.12.232             winget
+Fixture App 233 Suite   Fixture.App233   9.13.233             winget
+Contoso Tool 234 (x64)  Contoso.Tool234  1.14.234             winget
+Contoso Tool 235 (x64)  Contoso.Tool235  2.15.235             winget
+Fixture App 236 Suite   Fixture.App236   3.16.236             winget
+Contoso Tool 237 (x64)  Contoso.Tool237  4.17.237             winget
+Fixture App 238 Suite   Fixture.App238   5.18.238  6.0.238    winget
+Contoso Tool 239 (x64)  Contoso.Tool239  6.19.239             winget
+Contoso Tool 240 (x64)  Contoso.Tool240  7.0.240              winget
+Fixture App 241 Suite   Fixture.App241   8.1.241              winget
+Contoso Tool 242 (x64)  Contoso.Tool242  9.2.242              winget
+Fixture App 243 Suite   Fixture.App243   1.3.243              winget
+Contoso Tool 244 (x64)  Contoso.Tool244  2.4.244              winget
+Contoso Tool 245 (x64)  Contoso.Tool245  3.5.245   4.0.245    winget
+Fixture App 246 Suite   Fixture.App246   4.6.246              winget
+Contoso Tool 247 (x64)  Contoso.Tool247  5.7.247              winget
+Fixture App 248 Suite   Fixture.App248   6.8.248              winget
+Contoso Tool 249 (x64)  Contoso.Tool249  7.9.249              winget
+Contoso Tool 250 (x64)  Contoso.Tool250  8.10.250             winget
+Fixture App 251 Suite   Fixture.App251   9.11.251             winget
+Contoso Tool 252 (x64)  Contoso.Tool252  1.12.252  2.0.252    winget
+Fixture App 253 Suite   Fixture.App253   2.13.253             winget
+Contoso Tool 254 (x64)  Contoso.Tool254  3.14.254             winget
+Contoso Tool 255 (x64)  Contoso.Tool255  4.15.255             winget
+Fixture App 256 Suite   Fixture.App256   5.16.256             winget
+Contoso Tool 257 (x64)  Contoso.Tool257  6.17.257             winget
+Fixture App 258 Suite   Fixture.App258   7.18.258             winget
+Contoso Tool 259 (x64)  Contoso.Tool259  8.19.259  9.0.259    winget
+Contoso Tool 260 (x64)  Contoso.Tool260  9.0.260              winget
+Fixture App 261 Suite   Fixture.App261   1.1.261              winget
+Contoso Tool 262 (x64)  Contoso.Tool262  2.2.262              winget
+Fixture App 263 Suite   Fixture.App263   3.3.263              winget
+Contoso Tool 264 (x64)  Contoso.Tool264  4.4.264              winget
+Contoso Tool 265 (x64)  Contoso.Tool265  5.5.265              winget
+Fixture App 266 Suite   Fixture.App266   6.6.266   7.0.266    winget
+Contoso Tool 267 (x64)  Contoso.Tool267  7.7.267              winget
+Fixture App 268 Suite   Fixture.App268   8.8.268              winget
+Contoso Tool 269 (x64)  Contoso.Tool269  9.9.269              winget
+Contoso Tool 270 (x64)  Contoso.Tool270  1.10.270             winget
+Fixture App 271 Suite   Fixture.App271   2.11.271             winget
+Contoso Tool 272 (x64)  Contoso.Tool272  3.12.272             winget
+Fixture App 273 Suite   Fixture.App273   4.13.273  5.0.273    winget
+Contoso Tool 274 (x64)  Contoso.Tool274  5.14.274             winget
+Contoso Tool 275 (x64)  Contoso.Tool275  6.15.275             winget
+Fixture App 276 Suite   Fixture.App276   7.16.276             winget
+Contoso Tool 277 (x64)  Contoso.Tool277  8.17.277             winget
+Fixture App 278 Suite   Fixture.App278   9.18.278             winget
+Contoso Tool 279 (x64)  Contoso.Tool279  1.19.279             winget
+Contoso Tool 280 (x64)  Contoso.Tool280  2.0.280   3.0.280    winget
+Fixture App 281 Suite   Fixture.App281   3.1.281              winget
+Contoso Tool 282 (x64)  Contoso.Tool282  4.2.282              winget
+Fixture App 283 Suite   Fixture.App283   5.3.283              winget
+Contoso Tool 284 (x64)  Contoso.Tool284  6.4.284              winget
+Contoso Tool 285 (x64)  Contoso.Tool285  7.5.285              winget
+Fixture App 286 Suite   Fixture.App286   8.6.286              winget
+Contoso Tool 287 (x64)  Contoso.Tool287  9.7.287   10.0.287   winget
+Fixture App 288 Suite   Fixture.App288   1.8.288              winget
+Contoso Tool 289 (x64)  Contoso.Tool289  2.9.289              winget
+Contoso Tool 290 (x64)  Contoso.Tool290  3.10.290             winget
+Fixture App 291 Suite   Fixture.App291   4.11.291             winget
+Contoso Tool 292 (x64)  Contoso.Tool292  5.12.292             winget
+Fixture App 293 Suite   Fixture.App293   6.13.293             winget
+Contoso Tool 294 (x64)  Contoso.Tool294  7.14.294  8.0.294    winget
+Contoso Tool 295 (x64)  Contoso.Tool295  8.15.295             winget
+Fixture App 296 Suite   Fixture.App296   9.16.296             winget
+Contoso Tool 297 (x64)  Contoso.Tool297  1.17.297             winget
+Fixture App 298 Suite   Fixture.App298   2.18.298             winget
+Contoso Tool 299 (x64)  Contoso.Tool299  3.19.299             winget
+Contoso Tool 300 (x64)  Contoso.Tool300  4.0.300              winget

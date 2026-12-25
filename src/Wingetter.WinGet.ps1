@@ -1321,42 +1321,51 @@ function ConvertFrom-WinGetListText {
     $records = @{}
     if ([string]::IsNullOrWhiteSpace($Text)) { return $records }
 
+    # Each line is split into whitespace tokens once, and each token is one
+    # lookup in a case-insensitive table of the IDs asked for. The table hands
+    # back the caller's spelling, which is the record's key. A function call per
+    # ID per line cost several seconds on a full catalog under PowerShell 5.1.
+    $idTable = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($requestedId in $PackageIds) {
+        if (![string]::IsNullOrEmpty($requestedId)) { $idTable[$requestedId] = $requestedId }
+    }
+    if ($idTable.Count -eq 0) { return $records }
+
+    $tokenPattern = New-Object System.Text.RegularExpressions.Regex '\S+'
     foreach ($line in ($Text -split "`r?`n")) {
-        if ($line -match '^\s*-+\s*$') { continue }
-        # On a given row, multiple package ids in the search set may match at
-        # different column boundaries (e.g., a short id that appears inside the
-        # Name column and a long id that is the Id column for the same row).
-        # Pick the LONGEST unconsumed match so the actual Id column wins over
-        # any incidental Name-column collision.
-        $bestId = $null
-        $bestIndex = -1
-        $bestLength = -1
-        foreach ($packageId in $PackageIds) {
-            if ($records.ContainsKey($packageId)) { continue }
-            $index = Find-WinGetPackageIdColumn -Line $line -PackageId $packageId
-            if ($index -lt 0) { continue }
-            if ($packageId.Length -gt $bestLength) {
-                $bestId = $packageId
-                $bestIndex = $index
-                $bestLength = $packageId.Length
+        $tokens = $tokenPattern.Matches($line)
+        # A row needs an ID and a version after it. The dashed separator is one token.
+        $tokenCount = $tokens.Count
+        if ($tokenCount -lt 2) { continue }
+
+        # More than one requested ID can sit on a row as a whole token: a short
+        # ID inside the Name column and the real one in the Id column. The
+        # LONGEST ID not yet recorded wins, and of two equally long ones the
+        # rightmost, because the Id column is to the right of Name.
+        $packageId = $null
+        $idToken = -1
+        for ($tokenIndex = 0; $tokenIndex -lt $tokenCount; $tokenIndex++) {
+            $candidate = $null
+            if (-not $idTable.TryGetValue($tokens[$tokenIndex].Value, [ref]$candidate)) { continue }
+            if ($records.ContainsKey($candidate)) { continue }
+            if ($null -eq $packageId -or $candidate.Length -ge $packageId.Length) {
+                $packageId = $candidate
+                $idToken = $tokenIndex
             }
         }
-        if ($null -eq $bestId) { continue }
-        $packageId = $bestId
-        $index = $bestIndex
+        if ($null -eq $packageId) { continue }
 
-        $name = $line.Substring(0, $index).Trim()
-        $afterId = $line.Substring($index + $packageId.Length).Trim()
-        if (!$afterId) { continue }
-        $parts = @($afterId -split '\s+' | Where-Object { $_ })
-        if ($parts.Count -eq 0 -or $parts[0] -match '^-+$') { continue }
+        $partCount = $tokenCount - $idToken - 1
+        if ($partCount -lt 1) { continue }
+        $installedVersion = [string]$tokens[$idToken + 1].Value
+        if ($installedVersion -match '^-+$') { continue }
 
-        $installedVersion = [string]$parts[0]
+        $name = $line.Substring(0, $tokens[$idToken].Index).Trim()
         $source = ""
         $availableVersion = ""
-        if ($parts.Count -ge 2) {
-            $source = [string]$parts[$parts.Count - 1]
-            if ($parts.Count -ge 3) { $availableVersion = [string]$parts[1] }
+        if ($partCount -ge 2) {
+            $source = [string]$tokens[$tokenCount - 1].Value
+            if ($partCount -ge 3) { $availableVersion = [string]$tokens[$idToken + 2].Value }
         }
 
         $records[$packageId] = [PSCustomObject]@{

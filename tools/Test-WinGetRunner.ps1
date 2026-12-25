@@ -327,6 +327,41 @@ if ($failures.Count -eq 0) {
         if ((Find-WinGetPackageIdColumn -Line "Other Test       Test            1.0.0             winget" -PackageId "Test") -lt 0) {
             Add-Failure "Find-WinGetPackageIdColumn did not find a real token-boundary match."
         }
+
+        # A catalog-sized ID list against a long `winget list`. 120 of the 300
+        # rows carry an ID from the list, and the parse has to stay fast under
+        # Windows PowerShell 5.1.
+        $bulkIds = New-Object System.Collections.Generic.List[string]
+        foreach ($row in 1..300) {
+            if (($row % 5) -eq 1 -or ($row % 5) -eq 3) { $bulkIds.Add(("Fixture.App{0:000}" -f $row)) }
+        }
+        foreach ($row in 1..590) { $bulkIds.Add(("Absent.Package{0:000}" -f $row)) }
+        $bulkText = Get-Fixture "list-300-rows.txt"
+        # Bounded on CPU time: the wall clock runs several times slower when the
+        # suite shares its cores with another job.
+        $bulkProcess = [System.Diagnostics.Process]::GetCurrentProcess()
+        $bulkCpuBefore = $bulkProcess.TotalProcessorTime
+        $bulkTimer = [System.Diagnostics.Stopwatch]::StartNew()
+        $bulkRecords = ConvertFrom-WinGetListText -Text $bulkText -PackageIds $bulkIds.ToArray() -ScannedAtUtc "2026-12-25T00:00:00.0000000Z"
+        $bulkTimer.Stop()
+        $bulkProcess.Refresh()
+        $bulkCpuMs = [int]($bulkProcess.TotalProcessorTime - $bulkCpuBefore).TotalMilliseconds
+        Write-Host ("winget list parse: 300 rows against {0} IDs took {1} ms ({2} ms of CPU)." -f $bulkIds.Count, $bulkTimer.ElapsedMilliseconds, $bulkCpuMs)
+        if ($bulkRecords.Count -ne 120) {
+            Add-Failure "list-300-rows.txt fixture should yield 120 records, got $($bulkRecords.Count)."
+        }
+        if (-not $bulkRecords.ContainsKey("Fixture.App001") -or $bulkRecords["Fixture.App001"].InstalledVersion -ne "2.1.1" -or $bulkRecords["Fixture.App001"].Name -ne "Fixture App 1 Suite") {
+            Add-Failure "list-300-rows.txt fixture: Fixture.App001 was not parsed as 'Fixture App 1 Suite' 2.1.1."
+        }
+        if (-not $bulkRecords.ContainsKey("Fixture.App021") -or $bulkRecords["Fixture.App021"].AvailableVersion -ne "5.0.21" -or $bulkRecords["Fixture.App021"].Source -ne "winget") {
+            Add-Failure "list-300-rows.txt fixture: Fixture.App021 should have available version 5.0.21 from winget."
+        }
+        if (-not $bulkRecords.ContainsKey("Fixture.App003") -or $bulkRecords["Fixture.App003"].PackageId -cne "Fixture.App003") {
+            Add-Failure "list-300-rows.txt fixture: a row printed as 'fixture.app003' should be recorded under the requested spelling."
+        }
+        if ($bulkCpuMs -ge 1000) {
+            Add-Failure "ConvertFrom-WinGetListText used $bulkCpuMs ms of CPU for 300 rows; it should stay under 1000 ms."
+        }
     }
 
     # A failed installed scan keeps the last good scan and hands it back marked as stale.
