@@ -226,6 +226,7 @@ if ($failures.Count -eq 0) {
                     $servedFiles = @{}
                     $requestedUrls = New-Object System.Collections.Generic.List[string]
                     function Invoke-WebRequest {
+                        [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'UseBasicParsing', Justification = 'Declared so the launcher call binds the way it does on the real cmdlet.')]
                         [CmdletBinding()]
                         param([string]$Uri, [switch]$UseBasicParsing, [string]$OutFile)
                         $script:requestedUrls.Add($Uri)

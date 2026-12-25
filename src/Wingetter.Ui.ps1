@@ -1571,7 +1571,7 @@ function Register-WingetterLiveRegion {
         [System.Windows.Controls.TextBlock]::TextProperty,
         [System.Windows.Controls.TextBlock])
     $textDescriptor.AddValueChanged($Element, [EventHandler]{
-        param($changedElement, $changeArgs)
+        param($changedElement)
         # FromElement returns nothing unless an assistive tool has asked for the
         # element, so this costs one lookup when no screen reader is running.
         $peer = [System.Windows.Automation.Peers.UIElementAutomationPeer]::FromElement($changedElement)
@@ -1967,8 +1967,19 @@ function Add-WingetterUiSmokeFailure {
 function Get-WingetterUiSmokeThreadCpuMs {
     # CPU time the calling (UI) thread has used. The smoke's speed budgets use
     # it instead of the wall clock, which a busy PC stretches several times
-    # over. Returns -1 when the thread can't be found.
-    $threadId = [System.AppDomain]::GetCurrentThreadId()
+    # over. Returns -1 when the thread can't be found. On PowerShell 7,
+    # AppDomain.GetCurrentThreadId returns the managed thread id, which never
+    # matches an OS thread, so the id comes from kernel32 there.
+    if ($PSVersionTable.PSVersion.Major -ge 6) {
+        $nativeThread = 'Wingetter.SmokeNativeThread' -as [type]
+        if ($null -eq $nativeThread) {
+            Add-Type -Namespace Wingetter -Name SmokeNativeThread -MemberDefinition '[System.Runtime.InteropServices.DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();'
+            $nativeThread = 'Wingetter.SmokeNativeThread' -as [type]
+        }
+        $threadId = [int]$nativeThread::GetCurrentThreadId()
+    } else {
+        $threadId = [System.AppDomain]::GetCurrentThreadId()
+    }
     foreach ($thread in [System.Diagnostics.Process]::GetCurrentProcess().Threads) {
         if ($thread.Id -eq $threadId) { return [long]$thread.TotalProcessorTime.TotalMilliseconds }
     }
@@ -3176,7 +3187,7 @@ function Show-WinGetInstallerGUI {
     # The fade at the bottom of the selection panel shows only while more of it
     # sits below the fold, so a half-hidden card reads as "scroll for more".
     $SelectionScroll.Add_ScrollChanged({
-        param($source, $scrollInfo)
+        param($source)
         $moreBelow = ($source.ScrollableHeight - $source.VerticalOffset) -gt 1
         $SelectionScrollFade.Visibility = if ($moreBelow) { [System.Windows.Visibility]::Visible } else { [System.Windows.Visibility]::Collapsed }
     }.GetNewClosure())
@@ -4884,7 +4895,8 @@ function Show-WinGetInstallerGUI {
     # handler on the catalog panel instead of a handler on every row.
     $ui["RowCheckHost"] = $CategoriesPanel
     $ui["RowCheckHandler"] = [System.Windows.RoutedEventHandler]({
-        param($sender, $routedArgs)
+        # The sender is always CategoriesPanel, so only the event args are read.
+        $routedArgs = $args[1]
         if ([string]$routedArgs.OriginalSource.Uid -eq "AppRowCheck") { & $UpdateSelectedCount }
     }.GetNewClosure())
     $CategoriesPanel.AddHandler([System.Windows.Controls.Primitives.ToggleButton]::CheckedEvent, $ui["RowCheckHandler"])
