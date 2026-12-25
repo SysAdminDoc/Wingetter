@@ -1375,10 +1375,49 @@ function ConvertFrom-WinGetListText {
     return $records
 }
 
+function Read-WingetterInstalledCache {
+    # The last installed scan written to installed-cache.json, or $null when
+    # there is none or it can't be read. Packages is a hashtable keyed by ID.
+    param([string]$Path = "")
+
+    if ([string]::IsNullOrWhiteSpace($Path)) { $Path = Get-WingetterInstalledCachePath }
+    if (!(Test-Path -LiteralPath $Path)) { return $null }
+    try {
+        $cache = Get-Content -LiteralPath $Path -Raw -ErrorAction Stop | ConvertFrom-Json
+        $packages = @{}
+        foreach ($package in @($cache.packages)) {
+            if ($null -eq $package -or [string]::IsNullOrWhiteSpace([string]$package.PackageId)) { continue }
+            $packages[[string]$package.PackageId] = $package
+        }
+        # PowerShell 7 hands an ISO timestamp back as a DateTime; 5.1 keeps the text.
+        $scannedAt = $cache.scannedAtUtc
+        $scannedAtText = if ($scannedAt -is [DateTime]) { $scannedAt.ToUniversalTime().ToString("o") } else { [string]$scannedAt }
+        return [PSCustomObject]@{
+            ScannedAtUtc    = $scannedAtText
+            DetectionMethod = [string]$cache.detectionMethod
+            SourceName      = [string]$cache.sourceName
+            Packages        = $packages
+        }
+    } catch {
+        return $null
+    }
+}
+
 function Get-WinGetInstalledCatalogPackages {
+    # Result fields: Failed and Error say the scan itself failed (an exception,
+    # a timeout, a non-zero `winget list` exit or no package table in its
+    # output). FallbackReason only says why Microsoft.WinGet.Client wasn't used;
+    # falling back to `winget list` is normal and not a failure. After a failed
+    # scan Packages holds the last good scan's records, IsStale is set and
+    # CacheScannedAtUtc says when that scan ran.
     param(
         [string[]]$PackageIds,
-        [string]$SourceName = ""
+        [string]$SourceName = "",
+        # For tests: a canned `winget list` capture, a switch that skips the
+        # Microsoft.WinGet.Client attempt, and a cache file to use.
+        [object]$ListCapture = $null,
+        [switch]$SkipClientModule,
+        [string]$CachePath = ""
     )
 
     $scannedAtUtc = (Get-Date).ToUniversalTime().ToString("o")
@@ -1387,49 +1426,121 @@ function Get-WinGetInstalledCatalogPackages {
 
     $records = @{}
     $method = "Microsoft.WinGet.Client"
-    $errorMessage = ""
+    $fallbackReason = ""
+    $failure = ""
 
-    try {
-        Import-Module Microsoft.WinGet.Client -Force -ErrorAction Stop
-        foreach ($package in @(Get-WinGetPackage -ErrorAction Stop)) {
-            $id = [string]$package.Id
-            if ($packageIdSet.ContainsKey($id)) {
-                $records[$id] = ConvertFrom-WinGetPackageObject -Package $package -ScannedAtUtc $scannedAtUtc -DetectionMethod $method
-            }
-        }
-    } catch {
-        $method = "winget list"
-        $errorMessage = $_.Exception.Message
+    $useListCommand = [bool]$SkipClientModule
+    if (-not $useListCommand) {
         try {
-            $listSource = if ([string]::IsNullOrWhiteSpace($SourceName)) { "winget" } else { $SourceName }
-            $capture = Invoke-WinGetCapture -Arguments (New-WinGetListArguments -SourceName $listSource) -TimeoutSeconds 45
-            $records = ConvertFrom-WinGetListText -Text "$($capture.StdOut)`n$($capture.StdErr)" -PackageIds $PackageIds -ScannedAtUtc $scannedAtUtc
-            if ($capture.ExitCode -ne 0 -and !$errorMessage) { $errorMessage = "winget list exited with code $($capture.ExitCode)." }
+            Import-Module Microsoft.WinGet.Client -Force -ErrorAction Stop
+            foreach ($package in @(Get-WinGetPackage -ErrorAction Stop)) {
+                $id = [string]$package.Id
+                if ($packageIdSet.ContainsKey($id)) {
+                    $records[$id] = ConvertFrom-WinGetPackageObject -Package $package -ScannedAtUtc $scannedAtUtc -DetectionMethod $method
+                }
+            }
         } catch {
-            $errorMessage = $_.Exception.Message
+            $useListCommand = $true
+            $fallbackReason = $_.Exception.Message
+            $records = @{}
         }
     }
 
-    $cachePath = Get-WingetterInstalledCachePath
+    if ($useListCommand) {
+        $method = "winget list"
+        try {
+            $capture = $ListCapture
+            if ($null -eq $capture) {
+                $listSource = if ([string]::IsNullOrWhiteSpace($SourceName)) { "winget" } else { $SourceName }
+                $capture = Invoke-WinGetCapture -Arguments (New-WinGetListArguments -SourceName $listSource) -TimeoutSeconds 45
+            }
+            $listText = "$($capture.StdOut)`n$($capture.StdErr)"
+            $listExitCode = [int]$capture.ExitCode
+            if ($capture.PSObject.Properties["TimedOut"] -and [bool]$capture.TimedOut) {
+                $failure = "winget list timed out."
+            } elseif ($listExitCode -eq -1978335212) {
+                # NO_APPLICATIONS_FOUND: nothing from this source is installed. A real answer, with no rows.
+                $records = @{}
+            } elseif ($listExitCode -ne 0) {
+                $listMeaning = Get-WinGetExitCodeMeaning -ExitCode $listExitCode
+                $failure = "winget list exited with code $listExitCode$(if ($listMeaning) { " ($listMeaning)" })."
+                $listExcerpt = Get-TextExcerpt -Text $listText -MaxLength 300
+                if ($listExcerpt) { $failure = "$failure $listExcerpt" }
+            } elseif ($listText -notmatch '(?m)^\s*-{3,}\s*$') {
+                $failure = "winget list printed no package table."
+            } else {
+                $records = ConvertFrom-WinGetListText -Text $listText -PackageIds $PackageIds -ScannedAtUtc $scannedAtUtc
+            }
+        } catch {
+            $failure = $_.Exception.Message
+        }
+    }
+
+    if ([string]::IsNullOrWhiteSpace($CachePath)) { $CachePath = Get-WingetterInstalledCachePath }
+    $previous = Read-WingetterInstalledCache -Path $CachePath
+    $isStale = $false
+    $cacheScannedAtUtc = ""
     try {
-        $cacheJson = [ordered]@{
-            scannedAtUtc    = $scannedAtUtc
-            detectionMethod = $method
-            sourceName      = $SourceName
-            error           = $errorMessage
-            packages        = @($records.Values)
-        } | ConvertTo-Json -Depth 8
-        Set-WingetterFileAtomic -Path $cachePath -Content $cacheJson -Encoding UTF8
+        if (!$failure) {
+            # A scan answers only for the IDs it was asked about. Records for
+            # other IDs (a post-run scan asks for a few) stay as they were.
+            $merged = @{}
+            if ($null -ne $previous) {
+                foreach ($cached in @($previous.Packages.Values)) {
+                    if (-not $packageIdSet.ContainsKey([string]$cached.PackageId)) { $merged[[string]$cached.PackageId] = $cached }
+                }
+            }
+            foreach ($record in @($records.Values)) { $merged[[string]$record.PackageId] = $record }
+            $cacheData = [ordered]@{
+                scannedAtUtc    = $scannedAtUtc
+                detectionMethod = $method
+                sourceName      = $SourceName
+                error           = ""
+                packages        = @($merged.Values)
+            }
+        } elseif ($null -ne $previous -and $previous.Packages.Count -gt 0) {
+            # Keep the last good scan and note the failure beside it.
+            $cacheData = [ordered]@{
+                scannedAtUtc      = $previous.ScannedAtUtc
+                detectionMethod   = $previous.DetectionMethod
+                sourceName        = $previous.SourceName
+                error             = ""
+                lastError         = $failure
+                lastFailedScanUtc = $scannedAtUtc
+                packages          = @($previous.Packages.Values)
+            }
+            $isStale = $true
+            $cacheScannedAtUtc = [string]$previous.ScannedAtUtc
+            $records = @{}
+            foreach ($cached in @($previous.Packages.Values)) {
+                if ($packageIdSet.ContainsKey([string]$cached.PackageId)) { $records[[string]$cached.PackageId] = $cached }
+            }
+        } else {
+            $cacheData = [ordered]@{
+                scannedAtUtc      = $scannedAtUtc
+                detectionMethod   = $method
+                sourceName        = $SourceName
+                error             = $failure
+                lastError         = $failure
+                lastFailedScanUtc = $scannedAtUtc
+                packages          = @()
+            }
+        }
+        Set-WingetterFileAtomic -Path $CachePath -Content (ConvertTo-Json -InputObject $cacheData -Depth 8) -Encoding UTF8
     } catch {
         Write-Warning "Failed to persist installed-cache.json: $($_.Exception.Message)"
     }
 
     [PSCustomObject]@{
-        Packages        = $records
-        ScannedAtUtc    = $scannedAtUtc
-        DetectionMethod = $method
-        Error           = $errorMessage
-        CachePath       = $cachePath
+        Packages          = $records
+        ScannedAtUtc      = $scannedAtUtc
+        DetectionMethod   = $method
+        Failed            = ![string]::IsNullOrWhiteSpace($failure)
+        Error             = $failure
+        FallbackReason    = $fallbackReason
+        IsStale           = $isStale
+        CacheScannedAtUtc = $cacheScannedAtUtc
+        CachePath         = $CachePath
     }
 }
 

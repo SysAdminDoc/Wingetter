@@ -465,15 +465,19 @@ function Invoke-WingetterUpdateCheck {
     }
 
     $scan = Get-WingetterPackageSourceInstalledCatalogPackages -SourceName "" -PackageIds $PackageIds
+    # After a failed scan the result carries the last good scan's packages. An
+    # update check must not announce updates from old data, so it reports the
+    # scan error with no packages instead.
+    $scanPackages = if ($scan.PSObject.Properties["IsStale"] -and [bool]$scan.IsStale) { @() } else { @($scan.Packages.Values) }
     $pinStatuses = @{}
-    foreach ($record in @($scan.Packages.Values | Where-Object { $_.IsUpdateAvailable })) {
+    foreach ($record in @($scanPackages | Where-Object { $_.IsUpdateAvailable })) {
         try {
             $pinStatuses[[string]$record.PackageId] = Get-WingetterPackageSourcePinStatus -PackageId ([string]$record.PackageId)
         } catch {}
     }
 
     $result = New-WingetterUpdateCheckResult `
-        -InstalledPackages @($scan.Packages.Values) `
+        -InstalledPackages $scanPackages `
         -SourcePolicy $SourcePolicy `
         -PinStatusesById $pinStatuses `
         -AllowedPackageIds $AllowedPackageIds `

@@ -329,6 +329,46 @@ if ($failures.Count -eq 0) {
         }
     }
 
+    # A failed installed scan keeps the last good scan and hands it back marked as stale.
+    $scanCacheDir = Join-Path ([System.IO.Path]::GetTempPath()) ("wingetter-scan-cache-test-" + [System.Guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path $scanCacheDir -Force | Out-Null
+    try {
+        $scanCachePath = Join-Path $scanCacheDir "installed-cache.json"
+        $scanIds = @("Google.Chrome", "Mozilla.Firefox")
+        $goodCapture = [PSCustomObject]@{ ExitCode = 0; StdOut = (Get-Fixture "list-updates-available.txt"); StdErr = ""; TimedOut = $false }
+        $goodScan = Get-WinGetInstalledCatalogPackages -PackageIds $scanIds -SkipClientModule -ListCapture $goodCapture -CachePath $scanCachePath
+        if ($goodScan.Failed -or $goodScan.IsStale -or $goodScan.Packages.Count -ne 2) {
+            Add-Failure "A good 'winget list' fallback scan should not be a failure. Failed=$($goodScan.Failed) IsStale=$($goodScan.IsStale) Packages=$($goodScan.Packages.Count)"
+        }
+
+        $failingCapture = [PSCustomObject]@{ ExitCode = 1; StdOut = "An unexpected error occurred while executing the command."; StdErr = ""; TimedOut = $false }
+        $failedScan = Get-WinGetInstalledCatalogPackages -PackageIds $scanIds -SkipClientModule -ListCapture $failingCapture -CachePath $scanCachePath
+        if (-not $failedScan.Failed -or $failedScan.Error -notmatch 'code 1') {
+            Add-Failure "A non-zero 'winget list' exit should fail the scan and name the exit code. Error='$($failedScan.Error)'"
+        }
+        if (-not $failedScan.IsStale -or $failedScan.CacheScannedAtUtc -ne $goodScan.ScannedAtUtc) {
+            Add-Failure "A failed scan with a cache should be marked stale with the cached scan's time."
+        }
+        if ($failedScan.Packages.Count -ne 2 -or $failedScan.Packages["Google.Chrome"].AvailableVersion -ne "125.0") {
+            Add-Failure "A failed scan should return the cached packages. Got $($failedScan.Packages.Count)."
+        }
+        $keptCache = Get-Content -LiteralPath $scanCachePath -Raw | ConvertFrom-Json
+        if (@($keptCache.packages).Count -ne 2) {
+            Add-Failure "A failed scan overwrote the cached packages."
+        }
+        if ([string]::IsNullOrWhiteSpace([string]$keptCache.lastError) -or [string]::IsNullOrWhiteSpace([string]$keptCache.lastFailedScanUtc)) {
+            Add-Failure "A failed scan should add lastError and lastFailedScanUtc to the cache."
+        }
+
+        $noTableCapture = [PSCustomObject]@{ ExitCode = 0; StdOut = "Something that is not a package table."; StdErr = ""; TimedOut = $false }
+        $noTableScan = Get-WinGetInstalledCatalogPackages -PackageIds $scanIds -SkipClientModule -ListCapture $noTableCapture -CachePath (Join-Path $scanCacheDir "empty-cache.json")
+        if (-not $noTableScan.Failed -or $noTableScan.IsStale -or $noTableScan.Packages.Count -ne 0) {
+            Add-Failure "Unparsable 'winget list' output with no cache should fail with no packages and no stale mark."
+        }
+    } finally {
+        Remove-Item -Path $scanCacheDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
     $atomicDir = Join-Path ([System.IO.Path]::GetTempPath()) ("wingetter-atomic-test-" + [System.Guid]::NewGuid().ToString("N"))
     New-Item -ItemType Directory -Path $atomicDir -Force | Out-Null
     try {

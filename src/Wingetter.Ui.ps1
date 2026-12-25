@@ -245,6 +245,28 @@ function Save-WingetterIconDownload {
     throw "Icon download was redirected too many times."
 }
 
+function Get-WingetterInstalledScanFailureText {
+    # Status bar text for a failed installed-app scan. With a last good scan to
+    # fall back on, it says how old the installed marks on screen are.
+    param(
+        [int]$InstalledCount,
+        [bool]$IsStale,
+        [string]$CacheScannedAtUtc = ""
+    )
+
+    if ($IsStale -and $InstalledCount -gt 0) {
+        $scanTime = [DateTime]::MinValue
+        $styles = [System.Globalization.DateTimeStyles]::AssumeUniversal -bor [System.Globalization.DateTimeStyles]::AdjustToUniversal
+        $when = if ([DateTime]::TryParse($CacheScannedAtUtc, [System.Globalization.CultureInfo]::InvariantCulture, $styles, [ref]$scanTime)) {
+            $scanTime.ToLocalTime().ToString("g")
+        } else {
+            "an earlier scan"
+        }
+        return "The installed-app scan failed. The $InstalledCount installed apps shown are from the scan of $when and may be out of date. The error is in the log."
+    }
+    return "The installed-app scan failed, so installed apps and updates can't be shown. The error is in the log."
+}
+
 function New-LetterIcon {
     param([string]$Letter, [string]$ColorHex)
     
@@ -6521,20 +6543,29 @@ function Show-WinGetInstallerGUI {
             foreach ($package in @($scan.Packages.Values)) {
                 $queue.Enqueue($package)
             }
+            # Other package sources return a smaller scan record, so read the
+            # failure fields only when they are there.
+            $scanFailed = if ($scan.PSObject.Properties["Failed"]) { [bool]$scan.Failed } else { $false }
             $queue.Enqueue([PSCustomObject]@{
-                Sentinel        = "__DONE__"
-                ScannedAtUtc    = $scan.ScannedAtUtc
-                DetectionMethod = $scan.DetectionMethod
-                CachePath       = $scan.CachePath
-                Error           = $scan.Error
+                Sentinel          = "__DONE__"
+                ScannedAtUtc      = $scan.ScannedAtUtc
+                DetectionMethod   = $scan.DetectionMethod
+                CachePath         = $scan.CachePath
+                Failed            = $scanFailed
+                Error             = if ($scanFailed) { [string]$scan.Error } else { "" }
+                IsStale           = if ($scan.PSObject.Properties["IsStale"]) { [bool]$scan.IsStale } else { $false }
+                CacheScannedAtUtc = if ($scan.PSObject.Properties["CacheScannedAtUtc"]) { [string]$scan.CacheScannedAtUtc } else { "" }
             })
         } catch {
             $queue.Enqueue([PSCustomObject]@{
-                Sentinel        = "__DONE__"
-                ScannedAtUtc    = (Get-Date).ToUniversalTime().ToString("o")
-                DetectionMethod = "failed"
-                CachePath       = ""
-                Error           = $_.Exception.Message
+                Sentinel          = "__DONE__"
+                ScannedAtUtc      = (Get-Date).ToUniversalTime().ToString("o")
+                DetectionMethod   = "failed"
+                CachePath         = ""
+                Failed            = $true
+                Error             = $_.Exception.Message
+                IsStale           = $false
+                CacheScannedAtUtc = ""
             })
         }
     })
@@ -6578,7 +6609,14 @@ function Show-WinGetInstallerGUI {
                 $installedPs.Dispose(); $installedRunspace.Close()
                 $count = $ui["InstalledIds"].Count
                 $baselineText = "Choose apps to install or load a saved group to get started."
-                if (($ProgressText.Text -eq $baselineText) -or ($ProgressText.Text -eq "Installed-app scan complete.")) {
+                if ([bool]$item.Failed) {
+                    # A failed scan must not look like a PC with nothing installed.
+                    $LogPanelBorder.Visibility = [System.Windows.Visibility]::Visible
+                    & $AddLogEntry "Installed-app scan" "FAILED" "" ([string]$item.Error)
+                    if (-not [bool]$ui["OperationRunning"]) {
+                        $ProgressText.Text = Get-WingetterInstalledScanFailureText -InstalledCount $count -IsStale ([bool]$item.IsStale) -CacheScannedAtUtc ([string]$item.CacheScannedAtUtc)
+                    }
+                } elseif (($ProgressText.Text -eq $baselineText) -or ($ProgressText.Text -eq "Installed-app scan complete.")) {
                     if ($count -gt 0) {
                         $methodText = if ($item.DetectionMethod) { " via $($item.DetectionMethod)" } else { "" }
                         $ProgressText.Text = "$count installed apps detected$methodText. Use Review Updates to focus on them."

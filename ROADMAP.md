@@ -16,21 +16,6 @@ Research pass of 2026-12-24. The evidence is in RESEARCH.md.
 
 ### P2
 
-- [ ] P2 — Report installed-scan failures, and fall back to the last good scan
-  Why: a failed installed scan looks like a machine with nothing installed.
-  - The scan-done branch of the `$installedTimer` tick in `Show-WinGetInstallerGUI` (`src\Wingetter.Ui.ps1`) never reads the sentinel's `Error` and shows "Installed-app scan complete." with zero badges.
-  - `Get-WinGetInstalledCatalogPackages` (`src\Wingetter.WinGet.ps1`) writes `installed-cache.json` whatever the result, but nothing reads that file, so there is no last good state to fall back on.
-  - In the same function a non-zero `winget list` exit is never recorded when the `Microsoft.WinGet.Client` import failed first (the usual case, since only the repair path installs the module), because `$errorMessage` already holds the import error.
-  - A winget outage such as the 2026-10-23 Microsoft.PowerShell metadata bug (winget-cli #6613, which broke `winget list` for everyone with PowerShell 7) therefore shows no Installed badges and an empty Update view with no explanation.
-  Evidence: the `__DONE__` branch of the `$installedTimer` tick; the cache write and the `if ($capture.ExitCode -ne 0 -and !$errorMessage)` line in `Get-WinGetInstalledCatalogPackages`. Grep for `installed-cache` and `Get-WingetterInstalledCachePath` in `src\` and `tools\` finds only the writer. winget-cli #6613 (opened 2026-10-23, closed 2026-10-24).
-  Touches: `src\Wingetter.WinGet.ps1` (`Get-WinGetInstalledCatalogPackages`, a cache reader), the `$installedTimer` handler in `src\Wingetter.Ui.ps1`, `tools\Test-WinGetRunner.ps1`.
-  Acceptance:
-  - The scan result tells "fell back to `winget list`" apart from "scan failed" (exception, non-zero `winget list` exit, or no parsable output).
-  - A failed scan does not overwrite a cache that has packages; it adds `lastError` and `lastFailedScanUtc` to it.
-  - After a failed scan the UI shows the cached packages, the status bar says they are from the earlier scan's time and that the new scan failed, and the log panel gets the error.
-  - A test with a failing capture stub keeps the old cache and returns its packages marked as stale.
-  Complexity: S
-
 - [ ] P2 — Remove the per-line, per-catalog-ID function calls from the `winget list` fallback parser
   Why: most users have no `Microsoft.WinGet.Client`, because only the repair path installs it. `ConvertFrom-WinGetListText` calls `Find-WinGetPackageIdColumn` for every unmatched catalog ID on every output line, which is up to 765 × N function calls under Windows PowerShell 5.1. The repo's own notes put that at about 1 ms per call, so installed badges probably arrive late (needs live validation).
   Evidence: `ConvertFrom-WinGetListText` and `Find-WinGetPackageIdColumn` in `src\Wingetter.WinGet.ps1`. The repo's working note of 2026-12-07 ("Don't put a function call or a pipeline per app back into the keystroke path").
