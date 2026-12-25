@@ -169,6 +169,54 @@ if ($failures.Count -eq 0) {
     } finally {
         Remove-Item -Path $tempRoot -Recurse -Force -ErrorAction SilentlyContinue
     }
+
+    # The daily check from Settings: Wingetter.exe runs itself, a script launch
+    # gets a runner with its own copy of the modules and catalog.
+    $fakeHash = "A" * 64
+    if ((Get-WingetterRunningExePath -HostPath "C:\Tools\Wingetter.exe" -HostDescription "Wingetter bundled launcher SHA256 $fakeHash") -ne "C:\Tools\Wingetter.exe") {
+        Add-Failure "Get-WingetterRunningExePath did not recognize Wingetter.exe by its description."
+    }
+    if ((Get-WingetterRunningExePath -HostPath "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -HostDescription "Windows PowerShell") -ne "") {
+        Add-Failure "Get-WingetterRunningExePath treated powershell.exe as Wingetter.exe."
+    }
+    $exeLaunch = Get-WingetterUpdateWatcherLaunch -ExePath "C:\Tools\Wingetter.exe"
+    if ($exeLaunch.Kind -ne "Exe" -or $exeLaunch.Execute -ne "C:\Tools\Wingetter.exe" -or $exeLaunch.Arguments -notmatch '^-UpdateCheck -KeepLogs 30 -SkipMeteredNetwork -Toast$') {
+        Add-Failure "The exe launch for the daily check was '$($exeLaunch.Execute) $($exeLaunch.Arguments)'."
+    }
+
+    $runnerRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("wingetter-runner-" + [System.Guid]::NewGuid().ToString("N"))
+    try {
+        $moduleDirectory = (Resolve-Path $SourceDir).Path
+        $scriptLaunch = Get-WingetterUpdateWatcherLaunch -ModuleDirectory $moduleDirectory -RunnerDirectory $runnerRoot
+        $runnerPath = Join-Path $runnerRoot "Invoke-UpdateCheck.ps1"
+        if ($scriptLaunch.Kind -ne "Script" -or $scriptLaunch.RunnerPath -ne $runnerPath -or !(Test-Path -LiteralPath $runnerPath)) {
+            Add-Failure "The script launch did not write its runner to $runnerPath."
+        }
+        if ($scriptLaunch.Execute -notlike "*\WindowsPowerShell\v1.0\powershell.exe" -or $scriptLaunch.Arguments -notlike "*-WindowStyle Hidden*" -or $scriptLaunch.Arguments -notlike "*$runnerPath*") {
+            Add-Failure "The script launch for the daily check was '$($scriptLaunch.Execute) $($scriptLaunch.Arguments)'."
+        }
+        foreach ($copied in @($Script:WingetterUpdateCheckRunnerModules | ForEach-Object { "src\$_" }) + @("catalog\winget.json")) {
+            if (!(Test-Path -LiteralPath (Join-Path $runnerRoot $copied))) { Add-Failure "The runner folder is missing $copied." }
+        }
+        $runnerErrors = $null
+        [void][System.Management.Automation.Language.Parser]::ParseFile($runnerPath, [ref]$null, [ref]$runnerErrors)
+        if (@($runnerErrors).Count -gt 0) { Add-Failure "The generated runner doesn't parse: $(@($runnerErrors)[0].Message)" }
+    } finally {
+        Remove-Item -LiteralPath $runnerRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
+    # A failed scheduled check exits 1 and leaves a line in the error log.
+    $errorLogRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("wingetter-check-errors-" + [System.Guid]::NewGuid().ToString("N"))
+    try {
+        function Invoke-WingetterUpdateCheck { throw "winget is not available" }
+        $exitCode = Invoke-WingetterScheduledUpdateCheck -Toast $false -LogRoot $errorLogRoot
+        $errorLog = Join-Path $errorLogRoot "update-check-errors.log"
+        if ($exitCode -ne 1 -or !(Test-Path -LiteralPath $errorLog) -or (Get-Content -LiteralPath $errorLog -Raw) -notlike "*winget is not available*") {
+            Add-Failure "A failed scheduled check should return 1 and write the error to update-check-errors.log."
+        }
+    } finally {
+        Remove-Item -LiteralPath $errorLogRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
 }
 
 if ($failures.Count -gt 0) {

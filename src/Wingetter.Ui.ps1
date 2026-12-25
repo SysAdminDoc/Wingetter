@@ -6340,12 +6340,17 @@ function Show-WinGetInstallerGUI {
     $settingsShortcutCheck.IsChecked = [bool]$RemoveShortcutsCheck.IsChecked
     $settingsShortcutCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
     $settingsShortcutCheck.ToolTip = $RemoveShortcutsCheck.ToolTip
+    $settingsWatcherCheck = New-Object System.Windows.Controls.CheckBox
+    $settingsWatcherCheck.Content = "Check my apps for updates every day"
+    $settingsWatcherCheck.IsChecked = [bool]$ui["Settings"].UpdateWatcherEnabled
+    $settingsWatcherCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
+    $settingsWatcherCheck.ToolTip = "Adds a Windows scheduled task that runs at 9:00 AM, or at your next sign-in if the PC was off. It lists which catalog apps have updates, shows a notification, and saves the result under %APPDATA%\Wingetter\logs\update-checks. It never installs anything and skips metered networks. Turning this off removes the task."
     $settingsUpdateCheck = New-Object System.Windows.Controls.CheckBox
     $settingsUpdateCheck.Content = "Tell me when a newer Wingetter is out"
     $settingsUpdateCheck.IsChecked = [bool]$ui["Settings"].CheckForUpdates
     $settingsUpdateCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
     $settingsUpdateCheck.ToolTip = "Once a day at startup, Wingetter reads one small file from its GitHub repository and compares versions. Nothing is downloaded or installed."
-    foreach ($check in @($settingsIconCheck, $settingsUpdateCheck, $settingsCorporateCheck, $settingsSilentCheck, $settingsAgreementsCheck, $settingsShortcutCheck)) {
+    foreach ($check in @($settingsIconCheck, $settingsUpdateCheck, $settingsWatcherCheck, $settingsCorporateCheck, $settingsSilentCheck, $settingsAgreementsCheck, $settingsShortcutCheck)) {
         [void]$privacyStack.Children.Add($check)
     }
     $settingsStatusText = & $NewPageText "Changes are saved to the local Wingetter settings file." 10.5 "SecondaryText"
@@ -6368,6 +6373,7 @@ function Show-WinGetInstallerGUI {
     $ui["PageControls"]["SettingsSilentCheck"] = $settingsSilentCheck
     $ui["PageControls"]["SettingsAgreementsCheck"] = $settingsAgreementsCheck
     $ui["PageControls"]["SettingsShortcutCheck"] = $settingsShortcutCheck
+    $ui["PageControls"]["SettingsWatcherCheck"] = $settingsWatcherCheck
     $ui["PageControls"]["SettingsStatusText"] = $settingsStatusText
     & $RegisterPage "Settings" $settingsPage
 
@@ -6601,6 +6607,38 @@ function Show-WinGetInstallerGUI {
     $settingsSilentCheck.Add_Click({ $SilentCheck.IsChecked = $settingsSilentCheck.IsChecked }.GetNewClosure())
     $settingsAgreementsCheck.Add_Click({ $AcceptCheck.IsChecked = $settingsAgreementsCheck.IsChecked }.GetNewClosure())
     $settingsShortcutCheck.Add_Click({ $RemoveShortcutsCheck.IsChecked = $settingsShortcutCheck.IsChecked; & $InvokeWorkspaceButton $RemoveShortcutsCheck }.GetNewClosure())
+    $settingsWatcherCheck.Add_Click({
+        $wantWatcher = [bool]$settingsWatcherCheck.IsChecked
+        try {
+            if ($wantWatcher) {
+                $launch = Get-WingetterUpdateWatcherLaunch -ExePath (Get-WingetterRunningExePath) -ModuleDirectory (Get-WingetterUiModuleDirectory)
+                $ui["Settings"] = Enable-WingetterUpdateWatcher -Launch $launch
+                $ui["PageControls"]["SettingsStatusText"].Text = "Daily update check scheduled for 9:00 AM. Results are saved under %APPDATA%\Wingetter\logs\update-checks."
+            } else {
+                $ui["Settings"] = Disable-WingetterUpdateWatcher
+                $ui["PageControls"]["SettingsStatusText"].Text = "Daily update check turned off and its scheduled task removed."
+            }
+        } catch {
+            $settingsWatcherCheck.IsChecked = -not $wantWatcher
+            $ui["PageControls"]["SettingsStatusText"].Text = "Could not change the daily update check: $($_.Exception.Message)"
+            Write-WingetterScheduledUpdateCheckError -Message "Turning the daily check $(if ($wantWatcher) { 'on' } else { 'off' }) failed: $($_.Exception.Message)"
+        }
+    }.GetNewClosure())
+    # While the daily check is on, keep its copied modules current and follow
+    # Wingetter.exe if it moved. The task is only registered again when its
+    # command changed.
+    if (-not $SmokeTest -and [bool]$ui["Settings"].UpdateWatcherEnabled) {
+        [void]$Window.Dispatcher.BeginInvoke([System.Action]{
+            try {
+                $launch = Get-WingetterUpdateWatcherLaunch -ExePath (Get-WingetterRunningExePath) -ModuleDirectory (Get-WingetterUiModuleDirectory)
+                if ((Get-WingetterUpdateWatcherCommandText -Launch $launch) -ne [string]$ui["Settings"].UpdateWatcherCommand) {
+                    $ui["Settings"] = Enable-WingetterUpdateWatcher -Launch $launch
+                }
+            } catch {
+                Write-WingetterScheduledUpdateCheckError -Message "Could not refresh the daily check at startup: $($_.Exception.Message)"
+            }
+        }.GetNewClosure(), [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)
+    }
     foreach ($pageName in @("Profiles", "Installed", "Updates", "Policy", "Diagnostics", "Settings", "About")) {
         $page = $ui["PageControls"][$pageName]
         $page.QueueRunBtn.Add_Click({

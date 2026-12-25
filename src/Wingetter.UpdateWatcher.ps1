@@ -502,7 +502,7 @@ function New-WingetterUpdateWatcherTaskActionArguments {
         [string]$UpdatePolicyPath = ""
     )
 
-    $arguments = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $ScriptPath, "-KeepLogs", [string]$KeepLogs)
+    $arguments = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", $ScriptPath, "-KeepLogs", [string]$KeepLogs)
     if ($SkipMeteredNetwork) { $arguments += "-SkipMeteredNetwork" }
     if ($Toast) { $arguments += "-Toast" }
     if (![string]::IsNullOrWhiteSpace($UpdatePolicyPath)) {
@@ -520,11 +520,16 @@ function Register-WingetterUpdateWatcherTask {
         [bool]$SkipMeteredNetwork = $true,
         [bool]$Toast = $true,
         [int]$KeepLogs = 30,
-        [string]$UpdatePolicyPath = ""
+        [string]$UpdatePolicyPath = "",
+        [string]$Execute = "",
+        [string]$Arguments = ""
     )
 
-    $actionArguments = Join-ProcessArguments -Arguments (New-WingetterUpdateWatcherTaskActionArguments -ScriptPath $ScriptPath -SkipMeteredNetwork $SkipMeteredNetwork -Toast $Toast -KeepLogs $KeepLogs -UpdatePolicyPath $UpdatePolicyPath)
-    $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $actionArguments
+    if ([string]::IsNullOrWhiteSpace($Execute)) {
+        $Execute = "powershell.exe"
+        $Arguments = Join-ProcessArguments -Arguments (New-WingetterUpdateWatcherTaskActionArguments -ScriptPath $ScriptPath -SkipMeteredNetwork $SkipMeteredNetwork -Toast $Toast -KeepLogs $KeepLogs -UpdatePolicyPath $UpdatePolicyPath)
+    }
+    $action = New-ScheduledTaskAction -Execute $Execute -Argument $Arguments
     $trigger = New-ScheduledTaskTrigger -Daily -At $DailyAt
     $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew
     Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Description "Checks Wingetter catalog packages for available updates without installing them." -Force | Out-Null
@@ -534,4 +539,197 @@ function Register-WingetterUpdateWatcherTask {
 function Unregister-WingetterUpdateWatcherTask {
     param([string]$TaskName = "Wingetter Update Check")
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
+}
+
+# The daily check turned on from Settings has to run without the app open and
+# without tools\ from a repo checkout. Wingetter.exe runs itself with
+# -UpdateCheck (it has no console, so nothing flashes). A script launch gets a
+# small runner plus the modules and catalog it needs, copied to a folder that
+# stays put, because a downloaded launcher's modules live in a temp folder.
+$Script:WingetterUpdateCheckRunnerModules = @(
+    "Wingetter.Common.ps1",
+    "Wingetter.Catalog.ps1",
+    "Wingetter.WinGet.ps1",
+    "Wingetter.Groups.ps1",
+    "Wingetter.Sources.ps1",
+    "Wingetter.UpdateWatcher.ps1"
+)
+
+function Get-WingetterUpdateCheckRunnerDirectory {
+    Join-Path $env:LOCALAPPDATA "Wingetter\UpdateCheck"
+}
+
+function Get-WingetterUpdateCheckRunnerText {
+    $moduleList = ($Script:WingetterUpdateCheckRunnerModules | ForEach-Object { '    "' + $_ + '"' }) -join (",`n")
+    return @"
+# Wingetter daily update check. Wingetter writes this file when the daily check
+# is turned on in Settings and refreshes it each time the app starts.
+param(
+    [switch]`$SkipMeteredNetwork,
+    [switch]`$Toast,
+    [int]`$KeepLogs = 30
+)
+
+`$ErrorActionPreference = "Stop"
+`$Script:WingetterRoot = `$PSScriptRoot
+try {
+    foreach (`$moduleName in @(
+$moduleList
+    )) {
+        . (Join-Path `$PSScriptRoot "src\`$moduleName")
+    }
+} catch {
+    `$logRoot = Join-Path `$env:APPDATA "Wingetter\logs\update-checks"
+    if (!(Test-Path -LiteralPath `$logRoot)) { New-Item -ItemType Directory -Path `$logRoot -Force | Out-Null }
+    Add-Content -LiteralPath (Join-Path `$logRoot "update-check-errors.log") -Value ("{0} Could not load the update check: {1}" -f (Get-Date).ToString("o"), `$_.Exception.Message)
+    exit 1
+}
+exit (Invoke-WingetterScheduledUpdateCheck -SkipMeteredNetwork ([bool]`$SkipMeteredNetwork) -Toast ([bool]`$Toast) -KeepLogs `$KeepLogs)
+"@
+}
+
+function Write-WingetterScheduledUpdateCheckError {
+    param(
+        [string]$Message,
+        [string]$LogRoot = (Get-WingetterUpdateWatcherLogRoot)
+    )
+
+    if (!(Test-Path -LiteralPath $LogRoot)) { New-Item -ItemType Directory -Path $LogRoot -Force | Out-Null }
+    Add-Content -LiteralPath (Join-Path $LogRoot "update-check-errors.log") -Value ("{0} {1}" -f (Get-Date).ToString("o"), $Message)
+}
+
+function Invoke-WingetterScheduledUpdateCheck {
+    # Entry point for the scheduled task, from Wingetter.exe -UpdateCheck or the
+    # copied runner. Nobody is watching, and Wingetter.exe has no console, so it
+    # would turn host output into message boxes. Errors go to a log file and the
+    # exit code instead.
+    param(
+        [bool]$SkipMeteredNetwork = $true,
+        [bool]$Toast = $true,
+        [int]$KeepLogs = 30,
+        [string]$LogRoot = (Get-WingetterUpdateWatcherLogRoot)
+    )
+
+    $ProgressPreference = "SilentlyContinue"
+    $WarningPreference = "SilentlyContinue"
+    $InformationPreference = "SilentlyContinue"
+    try {
+        $null = Invoke-WingetterUpdateCheck -SkipMeteredNetwork $SkipMeteredNetwork -Toast $Toast -KeepLogs $KeepLogs -LogRoot $LogRoot
+        return 0
+    } catch {
+        Write-WingetterScheduledUpdateCheckError -Message $_.Exception.Message -LogRoot $LogRoot
+        return 1
+    }
+}
+
+function Install-WingetterUpdateCheckRunner {
+    param(
+        [string]$ModuleDirectory,
+        [string]$CatalogPath = "",
+        [string]$Destination = (Get-WingetterUpdateCheckRunnerDirectory)
+    )
+
+    if ([string]::IsNullOrWhiteSpace($CatalogPath)) {
+        $CatalogPath = Join-Path (Split-Path -Parent $ModuleDirectory) "catalog\winget.json"
+    }
+    $moduleTarget = Join-Path $Destination "src"
+    $catalogTarget = Join-Path $Destination "catalog"
+    New-Item -ItemType Directory -Path $moduleTarget, $catalogTarget -Force | Out-Null
+    foreach ($moduleName in $Script:WingetterUpdateCheckRunnerModules) {
+        $modulePath = Join-Path $ModuleDirectory $moduleName
+        if (!(Test-Path -LiteralPath $modulePath)) { throw "The daily update check needs $moduleName, and it isn't in $ModuleDirectory." }
+        Copy-Item -LiteralPath $modulePath -Destination (Join-Path $moduleTarget $moduleName) -Force
+    }
+    if (!(Test-Path -LiteralPath $CatalogPath)) { throw "The daily update check needs the catalog, and it isn't at $CatalogPath." }
+    Copy-Item -LiteralPath $CatalogPath -Destination (Join-Path $catalogTarget "winget.json") -Force
+    $runnerPath = Join-Path $Destination "Invoke-UpdateCheck.ps1"
+    Set-WingetterFileAtomic -Path $runnerPath -Content (Get-WingetterUpdateCheckRunnerText) -Encoding UTF8
+    return $runnerPath
+}
+
+function Get-WingetterRunningExePath {
+    # The path of Wingetter.exe when this code runs inside it, else "". The exe
+    # is recognized by the bundle hash PS2EXE writes into its description.
+    param(
+        [string]$HostPath = "",
+        [string]$HostDescription = ""
+    )
+
+    if (!$PSBoundParameters.ContainsKey("HostPath")) {
+        try {
+            $hostModule = [System.Diagnostics.Process]::GetCurrentProcess().MainModule
+            $HostPath = [string]$hostModule.FileName
+            $HostDescription = [string]$hostModule.FileVersionInfo.FileDescription
+        } catch {
+            return ""
+        }
+    }
+    if ($HostDescription -match '^Wingetter bundled launcher SHA256 [0-9A-Fa-f]{64}$') { return $HostPath }
+    return ""
+}
+
+function Get-WingetterUpdateWatcherLaunch {
+    param(
+        [string]$ExePath = "",
+        [string]$ModuleDirectory = "",
+        [string]$CatalogPath = "",
+        [string]$RunnerDirectory = (Get-WingetterUpdateCheckRunnerDirectory),
+        [bool]$SkipMeteredNetwork = $true,
+        [bool]$Toast = $true,
+        [int]$KeepLogs = 30
+    )
+
+    if (![string]::IsNullOrWhiteSpace($ExePath)) {
+        $arguments = @("-UpdateCheck", "-KeepLogs", [string]$KeepLogs)
+        if ($SkipMeteredNetwork) { $arguments += "-SkipMeteredNetwork" }
+        if ($Toast) { $arguments += "-Toast" }
+        return [PSCustomObject]@{
+            Kind       = "Exe"
+            Execute    = $ExePath
+            Arguments  = Join-ProcessArguments -Arguments $arguments
+            RunnerPath = ""
+        }
+    }
+
+    $runnerPath = Install-WingetterUpdateCheckRunner -ModuleDirectory $ModuleDirectory -CatalogPath $CatalogPath -Destination $RunnerDirectory
+    $scriptArguments = New-WingetterUpdateWatcherTaskActionArguments -ScriptPath $runnerPath -SkipMeteredNetwork $SkipMeteredNetwork -Toast $Toast -KeepLogs $KeepLogs
+    return [PSCustomObject]@{
+        Kind       = "Script"
+        Execute    = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
+        Arguments  = Join-ProcessArguments -Arguments $scriptArguments
+        RunnerPath = $runnerPath
+    }
+}
+
+function Get-WingetterUpdateWatcherCommandText {
+    param([object]$Launch)
+    return ("{0} {1}" -f [string]$Launch.Execute, [string]$Launch.Arguments).Trim()
+}
+
+function Enable-WingetterUpdateWatcher {
+    param(
+        [object]$Launch,
+        [string]$TaskName = "Wingetter Update Check",
+        [DateTime]$DailyAt = ([DateTime]::Today.AddHours(9)),
+        [string]$SettingsPath = (Get-WingetterSettingsPath)
+    )
+
+    $null = Register-WingetterUpdateWatcherTask -TaskName $TaskName -DailyAt $DailyAt -Execute ([string]$Launch.Execute) -Arguments ([string]$Launch.Arguments)
+    $settings = Get-WingetterSettings -Path $SettingsPath
+    $settings.UpdateWatcherEnabled = $true
+    $settings.UpdateWatcherCommand = Get-WingetterUpdateWatcherCommandText -Launch $Launch
+    Save-WingetterSettings -Settings $settings -Path $SettingsPath
+}
+
+function Disable-WingetterUpdateWatcher {
+    param(
+        [string]$TaskName = "Wingetter Update Check",
+        [string]$SettingsPath = (Get-WingetterSettingsPath)
+    )
+
+    Unregister-WingetterUpdateWatcherTask -TaskName $TaskName
+    $settings = Get-WingetterSettings -Path $SettingsPath
+    $settings.UpdateWatcherEnabled = $false
+    $settings.UpdateWatcherCommand = ""
+    Save-WingetterSettings -Settings $settings -Path $SettingsPath
 }

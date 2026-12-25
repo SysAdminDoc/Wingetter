@@ -15,16 +15,6 @@ The evidence for each item is in RESEARCH.md.
 
 ### P3
 
-- [ ] P3 — Register the check-only update watcher from Settings, for the exe and raw-script launches
-  Why: the README advertises an optional scheduled update check, but `Register-WingetterUpdateWatcherTask` is only reachable through `tools\Register-UpdateWatcher.ps1` in a repo checkout. The release exe and the downloaded launcher have no `tools\` folder.
-  Evidence: `Register-WingetterUpdateWatcherTask` and `New-WingetterUpdateWatcherTaskActionArguments` (`src\Wingetter.UpdateWatcher.ps1`) build a `powershell.exe -File <ScriptPath>` action. Nothing in `src\Wingetter.Ui.ps1` calls them. WAU and Patch My PC Home Updater make the schedule a main feature.
-  Touches: `src\Wingetter.UpdateWatcher.ps1`, `src\Wingetter.Ui.ps1` (Settings page), `Wingetter.ps1` / `tools\Build-WingetterExe.ps1` (a `-UpdateCheck` entry point the task can call), `tools\Test-UpdateWatcher.ps1`.
-  Acceptance:
-  - From Settings, a user of either launch type can turn the daily check on and off.
-  - The task runs the same exe or a stable copy of the launcher with an update-check switch, and writes results under `%APPDATA%\Wingetter\logs\update-checks`.
-  - Turning it off unregisters the task.
-  Complexity: M
-
 - [ ] P3 — Flag an upgrade that reported success but left the version unchanged
   Why: some packages upgrade "successfully" on every run because the new version installs beside the old one or the installer does nothing. The user sees SUCCESS and the same update again next time.
   Evidence: nothing re-reads the installed version after an upgrade; `Get-WinGetInstalledVersion` is only called for the details panel. MSEndpointMgr, 2026-07-30: side-by-side products "can trap winget upgrade --all in perpetual reinstalls". winget-cli #6602 shows an upgrade installing a second instance.
@@ -90,4 +80,4 @@ The evidence for each item is in RESEARCH.md.
 - "Make the first key of a broad search cheaper": the catalog rows are `Border`/`Grid` children of a plain `StackPanel` per category in `Show-WinGetInstallerGUI`. Microsoft Learn ("Optimizing performance: controls") says virtualization is lost when "item containers are added directly to the ItemsControl". The virtualization route therefore means moving to an `ItemsControl`/`ListBox` over data items with `VirtualizingStackPanel` and `VirtualizingPanel.IsVirtualizingWhenGrouping`, not a property change.
 - "Apply to SignPath Foundation": their terms ask for a published code signing policy, multi-factor authentication for the team, and software that has "already be released in the form that should be signed". Smart App Control raises the stakes: Microsoft's FAQ says there is "no way to bypass Smart App Control protection for individual apps", and UniGetUI (v2027.1.0) and Patch My PC Home Updater (5.4.6.2) both shipped fixes for it in December 2026. Ask SignPath whether a PS2EXE-wrapped script qualifies before building the workflow.
 - "Stop fetching app icons from Google by default": winutil made the same change in PR #5199 (closed 2026-11-03), bundling a 48 px PNG per app because the favicon service returned the GitHub logo for some apps and a generic globe for others. `www.google.com/s2/favicons` answers with a 301 to a `gstatic.com/faviconV2` address. Icons are cached for 30 days (`IconCacheTtlDays` in `src\Wingetter.Common.ps1`), so Google is contacted on first launch and when the cache expires, not on every launch.
-- "Register the check-only update watcher from Settings": the task action runs `powershell.exe`, which ties it to Windows PowerShell 5.1. Keep that in mind with the PowerShell 7 item above.
+- "Run the UI smoke under PowerShell 7": the daily update check's script runner (`%LOCALAPPDATA%\Wingetter\UpdateCheck\Invoke-UpdateCheck.ps1`) is started with `powershell.exe`, so it stays on Windows PowerShell 5.1 even when the window runs under 7.

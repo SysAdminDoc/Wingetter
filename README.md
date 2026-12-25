@@ -58,7 +58,7 @@ Wingetter ships **710 applications** across **39 categories**.
 - Silent install and accepting agreements are checkboxes, for hands-free deployment.
 - **Remove new desktop shortcuts after the run** (off by default) cleans up the icons installers drop on the desktop. It only deletes shortcuts that appeared during the run and point at an app the run wrote, and the log lists each one.
 - Wingetter group profiles can keep vetted WinGet `version`, `scope`, `architecture`, `installer-type`, `locale`, `location` and `custom` options per package.
-- An optional Windows scheduled task checks for available updates. It respects pins, source policy, deferrals and maintenance windows, can skip metered networks, rotates its logs, and never installs anything by itself.
+- An optional Windows scheduled task checks for available updates. Turn it on with **Check my apps for updates every day** on the Settings page, from the exe or the script. It respects pins, source policy, deferrals and maintenance windows, skips metered networks, rotates its logs, and never installs anything by itself.
 - The offline cache downloads the selected installers in the background with `winget download`, writes an offline manifest, and generates a replay script for launching them later.
 - A Windows notification tells you when a batch finishes.
 - Wingetter checks for winget at launch. It tells missing, disabled, constrained and broken states apart, and reports whether the client is a stable, prerelease or old build, along with its feature gates. A WinGet version newer than the app knows about shows as unknown.
@@ -192,13 +192,13 @@ Run a one-time check without installing updates:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Invoke-UpdateCheck.ps1 -SkipMeteredNetwork -Toast
 ```
 
-Register a daily current-user scheduled task:
+The easy way to schedule it is **Check my apps for updates every day** on the Settings page. That registers a current-user task for 9:00 AM which runs `Wingetter.exe -UpdateCheck`, or for a script launch, a runner Wingetter copies to `%LOCALAPPDATA%\Wingetter\UpdateCheck` along with the modules it needs. Unticking the box removes the task. From a repo checkout you can also pick the time yourself:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Register-UpdateWatcher.ps1 -DailyAt 09:00
 ```
 
-Update-check logs are written under `%APPDATA%\Wingetter\logs\update-checks`.
+Update-check logs are written under `%APPDATA%\Wingetter\logs\update-checks`. A check that fails adds a line to `update-check-errors.log` in the same folder.
 
 Update policy is stored at `%APPDATA%\Wingetter\update-policy.json` or passed with `-UpdatePolicyPath`. It supports a global `GlobalNotBeforeUtc` and `MaxDeferrals`, local maintenance windows, and per-package `PackagePolicies` with `PackageId`, `NotBeforeUtc`, `MaxDeferrals` and `DeferralCount`. Updates that are deferred or fall outside a window are logged in the check result. Wingetter only reports updates and never installs them by itself.
 
