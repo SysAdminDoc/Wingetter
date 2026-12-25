@@ -16,19 +16,6 @@ Research pass of 2026-12-24. The evidence is in RESEARCH.md.
 
 ### P2
 
-- [ ] P2 — Add "Retry failed" after a run, using the existing report helper and the new exit-code classes
-  Why: a failed run leaves the user to find and re-select the failed rows by hand. `Get-WingetterRetryPackagesFromReport` already extracts failed, cancelled and not-run packages with their install options, but no UI calls it.
-  Evidence:
-  - `Get-WingetterRetryPackagesFromReport` in `src\Wingetter.Groups.ps1` is called only from `tools\Test-ProfileJson.ps1`.
-  - Competitors retry by cause: wintui's result screen retries "elevated when needed, plain retry for process-in-use failures", Wingetix retries MSI 1603 elevated, and UniGetUI 2027.1.0 names the blocking program.
-  - The Intune Enterprise App Catalog retries three times, five minutes apart.
-  Touches: `src\Wingetter.Ui.ps1` (a button next to "Export report", and `$ApplyPackageOperationDone`), `src\Wingetter.Groups.ps1`, `src\Wingetter.WinGet.ps1` (the retryable flag from the exit-code item), `tools\Test-UiSmoke.ps1`.
-  Acceptance:
-  - After a run with failures, a "Retry failed (N)" action loads exactly the retryable rows, with their original install options, into the normal preflight plan.
-  - NOT_FOUND and INVALID_MANIFEST rows are listed as not retryable, with the reason.
-  - The UI smoke covers the button state with a fixture report.
-  Complexity: M
-
 - [ ] P2 — Detect elevation and explain its consequences in the preflight plan and results
   Why: Wingetter never checks whether it runs elevated.
   - Non-elevated runs show one UAC prompt per machine-scope installer.

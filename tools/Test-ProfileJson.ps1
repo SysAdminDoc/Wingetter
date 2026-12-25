@@ -437,6 +437,30 @@ if (@($emptyRetry).Count -ne 0) { Add-Failure "Retry from all-success report sho
 $nullRetry = Get-WingetterRetryPackagesFromReport -Report $null
 if (@($nullRetry).Count -ne 0) { Add-Failure "Retry from null report should be empty." }
 
+# A failed row flagged as not retryable stays out of the retry list and comes
+# back from -NotRetryable with its reason. Source and options come from the plan.
+$flaggedReport = [PSCustomObject]@{
+    packages = @(
+        [PSCustomObject]@{ name = "Gone"; packageId = "Gone.App"; status = "FAILED"; source = ""; retryable = $false; detail = "WinGet has no package with this ID." },
+        [PSCustomObject]@{ name = "Busy"; packageId = "Busy.App"; status = "FAILED"; source = ""; retryable = $true; detail = "The app is running. Close it and try again." }
+    )
+    runPlan = [PSCustomObject]@{
+        RequestedAction = "upgrade"
+        Packages = @([PSCustomObject]@{ PackageId = "Busy.App"; SourceName = "msstore"; InstallOptions = [PSCustomObject]@{ Scope = "user" } })
+    }
+}
+$flaggedRetry = @(Get-WingetterRetryPackagesFromReport -Report $flaggedReport)
+if ($flaggedRetry.Count -ne 1 -or $flaggedRetry[0].WingetId -ne "Busy.App" -or $flaggedRetry[0].SourceName -ne "msstore" -or $flaggedRetry[0].InstallOptions.Scope -ne "user") {
+    Add-Failure "Retry packages should be Busy.App alone, with the plan's source and install options."
+}
+$flaggedSkipped = @(Get-WingetterRetryPackagesFromReport -Report $flaggedReport -NotRetryable)
+if ($flaggedSkipped.Count -ne 1 -or $flaggedSkipped[0].WingetId -ne "Gone.App" -or $flaggedSkipped[0].Reason -ne "WinGet has no package with this ID.") {
+    Add-Failure "-NotRetryable should return Gone.App with its reason."
+}
+if ((Get-WingetterRetryActionFromReport -Report $flaggedReport) -ne "upgrade" -or (Get-WingetterRetryActionFromReport -Report $fixtureReport) -ne "install") {
+    Add-Failure "A retry should repeat the report's run plan action and default to install."
+}
+
 $complianceInstalled = @{
     "Google.Chrome" = [PSCustomObject]@{ PackageId = "Google.Chrome"; InstalledVersion = "124.0"; AvailableVersion = "125.0"; IsUpdateAvailable = $true; Source = "winget" }
     "Mozilla.Firefox" = [PSCustomObject]@{ PackageId = "Mozilla.Firefox"; InstalledVersion = "115.0"; AvailableVersion = ""; IsUpdateAvailable = $false; Source = "winget" }

@@ -164,6 +164,8 @@ powershell -ExecutionPolicy Bypass -File "C:\Path\To\Wingetter.ps1"
 
 **Export report** becomes available after an install or update run and writes a migration report as Markdown or JSON. The report lists the selected packages, status counts, commands, result log paths, installed and available versions, sources, scan timestamps, and any import warnings.
 
+**Retry failed (N)** sits next to it when the last run left failures. It sends the failed, stopped and not-run packages back through the review dialog with the install options they had. A package that a retry can't fix, like an ID winget doesn't have, stays out, and the button's tooltip says why.
+
 **Diagnostics** writes a redacted support ZIP from the toolbar, and `tools\Export-DiagnosticsBundle.ps1` does the same from the command line. The bundle holds catalog and version metadata, recent `%APPDATA%\Wingetter\logs` files, update-check summaries, the latest migration report when there is one, `winget --info`, `winget source list`, `winget pin list`, and source policy exports with private REST headers redacted.
 
 **Import Group** accepts official WinGet import or export JSON, Wingetter group JSON, or a plain JSON array of package IDs. Packages that aren't in the Wingetter catalog are reported and skipped. Safe package metadata such as WinGet `Version` and Wingetter `InstallOptions` is kept, with an import warning so you can review it before a run starts. Raw `Override` and arbitrary argument fields are rejected.

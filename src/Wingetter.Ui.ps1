@@ -2414,6 +2414,7 @@ function Show-WinGetInstallerGUI {
                     <Grid x:Name="UtilityActionsGrid" Margin="0,0,0,8" Visibility="Collapsed">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <Button x:Name="ExportReportBtn" Grid.Column="0" Style="{StaticResource ToolBtn}" Content="Export report" Margin="0,0,4,0" FontSize="11.5" Cursor="Hand" IsEnabled="False" Visibility="Collapsed" ToolTip="Export the most recent install or update migration report"/>
+                        <Button x:Name="RetryFailedBtn" Grid.Column="1" Style="{StaticResource ToolBtn}" Content="Retry failed" Margin="4,0,0,0" FontSize="11.5" Cursor="Hand" IsEnabled="False" Visibility="Collapsed"/>
                         <Button x:Name="CancelBtn" Grid.Column="1" Style="{StaticResource ToolBtn}" Content="Stop run" Margin="4,0,0,0" FontSize="11.5" Cursor="Hand" IsEnabled="False" Visibility="Collapsed"/>
                     </Grid>
                     <Button x:Name="InstallBtn" Content="Review &amp; install" FontSize="14" FontWeight="SemiBold" Padding="22,13" Cursor="Hand" Foreground="White" IsEnabled="False">
@@ -2491,6 +2492,7 @@ function Show-WinGetInstallerGUI {
     $CancelBtn        = $Window.FindName("CancelBtn")
     $UpdateAllBtn     = $Window.FindName("UpdateAllBtn")
     $ExportReportBtn  = $Window.FindName("ExportReportBtn")
+    $RetryFailedBtn   = $Window.FindName("RetryFailedBtn")
     $SelectAllBtn     = $Window.FindName("SelectAllBtn")
     $DeselectAllBtn   = $Window.FindName("DeselectAllBtn")
     $ExportBtn        = $Window.FindName("ExportBtn")
@@ -2687,7 +2689,7 @@ function Show-WinGetInstallerGUI {
     $CorporateModeCheck.IsChecked = [bool]$ui["SourcePolicy"].CorporateMode
     $PrivateIconModeCheck.IsChecked = [bool]$ui["PrivateIconMode"]
 
-    foreach ($btn in @($SelectAllBtn, $DeselectAllBtn, $CopyCommandBtn, $ExportBtn, $ExportSourcesBtn, $EditSourcePolicyBtn, $DiagnosticsBtn, $UpdatePolicyBtn, $DownloadCacheBtn, $ImportBtn, $GalleryBtn, $InstallWinGetBtn, $ExportReportBtn, $CancelBtn, $LoadGroupBtn, $SaveGroupBtn, $DeleteGroupBtn, $ClearSelectionBtn, $PackageDetailsCloseBtn, $ui["PinPackageBtn"], $ui["PinBlockingBtn"], $ui["PinInstalledBtn"], $ui["RemovePinBtn"])) {
+    foreach ($btn in @($SelectAllBtn, $DeselectAllBtn, $CopyCommandBtn, $ExportBtn, $ExportSourcesBtn, $EditSourcePolicyBtn, $DiagnosticsBtn, $UpdatePolicyBtn, $DownloadCacheBtn, $ImportBtn, $GalleryBtn, $InstallWinGetBtn, $ExportReportBtn, $RetryFailedBtn, $CancelBtn, $LoadGroupBtn, $SaveGroupBtn, $DeleteGroupBtn, $ClearSelectionBtn, $PackageDetailsCloseBtn, $ui["PinPackageBtn"], $ui["PinBlockingBtn"], $ui["PinInstalledBtn"], $ui["RemovePinBtn"])) {
         [void]$ui["Elements"]["SecButtons"].Add($btn)
     }
     foreach ($chk in @($SilentCheck, $AcceptCheck, $IncludePinnedCheck, $PrivateIconModeCheck, $CorporateModeCheck)) {
@@ -4893,6 +4895,21 @@ function Show-WinGetInstallerGUI {
         }
         $CancelBtn.IsEnabled = $anyRunning
         $CancelBtn.Visibility = if ($anyRunning) { [System.Windows.Visibility]::Visible } else { [System.Windows.Visibility]::Collapsed }
+        # "Retry failed (N)" shares the Stop run cell, so it only shows while
+        # nothing runs. N counts the rows a retry can help; rows it can't help
+        # are named in the tooltip with the reason.
+        $retryRows = @(Get-WingetterRetryPackagesFromReport -Report $ui["LastRunReport"])
+        $noRetryRows = @(Get-WingetterRetryPackagesFromReport -Report $ui["LastRunReport"] -NotRetryable)
+        $RetryFailedBtn.Content = "Retry failed ($($retryRows.Count))"
+        $RetryFailedBtn.IsEnabled = ($retryRows.Count -gt 0 -and -not $anyRunning)
+        $RetryFailedBtn.Visibility = if (($retryRows.Count + $noRetryRows.Count) -gt 0 -and -not $anyRunning) { [System.Windows.Visibility]::Visible } else { [System.Windows.Visibility]::Collapsed }
+        $retryTip = if ($retryRows.Count -gt 0) { "Review and run again the packages that failed, were stopped or didn't run." } else { "Nothing from the last run can be retried." }
+        if ($noRetryRows.Count -gt 0) {
+            $noRetryShown = @($noRetryRows | Select-Object -First 6 | ForEach-Object { "$($_.Name) ($($_.Reason))" })
+            $noRetryMore = if ($noRetryRows.Count -gt 6) { "; and $($noRetryRows.Count - 6) more" } else { "" }
+            $retryTip += " Not retryable: $($noRetryShown -join '; ')$noRetryMore"
+        }
+        $RetryFailedBtn.ToolTip = $retryTip
         $ExportReportBtn.Visibility = if ($null -ne $ui["LastRunReport"] -and -not $pkgRunning) { [System.Windows.Visibility]::Visible } else { [System.Windows.Visibility]::Collapsed }
         $ui["UtilityActionsGrid"].Visibility = if ($anyRunning -or $null -ne $ui["LastRunReport"]) { [System.Windows.Visibility]::Visible } else { [System.Windows.Visibility]::Collapsed }
 
@@ -4951,7 +4968,8 @@ function Show-WinGetInstallerGUI {
                 [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier("Wingetter").Show($toast)
             } catch {}
 
-            if ([bool]$Message.IsUpdate) {
+            # A retried update can finish outside the update view.
+            if ([bool]$Message.IsUpdate -and [bool]$ui["IsUpdateMode"]) {
                 $doneMsg = $ProgressText.Text
                 & $ExitUpdateView
                 $ProgressText.Text = $doneMsg
@@ -5082,31 +5100,14 @@ function Show-WinGetInstallerGUI {
         }
     }.GetNewClosure())
 
-    # Install / Update handler
-    $InstallBtn.Add_Click({
-        if ([bool]$ui["OperationRunning"]) { return }
-        $status = Test-WingetterPackageSource -SourceAdapter $ui["PackageSource"]
-        if (-not $status.Installed) { [System.Windows.MessageBox]::Show((& $GetWinGetRequiredMessage $status "install packages"), "WinGet Required", "OK", "Warning"); return }
-        $selected = @()
-        foreach ($cb in $ui["AllCheckboxes"].Values) {
-            if ($cb.IsChecked) {
-                $sourceName = Get-WingetterPackageCatalogSourceName -App $cb.Tag -DefaultSource $ui["PackageSource"].Name
-                $selected += [PSCustomObject]@{ Name = $cb.Tag.Name; WingetId = $cb.Tag.WingetId; SourceName = $sourceName; InstallOptions = (& $GetPackageInstallOptions ([string]$cb.Tag.WingetId)) }
-            }
-        }
-        if ($selected.Count -eq 0) { [System.Windows.MessageBox]::Show("Select at least one app before continuing.", "No Apps Selected", "OK", "Information"); return }
+    # Builds the preflight plan for a list of packages, shows it for review and
+    # starts the worker on the rows left ticked. The Install button and "Retry
+    # failed" both end here. $Notes are rows left out before the plan (Name and
+    # Reason); they go to the top of the run log.
+    $StartPackageRun = {
+        param([object[]]$Selected, [string]$Operation, [string]$ProfileName, [object[]]$Notes = @())
 
-        $isUpdate = $ui["IsUpdateMode"]
-        $operation = if ($isUpdate) { "upgrade" } else { "install" }
-        $profileName = "Manual selection"
-        try {
-            if ($ui["IsUpdateMode"]) {
-                $profileName = "Update review"
-            } elseif ($GroupCombo.SelectedItem -and $GroupCombo.SelectedItem.Tag -and $GroupCombo.SelectedItem.Tag["Name"]) {
-                $profileName = [string]$GroupCombo.SelectedItem.Tag["Name"]
-            }
-        } catch {}
-
+        $isUpdate = ($Operation -eq "upgrade")
         $pinStatuses = @{}
         foreach ($pinId in @($ui["PinnedIds"].Keys)) {
             $pinType = [string]$ui["PinnedIds"][$pinId]
@@ -5149,6 +5150,9 @@ function Show-WinGetInstallerGUI {
         $LogEntriesPanel.Children.Clear()
         $LogPanelBorder.Visibility = [System.Windows.Visibility]::Visible
         $LogToggleBtn.Content = "Hide"
+        foreach ($note in @($Notes)) {
+            if ($null -ne $note) { & $AddLogEntry ([string]$note.Name) "NOT RETRIED" "" ([string]$note.Reason) }
+        }
         $ui["Cancelled"] = $false
         & $SetOperationRunningState $true
         $ProgressBar.Value = 0
@@ -5174,6 +5178,53 @@ function Show-WinGetInstallerGUI {
             & $SetOperationRunningState $false
             $ProgressText.Text = "Could not start package worker: $($_.Exception.Message)"
         }
+    }
+
+    # Install / Update handler
+    $InstallBtn.Add_Click({
+        if ([bool]$ui["OperationRunning"]) { return }
+        $status = Test-WingetterPackageSource -SourceAdapter $ui["PackageSource"]
+        if (-not $status.Installed) { [System.Windows.MessageBox]::Show((& $GetWinGetRequiredMessage $status "install packages"), "WinGet Required", "OK", "Warning"); return }
+        $selected = @()
+        foreach ($cb in $ui["AllCheckboxes"].Values) {
+            if ($cb.IsChecked) {
+                $sourceName = Get-WingetterPackageCatalogSourceName -App $cb.Tag -DefaultSource $ui["PackageSource"].Name
+                $selected += [PSCustomObject]@{ Name = $cb.Tag.Name; WingetId = $cb.Tag.WingetId; SourceName = $sourceName; InstallOptions = (& $GetPackageInstallOptions ([string]$cb.Tag.WingetId)) }
+            }
+        }
+        if ($selected.Count -eq 0) { [System.Windows.MessageBox]::Show("Select at least one app before continuing.", "No Apps Selected", "OK", "Information"); return }
+
+        $operation = if ($ui["IsUpdateMode"]) { "upgrade" } else { "install" }
+        $profileName = "Manual selection"
+        try {
+            if ($ui["IsUpdateMode"]) {
+                $profileName = "Update review"
+            } elseif ($GroupCombo.SelectedItem -and $GroupCombo.SelectedItem.Tag -and $GroupCombo.SelectedItem.Tag["Name"]) {
+                $profileName = [string]$GroupCombo.SelectedItem.Tag["Name"]
+            }
+        } catch {}
+
+        & $StartPackageRun $selected $operation $profileName
+    }.GetNewClosure())
+
+    # Retry failed: the last run's failed, stopped and not-run rows go back
+    # through the same plan review with the install options they had.
+    $RetryFailedBtn.Add_Click({
+        if ([bool]$ui["OperationRunning"]) { return }
+        $status = Test-WingetterPackageSource -SourceAdapter $ui["PackageSource"]
+        if (-not $status.Installed) { [System.Windows.MessageBox]::Show((& $GetWinGetRequiredMessage $status "retry packages"), "WinGet Required", "OK", "Warning"); return }
+
+        $report = $ui["LastRunReport"]
+        $retryPackages = @(Get-WingetterRetryPackagesFromReport -Report $report)
+        if ($retryPackages.Count -eq 0) {
+            $ProgressText.Text = "Nothing from the last run can be retried."
+            return
+        }
+        $retryName = [string]$report.profileName
+        if ([string]::IsNullOrWhiteSpace($retryName)) { $retryName = "Manual selection" }
+        if ($retryName -notlike "Retry: *") { $retryName = "Retry: $retryName" }
+
+        & $StartPackageRun $retryPackages (Get-WingetterRetryActionFromReport -Report $report) $retryName @(Get-WingetterRetryPackagesFromReport -Report $report -NotRetryable)
     }.GetNewClosure())
 
     # ========================================================
@@ -6984,6 +7035,69 @@ function Show-WinGetInstallerGUI {
         }
         Test-WingetterUiSmokeBaseline -Ui $ui -Window $Window -Controls $ui["SmokeControls"]
         Save-WingetterUiSmokeScreenshot -Ui $ui -Window $Window -Name "07-browse-restored.png" -Element $Window
+
+        # "Retry failed (N)" follows the last run's report. Of five rows, a
+        # plain failure and a stopped one can be retried. "No such package" and
+        # "invalid manifest" can't, and the tooltip says why.
+        $smokeRetrySelected = @(
+            [PSCustomObject]@{ Name = "VLC"; WingetId = "VideoLAN.VLC"; SourceName = "winget"; InstallOptions = [PSCustomObject]@{ Scope = "machine" } },
+            [PSCustomObject]@{ Name = "Discord"; WingetId = "Discord.Discord"; SourceName = "winget"; InstallOptions = $null },
+            [PSCustomObject]@{ Name = "Gone App"; WingetId = "Smoke.GoneApp"; SourceName = "winget"; InstallOptions = $null },
+            [PSCustomObject]@{ Name = "Bad Manifest"; WingetId = "Smoke.BadManifest"; SourceName = "winget"; InstallOptions = $null },
+            [PSCustomObject]@{ Name = "7-Zip"; WingetId = "7zip.7zip"; SourceName = "winget"; InstallOptions = $null }
+        )
+        $smokeRetryResults = @(foreach ($smokeRow in @(
+            @("VideoLAN.VLC", "FAILED", 1603),
+            @("Discord.Discord", "CANCELLED", 1),
+            @("Smoke.GoneApp", "FAILED", -1978335212),
+            @("Smoke.BadManifest", "FAILED", -1978335190),
+            @("7zip.7zip", "SUCCESS", 0)
+        )) {
+            $smokeCodeInfo = Get-WinGetExitCodeInfo -ExitCode ([int]$smokeRow[2])
+            [PSCustomObject]@{
+                PackageId       = [string]$smokeRow[0]
+                Status          = [string]$smokeRow[1]
+                Action          = "Install"
+                ExitCode        = [int]$smokeRow[2]
+                ExitCodeMeaning = if ($smokeCodeInfo) { [string]$smokeCodeInfo.Meaning } else { "" }
+                Detail          = if ($smokeCodeInfo) { [string]$smokeCodeInfo.Detail } else { "" }
+                Retryable       = Test-WinGetResultRetryable -Status ([string]$smokeRow[1]) -ExitCode ([int]$smokeRow[2])
+                Command         = "winget install --id $($smokeRow[0]) --exact"
+                ResultPath      = ""
+                StdOutExcerpt   = ""
+                StdErrExcerpt   = ""
+            }
+        })
+        $smokeRetryPlan = New-WingetterRunPlan -Action "install" -SelectedPackages $smokeRetrySelected -ProfileName "Smoke"
+        $ui["LastRunReport"] = New-WingetterMigrationReport -ProfileName "Smoke" -SelectedPackages $smokeRetrySelected -RunResults $smokeRetryResults -RunPlan $smokeRetryPlan
+        & $SetOperationRunningState $false
+        $Window.UpdateLayout()
+        if ($RetryFailedBtn.Visibility -ne [System.Windows.Visibility]::Visible -or -not $RetryFailedBtn.IsEnabled -or [string]$RetryFailedBtn.Content -ne "Retry failed (2)") {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Retry failed button shows '$($RetryFailedBtn.Content)' (visible: $($RetryFailedBtn.Visibility), enabled: $($RetryFailedBtn.IsEnabled)); expected an enabled 'Retry failed (2)'."
+        }
+        $smokeRetryTip = [string]$RetryFailedBtn.ToolTip
+        if ($smokeRetryTip -notmatch 'Gone App \(WinGet has no package with this ID\.\)' -or $smokeRetryTip -notmatch 'Bad Manifest \(The package manifest is invalid\.\)') {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Retry failed tooltip does not name the rows that can't be retried with their reasons: '$smokeRetryTip'."
+        }
+        $smokeRetryPackages = @(Get-WingetterRetryPackagesFromReport -Report $ui["LastRunReport"])
+        $smokeRetryVlc = @($smokeRetryPackages | Where-Object { $_.WingetId -eq "VideoLAN.VLC" })
+        if ($smokeRetryPackages.Count -ne 2 -or $smokeRetryVlc.Count -ne 1 -or [string]$smokeRetryVlc[0].InstallOptions.Scope -ne "machine") {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Retry should load VLC and Discord with VLC's machine scope; got $(@($smokeRetryPackages | ForEach-Object { $_.WingetId }) -join ', ')."
+        }
+        Test-WingetterUiSmokeBounds -Ui $ui -Window $Window -Name "RetryFailedBtn" -Element $RetryFailedBtn
+        Save-WingetterUiSmokeScreenshot -Ui $ui -Window $Window -Name "16-retry-failed.png" -Element $Window
+
+        & $SetOperationRunningState $true
+        if ($RetryFailedBtn.Visibility -ne [System.Windows.Visibility]::Collapsed -or $CancelBtn.Visibility -ne [System.Windows.Visibility]::Visible) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Retry failed stayed on screen while a run was in progress."
+        }
+        $ui["LastRunReport"] = New-WingetterMigrationReport -ProfileName "Smoke" -SelectedPackages @($smokeRetrySelected[4]) -RunResults @($smokeRetryResults[4])
+        & $SetOperationRunningState $false
+        if ($RetryFailedBtn.Visibility -ne [System.Windows.Visibility]::Collapsed -or $ExportReportBtn.Visibility -ne [System.Windows.Visibility]::Visible) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Retry failed showed after a run with no failures (export report visible: $($ExportReportBtn.Visibility))."
+        }
+        $ui["LastRunReport"] = $null
+        & $SetOperationRunningState $false
 
         [void]$Window.Close()
     } else {

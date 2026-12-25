@@ -618,33 +618,67 @@ function Export-WingetterMigrationReport {
 }
 
 function Get-WingetterRetryPackagesFromReport {
-    param([object]$Report)
+    # The packages of a run report worth running again: failed, cancelled and
+    # not-run rows, each with the source and install options its run plan had.
+    # A failed row whose exit code says a retry can't work (no such package, an
+    # invalid manifest, a policy block) is left out. -NotRetryable returns those
+    # rows instead, with the reason.
+    param(
+        [object]$Report,
+        [switch]$NotRetryable
+    )
 
     if ($null -eq $Report -or $null -eq $Report.packages) { return @() }
+    # A report is an ordered dictionary straight from a run and a plain object
+    # once it has been through JSON, and older ones lack the newer fields, so
+    # the optional ones are read by name.
+    $planById = @{}
+    $runPlan = Get-WingetterObjectPropertyValue -InputObject $Report -PropertyName "runPlan"
+    foreach ($planPkg in @(Get-WingetterObjectPropertyValue -InputObject $runPlan -PropertyName "Packages")) {
+        $planId = [string](Get-WingetterObjectPropertyValue -InputObject $planPkg -PropertyName "PackageId")
+        if ($planId -and -not $planById.ContainsKey($planId)) { $planById[$planId] = $planPkg }
+    }
+
     $retryStatuses = @("FAILED", "CANCELLED", "NOT RUN")
-    $retryable = [System.Collections.ArrayList]::new()
+    $rows = [System.Collections.ArrayList]::new()
     foreach ($pkg in @($Report.packages)) {
         $status = [string]$pkg.status
-        if ($retryStatuses -contains $status) {
-            $installOptions = $null
-            if ($Report.runPlan -and $Report.runPlan.Packages) {
-                foreach ($planPkg in @($Report.runPlan.Packages)) {
-                    if ([string]$planPkg.PackageId -eq [string]$pkg.packageId -and $planPkg.PSObject.Properties["InstallOptions"]) {
-                        $installOptions = $planPkg.InstallOptions
-                        break
-                    }
-                }
-            }
-            [void]$retryable.Add([PSCustomObject]@{
-                Name           = [string]$pkg.name
-                WingetId       = [string]$pkg.packageId
-                SourceName     = if ($pkg.source) { [string]$pkg.source } else { "winget" }
-                PriorStatus    = $status
-                InstallOptions = $installOptions
-            })
+        if ($retryStatuses -notcontains $status) { continue }
+        # Reports written before the retryable flag existed have no value here.
+        $retryFlag = Get-WingetterObjectPropertyValue -InputObject $pkg -PropertyName "retryable"
+        $canRetry = ($null -eq $retryFlag) -or [bool]$retryFlag
+        if ($canRetry -eq [bool]$NotRetryable) { continue }
+
+        $packageId = [string]$pkg.packageId
+        $planPkg = if ($planById.ContainsKey($packageId)) { $planById[$packageId] } else { $null }
+        $planSource = [string](Get-WingetterObjectPropertyValue -InputObject $planPkg -PropertyName "SourceName")
+        $sourceName = if ($planSource) { $planSource } elseif ($pkg.source) { [string]$pkg.source } else { "winget" }
+        $row = [ordered]@{
+            Name           = [string]$pkg.name
+            WingetId       = $packageId
+            SourceName     = $sourceName
+            PriorStatus    = $status
+            InstallOptions = Get-WingetterObjectPropertyValue -InputObject $planPkg -PropertyName "InstallOptions"
         }
+        if ($NotRetryable) {
+            $reason = [string](Get-WingetterObjectPropertyValue -InputObject $pkg -PropertyName "detail")
+            if (!$reason) { $reason = [string](Get-WingetterObjectPropertyValue -InputObject $pkg -PropertyName "exitCodeMeaning") }
+            if (!$reason) { $reason = "WinGet's exit code says a retry won't help." }
+            $row["Reason"] = $reason
+        }
+        [void]$rows.Add([PSCustomObject]$row)
     }
-    return [object[]]$retryable.ToArray()
+    return [object[]]$rows.ToArray()
+}
+
+function Get-WingetterRetryActionFromReport {
+    # The action a retry of this report runs: what the report's run plan asked for.
+    param([object]$Report)
+
+    $runPlan = Get-WingetterObjectPropertyValue -InputObject $Report -PropertyName "runPlan"
+    $requested = [string](Get-WingetterObjectPropertyValue -InputObject $runPlan -PropertyName "RequestedAction")
+    if ($requested -in @("upgrade", "uninstall")) { return $requested }
+    return "install"
 }
 
 function New-WingetterComplianceReport {
