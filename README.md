@@ -69,7 +69,7 @@ Wingetter ships **710 applications** across **39 categories**.
 
 - Save a selection as a named group and load it again later.
 - **Compare with this PC** checks a starter or saved group against the installed-app scan and lists what's missing, current, waiting for an update, pinned or blocked by source policy. **Select missing** ticks only the missing apps, ready for review. The comparison runs no winget command and changes nothing.
-- The Profile Gallery lists the public profiles checked into this repo. It verifies their SHA256 hashes, shows every package ID and source for review, and imports only as a selection.
+- **Profile gallery** lists the public profiles checked into this repo. It verifies their SHA256 hashes, shows every package ID and source for review, and imports only as a selection.
 - Export a selection as a standalone PS1 installer script, a reusable Wingetter group profile, a file for `winget import`, or a declarative `.winget` configuration file.
 - Import official WinGet export or import JSON, Wingetter group JSON, or a plain array of package IDs.
 - Copy the raw `winget install` commands to the clipboard.
@@ -160,7 +160,7 @@ powershell -ExecutionPolicy Bypass -File "C:\Path\To\Wingetter.ps1"
 
 ### Exporting and importing
 
-**Export Selection** writes the current selection in one of four formats.
+**Export selection** writes the current selection in one of four formats.
 
 - WinGet import JSON is an official `winget import` file with `Sources`, `Packages` and `PackageIdentifier` entries.
 - Wingetter group JSON is a portable profile you can import back into Wingetter on any machine. It keeps the legacy `PackageIds` list for compatibility and adds `Packages` entries when a package carries vetted install options.
@@ -171,19 +171,19 @@ powershell -ExecutionPolicy Bypass -File "C:\Path\To\Wingetter.ps1"
 
 **Retry failed (N)** sits next to it when the last run left failures. It sends the failed, stopped and not-run packages back through the review dialog with the install options they had. A package that a retry can't fix, like an ID winget doesn't have, stays out, and the button's tooltip says why.
 
-**Diagnostics** writes a redacted support ZIP from the toolbar, and `tools\Export-DiagnosticsBundle.ps1` does the same from the command line. The bundle holds catalog and version metadata, recent `%APPDATA%\Wingetter\logs` files, update-check summaries, the latest migration report when there is one, `winget --info`, `winget source list`, `winget pin list`, and source policy exports with private REST headers redacted.
+**Export diagnostics** on the Diagnostics page writes a redacted support ZIP, and `tools\Export-DiagnosticsBundle.ps1` does the same from the command line. The bundle holds catalog and version metadata, recent `%APPDATA%\Wingetter\logs` files, update-check summaries, the latest migration report when there is one, `winget --info`, `winget source list`, `winget pin list`, and source policy exports with private REST headers redacted.
 
-**Import Group** accepts official WinGet import or export JSON, Wingetter group JSON, or a plain JSON array of package IDs. Packages that aren't in the Wingetter catalog are reported and skipped. Safe package metadata such as WinGet `Version` and Wingetter `InstallOptions` is kept, with an import warning so you can review it before a run starts. Raw `Override` and arbitrary argument fields are rejected.
+**Import group** accepts official WinGet import or export JSON, Wingetter group JSON, or a plain JSON array of package IDs. Packages that aren't in the Wingetter catalog are reported and skipped. Safe package metadata such as WinGet `Version` and Wingetter `InstallOptions` is kept, with an import warning so you can review it before a run starts. Raw `Override` and arbitrary argument fields are rejected.
 
-**Profile Gallery** opens the read-only profile index checked in at `profiles/gallery.json`. Each profile file under `profiles/gallery/` has to match its SHA256 hash, and it may hold only package IDs, names and sources plus a constrained set of safe install options. A profile is imported only after you accept the package review dialog. A gallery import selects packages in Wingetter and never starts an install or update.
+**Profile gallery** opens the read-only profile index checked in at `profiles/gallery.json`. Each profile file under `profiles/gallery/` has to match its SHA256 hash, and it may hold only package IDs, names and sources plus a constrained set of safe install options. A profile is imported only after you accept the package review dialog. A gallery import selects packages in Wingetter and never starts an install or update.
 
 ### Icons and source policy
 
-App icons come from `catalog/icons.zip`, which holds one 32 px PNG per publisher domain in the catalog (515 of 553 right now). The launcher downloads it with the modules, checks its pinned SHA256 and keeps it for later launches, and `Wingetter.exe` carries it inside. By default nothing is fetched for the apps it leaves out. **Fetch missing app icons from Google**, in Trust and privacy and on the Settings page, changes that from the next launch on. It's saved in `%APPDATA%\Wingetter\settings.json`. Those downloads go over HTTPS to Google's favicon hosts and nowhere else, use short timeouts, and are cached for the configured TTL. A response over 256 KB, or one that isn't an image, is thrown away.
+App icons come from `catalog/icons.zip`, which holds one 32 px PNG per publisher domain in the catalog (516 of 553 right now). The launcher downloads it with the modules, checks its pinned SHA256 and keeps it for later launches, and `Wingetter.exe` carries it inside. By default nothing is fetched for the apps it leaves out. **Fetch missing app icons from Google**, in Trust and privacy and on the Settings page, changes that from the next launch on. It's saved in `%APPDATA%\Wingetter\settings.json`. Those downloads go over HTTPS to Google's favicon hosts and nowhere else, use short timeouts, and are cached for the configured TTL. A response over 256 KB, or one that isn't an image, is thrown away.
 
 The only other request the window makes by itself is the update notice. At most once a day, at startup, it reads `release/manifest.json` from this repository on `raw.githubusercontent.com` and compares the version there with its own. Nothing about your PC is sent. Clear **Tell me when a newer Wingetter is out** on the Settings page to stop it. The choice is saved in the same settings file, and each check leaves one line in `%APPDATA%\Wingetter\logs\self-update-check.log`.
 
-The corporate source policy is stored at `%APPDATA%\Wingetter\source-policy.json`. Turn on **Enforce trusted source policy** to refuse selected packages whose source isn't listed there. Sources can carry optional priority values, and **Export Sources** writes reproducible `winget source add` commands. It adds `--priority` only for WinGet 1.30 and later. WinGet 1.29 has the option too, but only as an experimental feature that's off by default. Private source headers are redacted by default. Use `Export-WingetterSourcePolicy -IncludeRawHeaders` only when you mean to create a policy file with secrets in it. `Get-WingetterSourcePolicyDrift` compares the policy's sources with live `winget source list` output and reports missing, extra, changed, explicit, trust and priority drift.
+The corporate source policy is stored at `%APPDATA%\Wingetter\source-policy.json`. Turn on **Enforce trusted source policy** to refuse selected packages whose source isn't listed there. Sources can carry optional priority values, and **Export source report** on the Diagnostics page writes reproducible `winget source add` commands. It adds `--priority` only for WinGet 1.30 and later. WinGet 1.29 has the option too, but only as an experimental feature that's off by default. Private source headers are redacted by default. Use `Export-WingetterSourcePolicy -IncludeRawHeaders` only when you mean to create a policy file with secrets in it. `Get-WingetterSourcePolicyDrift` compares the policy's sources with live `winget source list` output and reports missing, extra, changed, explicit, trust and priority drift.
 
 ### Scheduled Update Checks
 
@@ -205,7 +205,7 @@ Update policy is stored at `%APPDATA%\Wingetter\update-policy.json` or passed wi
 
 ### Offline Download Cache
 
-Use **Download Cache** in the toolbar, or run:
+Use **Download cache** in the toolbar, or run:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Invoke-OfflineCache.ps1 -PackageId Google.Chrome,Mozilla.Firefox -AcceptAgreements
