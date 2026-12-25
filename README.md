@@ -58,7 +58,7 @@ Wingetter ships **710 applications** across **39 categories**.
 - An optional Windows scheduled task checks for available updates. It respects pins, source policy, deferrals and maintenance windows, can skip metered networks, rotates its logs, and never installs anything by itself.
 - The offline cache downloads the selected installers in the background with `winget download`, writes an offline manifest, and generates a replay script for launching them later.
 - A Windows notification tells you when a batch finishes.
-- Wingetter checks for winget at launch. It tells missing, disabled, constrained and broken states apart, and reports whether the client is stable, prerelease or old, along with its feature gates.
+- Wingetter checks for winget at launch. It tells missing, disabled, constrained and broken states apart, and reports whether the client is a stable, prerelease or old build, along with its feature gates. A WinGet version newer than the app knows about shows as unknown.
 - WinGet repair goes through App Installer registration and `Microsoft.WinGet.Client`, with JSONL bootstrap logs, instead of raw package downloads. Repair is skipped when policy or constrained language mode would block it.
 
 ### Profiles, import and export
@@ -174,7 +174,7 @@ powershell -ExecutionPolicy Bypass -File "C:\Path\To\Wingetter.ps1"
 
 Private icon mode is stored in `%APPDATA%\Wingetter\settings.json`. Turn on **Do not download app icons** to stop all remote favicon downloads and keep the letter icons. With remote icons on, cached icons expire after the configured TTL and fetches use short timeouts, so a restricted network doesn't stall the UI. Icon downloads go over HTTPS to Google's favicon hosts and nowhere else. A response over 256 KB, or one that isn't an image, is thrown away.
 
-The corporate source policy is stored at `%APPDATA%\Wingetter\source-policy.json`. Turn on **Enforce trusted source policy** to refuse selected packages whose source isn't listed there. Sources can carry optional WinGet 1.29+ priority values, and **Export Sources** writes reproducible `winget source add` commands, adding `--priority` only when the detected WinGet version supports it. Private source headers are redacted by default. Use `Export-WingetterSourcePolicy -IncludeRawHeaders` only when you mean to create a policy file with secrets in it. `Get-WingetterSourcePolicyDrift` compares the policy's sources with live `winget source list` output and reports missing, extra, changed, explicit, trust and priority drift.
+The corporate source policy is stored at `%APPDATA%\Wingetter\source-policy.json`. Turn on **Enforce trusted source policy** to refuse selected packages whose source isn't listed there. Sources can carry optional priority values, and **Export Sources** writes reproducible `winget source add` commands. It adds `--priority` only for WinGet 1.30 and later. WinGet 1.29 has the option too, but only as an experimental feature that's off by default. Private source headers are redacted by default. Use `Export-WingetterSourcePolicy -IncludeRawHeaders` only when you mean to create a policy file with secrets in it. `Get-WingetterSourcePolicyDrift` compares the policy's sources with live `winget source list` output and reports missing, extra, changed, explicit, trust and priority drift.
 
 ### Scheduled Update Checks
 

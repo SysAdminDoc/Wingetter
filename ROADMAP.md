@@ -14,24 +14,6 @@ Actionable work only. Historical and completed roadmap material is archived in C
 
 Research pass of 2026-12-24. The evidence is in RESEARCH.md.
 
-### P1
-
-- [ ] P1 — Stop calling every current WinGet client "Prerelease", and gate `--priority` on 1.30
-  Why:
-  - `Get-WinGetClientReadiness` in `src\Wingetter.WinGet.ps1` defaults to `LatestStableVersion = "1.28.240"` and `LatestPrereleaseVersion = "1.29.280"`. Stable 1.29.280, 1.29.380 and 1.30.320 users therefore see "Prerelease" in the status tooltip and diagnostics.
-  - `Test-WingetterWinGetSourcePrioritySupported` (`src\Wingetter.Sources.ps1`) and the `SourcePriority` feature flag enable `--priority` from 1.29.0, but in 1.29 the feature is experimental and off by default.
-  Evidence:
-  - GitHub releases: v1.29.280 (2026-06-24), v1.29.290 (2026-08-24), v1.29.380 (2026-09-21) and v1.30.320 (2026-12-08) are not prereleases. v1.30.310 (2026-11-24), v1.29.250 and v1.29.240 are prereleases without a `-preview` suffix.
-  - The v1.29.380 notes say "Experimental under `sourcePriority`; defaulted to disabled". The v1.30.320 notes say source priority "is now available without enabling an experimental feature".
-  - `tools\Test-WinGetRunner.ps1` asserts that v1.29.280 is Prerelease.
-  Touches: `src\Wingetter.WinGet.ps1` (`Get-WinGetClientReadiness`), `src\Wingetter.Sources.ps1` (`Test-WingetterWinGetSourcePrioritySupported`), `tools\Test-WinGetRunner.ps1`, `tools\Test-SourcePolicy.ps1`.
-  Acceptance:
-  - The channel comes from shipped lists of known stable and known prerelease versions, taken from the GitHub releases at release time, not from "at or above the 1.29.280 constant". A version-only rule would misread suffixless prereleases such as v1.30.310. `Get-WinGetClientReadiness` stays offline.
-  - The stable list ends at 1.30.320. A version in neither list reports the existing "Unknown" channel, not Prerelease.
-  - The tests expect v1.30.320 and v1.29.380 to be Stable, and v1.30.310 and v1.30.140-preview to be Prerelease.
-  - `--priority` is only emitted for 1.30.0 and later, and a test builds a 1.29.380 command without it.
-  Complexity: S
-
 ### P2
 
 - [ ] P2 — Pass `--output-locale en-US` on every winget call whose output Wingetter parses (winget 1.30+)

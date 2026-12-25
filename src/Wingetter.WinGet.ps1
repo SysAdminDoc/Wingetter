@@ -450,18 +450,27 @@ function Get-WingetterSourceHealth {
     }
 }
 
+# WinGet client releases from 1.28 on, copied from the microsoft/winget-cli
+# GitHub releases page on 2026-12-25. Refresh both lists when Wingetter is
+# released. The channel is looked up here because the number alone does not
+# tell: v1.30.310 and v1.29.250 are prereleases with no "-preview" suffix.
+# Builds that do carry the suffix are recognized by it and are not listed.
+$Script:WinGetKnownStableVersions = @("1.28.190", "1.28.240", "1.29.280", "1.29.290", "1.29.380", "1.30.320")
+$Script:WinGetKnownPrereleaseVersions = @("1.28.220", "1.29.240", "1.29.250", "1.30.310")
+
 function Get-WinGetClientReadiness {
     param(
         [object]$AvailabilityStatus,
-        [string]$LatestStableVersion = "1.28.240",
-        [string]$LatestPrereleaseVersion = "1.29.280"
+        [string[]]$StableVersions = $Script:WinGetKnownStableVersions,
+        [string[]]$PrereleaseVersions = $Script:WinGetKnownPrereleaseVersions
     )
 
     $installed = ($null -ne $AvailabilityStatus -and [bool]$AvailabilityStatus.Installed)
     $versionText = if ($installed -and $AvailabilityStatus.Version) { [string]$AvailabilityStatus.Version } else { "" }
     $version = ConvertTo-WinGetVersion -VersionText $versionText
-    $stableVersion = ConvertTo-WinGetVersion -VersionText $LatestStableVersion
-    $prereleaseVersion = ConvertTo-WinGetVersion -VersionText $LatestPrereleaseVersion
+    $stableKeys = @($StableVersions | ForEach-Object { ConvertTo-WinGetVersion -VersionText $_ } | Where-Object { $_ } | Sort-Object)
+    $prereleaseKeys = @($PrereleaseVersions | ForEach-Object { ConvertTo-WinGetVersion -VersionText $_ } | Where-Object { $_ })
+    $oldestStable = if ($stableKeys.Count -gt 0) { $stableKeys[0] } else { $null }
     $warnings = [System.Collections.ArrayList]::new()
     $channel = "Unavailable"
     $isStale = $false
@@ -471,15 +480,18 @@ function Get-WinGetClientReadiness {
         if ($null -eq $version) {
             $channel = "Unknown"
             [void]$warnings.Add("Could not parse WinGet version '$versionText'.")
-        } elseif ($stableVersion -and $version -lt $stableVersion) {
+        } elseif ($oldestStable -and $version -lt $oldestStable) {
             $channel = "Old"
             $isStale = $true
-            [void]$warnings.Add("Installed WinGet $versionText is older than the known stable $LatestStableVersion.")
-        } elseif ($prereleaseVersion -and $version -ge $prereleaseVersion) {
+            [void]$warnings.Add("Installed WinGet $versionText is older than $oldestStable, the oldest release Wingetter is checked against.")
+        } elseif ($versionText -match '(?i)-preview' -or $prereleaseKeys -contains $version) {
             $channel = "Prerelease"
             $isPrerelease = $true
-        } else {
+        } elseif ($stableKeys -contains $version) {
             $channel = "Stable"
+        } else {
+            $channel = "Unknown"
+            [void]$warnings.Add("WinGet $versionText is not in this Wingetter version's list of WinGet releases, so it can't say whether it is a stable or a prerelease build.")
         }
     } elseif ($AvailabilityStatus -and $AvailabilityStatus.Status) {
         $channel = [string]$AvailabilityStatus.Status
@@ -489,7 +501,9 @@ function Get-WinGetClientReadiness {
     $features = [ordered]@{
         CleanOutputNoProgress = [bool]($installed -and (Test-WinGetCleanOutputSupported -VersionText $versionText))
         StableListSort        = [bool]($installed -and (Test-WinGetCleanOutputSupported -VersionText $versionText))
-        SourcePriority        = [bool]($installed -and (Test-WinGetVersionAtLeast -VersionText $versionText -MinimumVersion ([version]"1.29.0")))
+        # 1.29 has --priority only behind the experimental sourcePriority
+        # feature, off by default. 1.30 is the first release with it on.
+        SourcePriority        = [bool]($installed -and (Test-WinGetVersionAtLeast -VersionText $versionText -MinimumVersion ([version]"1.30.0")))
     }
     $supportedFeatures = @($features.GetEnumerator() | Where-Object { $_.Value } | ForEach-Object { $_.Key })
     $unsupportedFeatures = @($features.GetEnumerator() | Where-Object { -not $_.Value } | ForEach-Object { $_.Key })

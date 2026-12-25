@@ -78,9 +78,14 @@ if ($failures.Count -eq 0) {
     }
 
     $prioritySource = New-WingetterSourceDefinition -Name "winget" -Type "Microsoft.PreIndexed.Package" -Argument "https://cdn.winget.microsoft.com/cache" -TrustLevel "Trusted" -Priority 10
-    $priorityCommand = New-WingetterWinGetSourceAddCommand -Source $prioritySource -WinGetVersion "v1.29.280"
+    $priorityCommand = New-WingetterWinGetSourceAddCommand -Source $prioritySource -WinGetVersion "v1.30.320"
     if ($priorityCommand -notlike "*--priority 10*") {
-        Add-Failure "WinGet 1.29 source add command did not include source priority: $priorityCommand"
+        Add-Failure "WinGet 1.30 source add command did not include source priority: $priorityCommand"
+    }
+    # 1.29 only takes --priority with an experimental feature switched on.
+    $experimentalPriorityCommand = New-WingetterWinGetSourceAddCommand -Source $prioritySource -WinGetVersion "v1.29.380"
+    if ($experimentalPriorityCommand -like "*--priority*") {
+        Add-Failure "WinGet 1.29 source add command should not include source priority: $experimentalPriorityCommand"
     }
     $legacyPriorityCommand = New-WingetterWinGetSourceAddCommand -Source $prioritySource -WinGetVersion "v1.28.240"
     if ($legacyPriorityCommand -like "*--priority*") {
@@ -114,7 +119,7 @@ if ($failures.Count -eq 0) {
 
         $exportPath = Join-Path ([System.IO.Path]::GetTempPath()) ("wingetter-source-policy-export-" + [System.Guid]::NewGuid().ToString("N") + ".json")
         $rawExportPath = Join-Path ([System.IO.Path]::GetTempPath()) ("wingetter-source-policy-raw-export-" + [System.Guid]::NewGuid().ToString("N") + ".json")
-        $export = Export-WingetterSourcePolicy -Policy $saved -FilePath $exportPath -WinGetVersion "v1.29.280"
+        $export = Export-WingetterSourcePolicy -Policy $saved -FilePath $exportPath -WinGetVersion "v1.30.320"
         $privateExportCommand = @($export.SourceAddCommands | Where-Object { $_ -like "*Microsoft.Rest*" } | Select-Object -First 1)
         if (!(Test-Path $exportPath) -or @($export.SourceAddCommands).Count -eq 0 -or !$privateExportCommand) {
             Add-Failure "Source policy export did not write source add commands."

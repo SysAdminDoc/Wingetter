@@ -190,9 +190,25 @@ if ($failures.Count -eq 0) {
     if ($stableReadiness.Channel -ne "Stable" -or $stableReadiness.IsStale -or $stableReadiness.Features.CleanOutputNoProgress -or $stableReadiness.Features.SourcePriority) {
         Add-Failure "WinGet readiness did not classify v1.28.240 as stable without 1.29 feature gates."
     }
-    $prereleaseReadiness = Get-WinGetClientReadiness -AvailabilityStatus (New-WinGetAvailabilityStatus -Status "Available" -Installed $true -Version "v1.29.280" -Path "winget")
-    if ($prereleaseReadiness.Channel -ne "Prerelease" -or -not $prereleaseReadiness.IsPrerelease -or -not $prereleaseReadiness.Features.CleanOutputNoProgress -or -not $prereleaseReadiness.Features.SourcePriority) {
-        Add-Failure "WinGet readiness did not classify v1.29.280 as prerelease with 1.29 feature gates."
+    # Channels come from the shipped release lists, which follow the
+    # microsoft/winget-cli releases page: 1.29.380 and 1.30.320 are stable,
+    # 1.30.310 is a prerelease with no suffix, and a version in neither list is
+    # Unknown. --priority is on by default from 1.30 only.
+    $readinessCases = @(
+        @("v1.29.380", "Stable", $false),
+        @("v1.30.320", "Stable", $true),
+        @("v1.30.310", "Prerelease", $true),
+        @("v1.30.140-preview", "Prerelease", $true),
+        @("v1.31.100", "Unknown", $true)
+    )
+    foreach ($readinessCase in $readinessCases) {
+        $caseReadiness = Get-WinGetClientReadiness -AvailabilityStatus (New-WinGetAvailabilityStatus -Status "Available" -Installed $true -Version ([string]$readinessCase[0]) -Path "winget")
+        if ($caseReadiness.Channel -ne [string]$readinessCase[1] -or $caseReadiness.IsPrerelease -ne ([string]$readinessCase[1] -eq "Prerelease") -or $caseReadiness.IsStale) {
+            Add-Failure "WinGet readiness should report $($readinessCase[0]) as $($readinessCase[1]), got '$($caseReadiness.Channel)'."
+        }
+        if (-not $caseReadiness.Features.CleanOutputNoProgress -or [bool]$caseReadiness.Features.SourcePriority -ne [bool]$readinessCase[2]) {
+            Add-Failure "WinGet readiness feature gates are wrong for $($readinessCase[0]): CleanOutputNoProgress=$($caseReadiness.Features.CleanOutputNoProgress), SourcePriority=$($caseReadiness.Features.SourcePriority)."
+        }
     }
     $oldReadiness = Get-WinGetClientReadiness -AvailabilityStatus (New-WinGetAvailabilityStatus -Status "Available" -Installed $true -Version "v1.4.10173" -Path "winget")
     $oldReadinessDetail = $oldReadiness.Detail -join "`n"

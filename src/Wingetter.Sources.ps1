@@ -738,8 +738,10 @@ function Test-WingetterWinGetSourcePrioritySupported {
     if ([string]::IsNullOrWhiteSpace($WinGetVersion) -and (Get-Command Get-WinGetCliVersionText -ErrorAction SilentlyContinue)) {
         $WinGetVersion = Get-WinGetCliVersionText
     }
+    # WinGet 1.29 accepts --priority only with the experimental sourcePriority
+    # feature turned on; 1.30 is the first release that takes it by default.
     if (Get-Command Test-WinGetVersionAtLeast -ErrorAction SilentlyContinue) {
-        return (Test-WinGetVersionAtLeast -VersionText $WinGetVersion -MinimumVersion ([version]"1.29.0"))
+        return (Test-WinGetVersionAtLeast -VersionText $WinGetVersion -MinimumVersion ([version]"1.30.0"))
     }
     return $false
 }
