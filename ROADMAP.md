@@ -13,19 +13,6 @@ Actionable work only. Historical and completed roadmap material is archived in C
 
 The evidence for each item is in RESEARCH.md.
 
-### P2
-
-- [ ] P2 — Expose uninstall from the Installed page through the existing preflight plan
-  Why: the backend already supports uninstall, but the UI has no uninstall action. `New-WingetterRunPlan -Action uninstall` returns NOT_INSTALLED for missing packages, and the WinGet adapter has an `Uninstall` operation (`src\Wingetter.Sources.ps1`). The repo's working notes say uninstall exists. Grep for "uninstall" in `src\Wingetter.Ui.ps1` finds nothing.
-  Evidence: winget-tui v0.15.0 (2026-11-07) added "Batch uninstall from Installed". Patch My PC Home Updater offers bulk uninstall. Nintune warns WinGet uninstall is "particularly spotty", and winget-cli #6754 shows elevated uninstall of user-scope packages being blocked, so results need the elevation work first.
-  Touches: `src\Wingetter.Ui.ps1` (Installed page action, `Start-WingetterOperationWorker` action list), `src\Wingetter.WinGet.ps1` (`New-WinGetPackageOperationArguments` for uninstall, `--scope` when known), `src\Wingetter.Groups.ps1` (report), `tools\Test-UiSmoke.ps1`, README.
-  Acceptance:
-  - Selecting installed packages and choosing Uninstall builds an uninstall plan in the existing review dialog, runs it through the background worker, and writes a migration report with Uninstall rows.
-  - Packages not detected as installed are skipped with NOT_INSTALLED.
-  - The README feature list mentions uninstall.
-  Complexity: M
-  Depends on: the elevation item above.
-
 ### P3
 
 - [ ] P3 — Optional: remove desktop shortcuts that a run created

@@ -596,7 +596,11 @@ function Start-WingetterOperationWorker {
             $fail = 0
             $skip = 0
             $restartNeeded = [System.Collections.ArrayList]::new()
-            $actionVerb = if ($isUpdate) { "Updating" } else { "Installing" }
+            $actionVerb = switch ($operation) {
+                "uninstall" { "Uninstalling" }
+                "upgrade" { "Updating" }
+                default { "Installing" }
+            }
 
             foreach ($app in @($selectedPackages)) {
                 if ([bool]$cancelToken["Cancelled"]) {
@@ -708,6 +712,7 @@ function Start-WingetterOperationWorker {
                 RestartNeeded    = @($restartNeeded.ToArray())
                 Total            = $total
                 IsUpdate         = $isUpdate
+                Operation        = $operation
             }
         } catch {
             Send-WingetterOperationMessage @{
@@ -1453,6 +1458,7 @@ function Show-WingetterRunPlanDialog {
     $summary.FontSize = 12
     $summary.Foreground = $bc.ConvertFromString($subtleFg)
     $summary.Text = "$($RunPlan.Summary.runnable) runnable, $($RunPlan.Summary.skipped) skipped, $($RunPlan.Summary.blocked) blocked, $($RunPlan.Summary.current) current."
+    $summary.Name = "RunPlanSummaryText"
     [void]$header.Children.Add($summary)
 
     # Says before the run whether Windows will ask for permission per installer.
@@ -5284,9 +5290,47 @@ function Show-WinGetInstallerGUI {
         }
         $ui["LastRunReport"] = $Message.Report
 
+        # An uninstalled app is gone from the post-run scan, so drop its
+        # installed record and its Installed mark.
+        if ([string]$Message.Operation -eq "uninstall") {
+            $stillInstalled = @{}
+            foreach ($record in @($Message.InstalledRecords)) {
+                if ($record -and $record.PackageId) { $stillInstalled[[string]$record.PackageId] = $true }
+            }
+            $removedIds = @{}
+            foreach ($result in @($Message.Results)) {
+                $resultId = [string]$result.PackageId
+                if ([string]$result.Status -like "SUCCESS*" -and -not $stillInstalled.ContainsKey($resultId)) {
+                    $removedIds[$resultId] = $true
+                    [void]$ui["InstalledIds"].Remove($resultId)
+                }
+            }
+            if ($removedIds.Count -gt 0) {
+                $markerTheme = if ($ui["IsDark"]) { $ui["Themes"]["Dark"] } else { $ui["Themes"]["Light"] }
+                $markerBrush = [System.Windows.Media.BrushConverter]::new()
+                $markerIndex = 0
+                foreach ($category in $Script:SoftwareDatabase.Keys) {
+                    foreach ($app in @($Script:SoftwareDatabase[$category])) {
+                        if ($removedIds.ContainsKey([string]$app.WingetId)) {
+                            try {
+                                $ui["Elements"]["InstalledDots"][$markerIndex].Visibility = [System.Windows.Visibility]::Collapsed
+                                $ui["Elements"]["AppLabels"][$markerIndex].Foreground = $markerBrush.ConvertFromString($markerTheme["AppText"])
+                                $ui["Elements"]["AppBorders"][$markerIndex].Opacity = 1.0
+                            } catch {}
+                        }
+                        $markerIndex++
+                    }
+                }
+            }
+        }
+
         & $SetOperationRunningState $false
 
-        $doneVerb = if ([bool]$Message.IsUpdate) { "updated" } else { "installed" }
+        $doneVerb = switch ([string]$Message.Operation) {
+            "uninstall" { "uninstalled" }
+            "upgrade" { "updated" }
+            default { if ([bool]$Message.IsUpdate) { "updated" } else { "installed" } }
+        }
         if (-not [bool]$Message.Cancelled) {
             $ProgressBar.Value = 100
             $ProgressPercent.Text = "100%"
@@ -5499,7 +5543,11 @@ function Show-WinGetInstallerGUI {
         & $SetOperationRunningState $true
         $ProgressBar.Value = 0
         $ProgressPercent.Text = "0%"
-        $ProgressText.Text = if ($isUpdate) { "Starting update run from preflight plan..." } else { "Starting install run from preflight plan..." }
+        $ProgressText.Text = switch ($operation) {
+            "uninstall" { "Starting uninstall run from preflight plan..." }
+            "upgrade" { "Starting update run from preflight plan..." }
+            default { "Starting install run from preflight plan..." }
+        }
 
         try {
             $worker = Start-WingetterOperationWorker `
@@ -5548,6 +5596,26 @@ function Show-WinGetInstallerGUI {
 
         & $StartPackageRun $selected $operation $profileName
     }.GetNewClosure())
+
+    # Uninstall the ticked apps through the same review dialog and worker. A
+    # ticked app that isn't installed shows in the plan as NOT_INSTALLED.
+    $UninstallSelectedClick = {
+        if ([bool]$ui["OperationRunning"]) { return }
+        $status = Test-WingetterPackageSource -SourceAdapter $ui["PackageSource"]
+        if (-not $status.Installed) { [System.Windows.MessageBox]::Show((& $GetWinGetRequiredMessage $status "uninstall packages"), "WinGet Required", "OK", "Warning"); return }
+        $selected = @()
+        foreach ($cb in $ui["AllCheckboxes"].Values) {
+            if ($cb.IsChecked) {
+                $sourceName = Get-WingetterPackageCatalogSourceName -App $cb.Tag -DefaultSource $ui["PackageSource"].Name
+                $selected += [PSCustomObject]@{ Name = $cb.Tag.Name; WingetId = $cb.Tag.WingetId; SourceName = $sourceName }
+            }
+        }
+        if ($selected.Count -eq 0) {
+            [System.Windows.MessageBox]::Show("Tick the apps to remove first. Browse installed apps on the Explore page lists what's installed.", "No Apps Selected", "OK", "Information")
+            return
+        }
+        & $StartPackageRun $selected "uninstall" "Uninstall selection"
+    }
 
     # Retry failed: the last run's failed, stopped and not-run rows go back
     # through the same plan review with the install options they had.
@@ -6022,8 +6090,10 @@ function Show-WinGetInstallerGUI {
     $installedPage = & $NewPageShell "Installed" "View and manage apps detected on this device."
     $installedCatalogBtn = & $NewPageButton "Open catalog" "Return to the Explore page."
     $installedUpdatesBtn = & $NewPageButton "Review updates" "Review installed apps with available updates."
+    $installedUninstallBtn = & $NewPageButton "Uninstall selected" "Review an uninstall plan for the ticked apps that are installed."
     [void]$installedPage.Actions.Children.Add($installedCatalogBtn)
     [void]$installedPage.Actions.Children.Add($installedUpdatesBtn)
+    [void]$installedPage.Actions.Children.Add($installedUninstallBtn)
     $installedMetrics = New-Object System.Windows.Controls.Primitives.UniformGrid
     $installedMetrics.Columns = 4
     $installedMetrics.Rows = 1
@@ -6448,6 +6518,9 @@ function Show-WinGetInstallerGUI {
     $profilesNewBtn.Add_Click({ & $InvokeWorkspaceButton $SaveGroupBtn }.GetNewClosure())
     $installedCatalogBtn.Add_Click({ & $ShowWorkspacePage "Explore" }.GetNewClosure())
     $installedUpdatesBtn.Add_Click({ & $ShowWorkspacePage "Updates" }.GetNewClosure())
+    $installedUninstallBtn.Add_Click({
+        try { & $UninstallSelectedClick } catch { $ProgressText.Text = "Could not start the uninstall review: $($_.Exception.Message)" }
+    }.GetNewClosure())
     $updatesPolicyBtn.Add_Click({ & $InvokeWorkspaceButton $UpdatePolicyBtn }.GetNewClosure())
     $updatesRunBtn.Add_Click({
         if ($ui["InstalledIds"].Count -eq 0) { return }
@@ -7603,6 +7676,62 @@ function Show-WinGetInstallerGUI {
         } finally {
             $ui["SelectionBatchDepth"]--
             $null = & $UpdateSelectedCount
+        }
+
+        # Uninstall goes through the same review dialog. An installed app is
+        # planned for removal and a ticked app that isn't installed is skipped.
+        # The queued action reads the dialog and cancels it, so nothing runs.
+        $smokeSavedInstalled = $ui["InstalledIds"]
+        $ui["InstalledIds"] = @{
+            "Google.Chrome" = [PSCustomObject]@{ PackageId = "Google.Chrome"; InstalledVersion = "1.0"; AvailableVersion = ""; IsUpdateAvailable = $false; Source = "winget" }
+        }
+        $ui["SmokeUninstallSummary"] = ""
+        $ui["SmokeUninstallTexts"] = ""
+        $ui["SmokeUninstallAttempts"] = 0
+        $Script:WingetterUiSmokeUninstallAction = [System.Action]{
+            $smokeUi = $Script:WingetterUiSmokeState
+            if (-not $smokeUi) { return }
+            $smokeUi["SmokeUninstallAttempts"] = [int]$smokeUi["SmokeUninstallAttempts"] + 1
+            $planWindows = @($smokeUi["Window"].OwnedWindows | Where-Object { $_.Title -eq "Review Wingetter Run Plan" })
+            if ($planWindows.Count -gt 0) {
+                $planWindow = $planWindows[0]
+                $planWindow.UpdateLayout()
+                $planSummary = [System.Windows.LogicalTreeHelper]::FindLogicalNode($planWindow, "RunPlanSummaryText")
+                $smokeUi["SmokeUninstallSummary"] = if ($planSummary) { [string]$planSummary.Text } else { "" }
+                $planTexts = [System.Collections.Generic.List[string]]::new()
+                $pending = [System.Collections.Generic.Queue[object]]::new()
+                $pending.Enqueue($planWindow)
+                while ($pending.Count -gt 0) {
+                    $node = $pending.Dequeue()
+                    if ($node -is [System.Windows.Controls.TextBlock]) { $planTexts.Add([string]$node.Text) }
+                    if ($node -is [System.Windows.DependencyObject]) {
+                        foreach ($child in [System.Windows.LogicalTreeHelper]::GetChildren($node)) { $pending.Enqueue($child) }
+                    }
+                }
+                $smokeUi["SmokeUninstallTexts"] = $planTexts.ToArray() -join "|"
+                Save-WingetterUiSmokeScreenshot -Ui $smokeUi -Window $smokeUi["Window"] -Name "20-uninstall-plan.png" -Element $planWindow
+                $planWindow.Close()
+            } elseif ([int]$smokeUi["SmokeUninstallAttempts"] -lt 20) {
+                [void]$smokeUi["Window"].Dispatcher.BeginInvoke($Script:WingetterUiSmokeUninstallAction, [System.Windows.Threading.DispatcherPriority]::Background)
+            }
+        }
+        [void]$Window.Dispatcher.BeginInvoke($Script:WingetterUiSmokeUninstallAction, [System.Windows.Threading.DispatcherPriority]::Background)
+        try {
+            & $StartPackageRun @(
+                [PSCustomObject]@{ Name = "Google Chrome"; WingetId = "Google.Chrome"; SourceName = "winget" },
+                [PSCustomObject]@{ Name = "Brave"; WingetId = "Brave.Brave"; SourceName = "winget" }
+            ) "uninstall" "Smoke uninstall"
+        } finally {
+            $ui["InstalledIds"] = $smokeSavedInstalled
+        }
+        if ([string]$ui["SmokeUninstallSummary"] -notlike "1 runnable, 1 skipped, *") {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "The uninstall plan should have 1 runnable and 1 skipped row; it showed '$($ui["SmokeUninstallSummary"])'."
+        }
+        if ([string]$ui["SmokeUninstallTexts"] -notmatch 'Ready to uninstall\.' -or [string]$ui["SmokeUninstallTexts"] -notmatch 'NOT_INSTALLED') {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "The uninstall plan should mark Chrome ready to uninstall and Brave NOT_INSTALLED."
+        }
+        if ([bool]$ui["OperationRunning"]) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Cancelling the uninstall review still started a run."
         }
 
         [void]$Window.Close()
