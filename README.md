@@ -22,7 +22,7 @@ A PowerShell GUI for picking Windows software and installing it in bulk with [Wi
 
 ## Quick Launch
 
-[**Download Wingetter.exe**](https://github.com/SysAdminDoc/Wingetter/releases/latest/download/Wingetter.exe) from the latest release, or grab [`Wingetter.ps1`](https://github.com/SysAdminDoc/Wingetter/blob/main/Wingetter.ps1) if you'd rather run the plain script.
+[**Download Wingetter.exe**](https://github.com/SysAdminDoc/Wingetter/releases/latest/download/Wingetter.exe) from the latest release, or grab [`Wingetter.ps1`](https://github.com/SysAdminDoc/Wingetter/releases/latest/download/Wingetter.ps1) if you'd rather run the plain script.
 
 It's one file either way, so open it and take a look before you run it. Double-click the `.exe`, or right-click `Wingetter.ps1` and choose **Run with PowerShell**. The script fetches its own modules from GitHub and checks each one's SHA256 against the hashes baked into the launcher, so a tampered download won't load. There's nothing to install.
 
