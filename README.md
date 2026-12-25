@@ -57,7 +57,7 @@ Wingetter ships **710 applications** across **39 categories**.
 - Installed apps are detected in the background. The scan prefers `Microsoft.WinGet.Client`, falls back to `winget list`, and caches the versions it finds under `%APPDATA%\Wingetter`.
 - WinGet pin controls let you see pin state, add standard, blocking or installed-version pins, remove pins, and opt into updating pinned packages.
 - Silent install and accepting agreements are checkboxes, for hands-free deployment. These run options, including Include pinned updates, stay the way you left them for the next launch.
-- **Remove new desktop shortcuts after the run** (off by default) cleans up the icons installers drop on the desktop. It only deletes shortcuts that appeared during the run and point at an app the run wrote, and the log lists each one.
+- **Remove new desktop shortcuts** (off by default) cleans up the icons installers drop on the desktop. It only deletes shortcuts that appeared during the run and point at an app the run wrote, and the log lists each one.
 - Wingetter group profiles can keep vetted WinGet `version`, `scope`, `architecture`, `installer-type`, `locale`, `location` and `custom` options per package.
 - An optional Windows scheduled task checks for available updates. Turn it on with **Check my apps for updates every day** on the Settings page, from the exe or the script. It respects pins, source policy, deferrals and maintenance windows, skips metered networks, rotates its logs, and never installs anything by itself.
 - The offline cache downloads the selected installers in the background with `winget download`, writes an offline manifest, and generates a replay script for launching them later.

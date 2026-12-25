@@ -2733,7 +2733,7 @@ function Show-WinGetInstallerGUI {
                             <StackPanel>
                                 <CheckBox x:Name="SilentCheck" Content="Install silently when supported" IsChecked="True" FontSize="12" Margin="0,0,0,12"/>
                                 <CheckBox x:Name="AcceptCheck" Content="Accept package and source agreements" IsChecked="True" FontSize="12" Margin="0,0,0,12"/>
-                                <CheckBox x:Name="RemoveShortcutsCheck" Content="Remove new desktop shortcuts after the run" IsChecked="False" FontSize="12" ToolTip="After an install or update run, deletes desktop shortcuts that appeared during the run and point at an app the run wrote. Shortcuts you already had are never touched, and each removal is listed in the log."/>
+                                <CheckBox x:Name="RemoveShortcutsCheck" Content="Remove new desktop shortcuts" IsChecked="False" FontSize="12" ToolTip="After an install or update run, deletes desktop shortcuts that appeared during the run and point at an app the run wrote. Shortcuts you already had are never touched, and each removal is listed in the log."/>
                                 <CheckBox x:Name="IncludePinnedCheck" Content="Include pinned updates" IsChecked="False" FontSize="12" Margin="0,12,0,0" Visibility="Collapsed" ToolTip="Applies --include-pinned to update runs. Blocking pins still cannot be overridden."/>
                             </StackPanel>
                         </Border>
@@ -6510,7 +6510,7 @@ function Show-WinGetInstallerGUI {
     $settingsAgreementsCheck.IsChecked = [bool]$AcceptCheck.IsChecked
     $settingsAgreementsCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
     $settingsShortcutCheck = New-Object System.Windows.Controls.CheckBox
-    $settingsShortcutCheck.Content = "Remove new desktop shortcuts after the run"
+    $settingsShortcutCheck.Content = "Remove new desktop shortcuts"
     $settingsShortcutCheck.IsChecked = [bool]$RemoveShortcutsCheck.IsChecked
     $settingsShortcutCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
     $settingsShortcutCheck.ToolTip = $RemoveShortcutsCheck.ToolTip
