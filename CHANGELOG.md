@@ -27,6 +27,7 @@ All notable changes to Wingetter will be documented in this file.
 - Added: The run plan now says whether Wingetter is running as administrator. Without elevation it warns that each machine-wide installer may ask for permission, so nobody walks away from a run that's waiting on a prompt. The saved plan and the diagnostics bundle record the state too. Wingetter doesn't relaunch itself elevated.
 - Added: Screen readers now announce the status line and the WinGet line when they change. A finished scan, the next package in a run or an error used to pass in silence unless you went looking for the text.
 - Added: A package that has run for 20 minutes gets a "Skip this package" button under Stop run, and the log says how long it has been going. Skipping ends that one winget process and the run moves on. The package is recorded as SKIPPED, so Retry failed picks it up later. Nothing is ended unless you click.
+- Fixed: A diagnostics bundle from `Wingetter.exe` now shows the real version. The exe has no `Wingetter.ps1` or release manifest next to it, so the bundle left the version blank and reported an update as available. The version now comes from the running code and the bundle hash from the exe itself.
 
 ## [v6.3.0] - 2026-12-07
 

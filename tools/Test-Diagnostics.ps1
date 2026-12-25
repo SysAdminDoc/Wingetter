@@ -113,6 +113,11 @@ if ($failures.Count -eq 0) {
             if ($recordedElevation -ne [string](Get-WingetterElevationState).State -or $recordedElevation -notin @("Elevated", "NotElevated")) {
                 Add-Failure "Diagnostics bundle should record whether Wingetter ran elevated, got '$recordedElevation'."
             }
+            # The version comes from the running code, so it is there for
+            # Wingetter.exe too, which has no Wingetter.ps1 beside it.
+            if ([string]$catalogInfo.WingetterVersion -ne [string]$Script:WingetterVersion) {
+                Add-Failure "Diagnostics bundle should record version '$Script:WingetterVersion', got '$($catalogInfo.WingetterVersion)'."
+            }
         }
 
         $combined = ""
@@ -140,6 +145,54 @@ if ($failures.Count -eq 0) {
     } finally {
         Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue
         Remove-Item -LiteralPath $extractRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+# A downloaded Wingetter.exe has no release manifest beside it. Its update
+# status comes from the code's version and the hash in the exe's description.
+$appModulePath = Join-Path $SourceDir "Wingetter.App.ps1"
+if (!(Test-Path -LiteralPath $appModulePath)) {
+    Add-Failure "Missing source module 'Wingetter.App.ps1'."
+} elseif ($failures.Count -eq 0) {
+    . $appModulePath
+    $selfUpdateRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("wingetter-selfupdate-" + [guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path $selfUpdateRoot -Force | Out-Null
+    try {
+        $codeVersion = "v$Script:WingetterVersion"
+        $noManifest = Join-Path $selfUpdateRoot "no-manifest.json"
+        $exeHash = "AB" * 32
+        $exeBuild = Get-WingetterLocalBuildInfo -LocalManifestPath $noManifest -ExeDescription "Wingetter bundled launcher SHA256 $exeHash"
+        if ($exeBuild.Origin -ne "Exe" -or $exeBuild.Version -ne $codeVersion -or $exeBuild.BundleHash -ne $exeHash) {
+            Add-Failure "An exe with no manifest should report $codeVersion and its own bundle hash, got '$($exeBuild.Version)' / '$($exeBuild.BundleHash)' ($($exeBuild.Origin))."
+        }
+        $scriptBuild = Get-WingetterLocalBuildInfo -LocalManifestPath $noManifest -ExeDescription "Windows PowerShell"
+        if ($scriptBuild.Origin -ne "Code" -or $scriptBuild.Version -ne $codeVersion -or $scriptBuild.BundleHash) {
+            Add-Failure "A script launch with no manifest should report $codeVersion and no bundle hash, got '$($scriptBuild.Version)' / '$($scriptBuild.BundleHash)' ($($scriptBuild.Origin))."
+        }
+
+        $nextMajor = "v$(([version]$Script:WingetterVersion).Major + 1).0.0"
+        $remotePath = Join-Path $selfUpdateRoot "remote.json"
+        foreach ($case in @(
+            @{ Build = $exeBuild; Remote = $nextMajor; Hash = $exeHash; Expected = "UpdateAvailable" },
+            @{ Build = $exeBuild; Remote = $codeVersion; Hash = $exeHash; Expected = "Current" },
+            @{ Build = $exeBuild; Remote = $codeVersion; Hash = ("CD" * 32); Expected = "HashMismatch" },
+            @{ Build = $exeBuild; Remote = "v0.9.0"; Hash = $exeHash; Expected = "Ahead" },
+            @{ Build = $scriptBuild; Remote = $codeVersion; Hash = $exeHash; Expected = "Current" },
+            @{ Build = $scriptBuild; Remote = $nextMajor; Hash = $exeHash; Expected = "UpdateAvailable" }
+        )) {
+            $remoteManifest = [PSCustomObject]@{ version = $case.Remote; build = [PSCustomObject]@{ bundle = [PSCustomObject]@{ sha256 = $case.Hash } } }
+            Set-Content -LiteralPath $remotePath -Value ($remoteManifest | ConvertTo-Json -Depth 5) -Encoding UTF8
+            $selfStatus = Get-WingetterSelfUpdateStatus -RemoteManifestPath $remotePath -LocalBuildInfo $case.Build
+            if ($selfStatus.Status -ne $case.Expected -or $selfStatus.LocalVersion -ne $codeVersion) {
+                Add-Failure "Update status for a $($case.Build.Origin) copy against $($case.Remote) should be $($case.Expected), got $($selfStatus.Status) (local $($selfStatus.LocalVersion))."
+            }
+        }
+        $missingStatus = Get-WingetterSelfUpdateStatus -RemoteManifestPath (Join-Path $selfUpdateRoot "gone.json") -LocalBuildInfo $exeBuild
+        if ($missingStatus.Status -ne "FetchFailed") {
+            Add-Failure "An unreadable published manifest should report FetchFailed, got $($missingStatus.Status)."
+        }
+    } finally {
+        Remove-Item -LiteralPath $selfUpdateRoot -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
 

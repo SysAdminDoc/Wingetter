@@ -2,34 +2,107 @@
 # RUNTIME BOOTSTRAP
 # ============================================================================
 
+# Compares two release versions such as "v6.3.0" and "6.4.0". Returns "Newer"
+# when the remote one is higher, "Older", "Same", or "Unknown" when either one
+# can't be read as a version.
+function Compare-WingetterReleaseVersion {
+    param([string]$LocalVersion, [string]$RemoteVersion)
+
+    $local = $null
+    $remote = $null
+    $localText = ([string]$LocalVersion).Trim().TrimStart("v", "V")
+    $remoteText = ([string]$RemoteVersion).Trim().TrimStart("v", "V")
+    if (![version]::TryParse($localText, [ref]$local) -or ![version]::TryParse($remoteText, [ref]$remote)) {
+        return "Unknown"
+    }
+    if ($remote -gt $local) { return "Newer" }
+    if ($remote -lt $local) { return "Older" }
+    return "Same"
+}
+
+# What this copy of Wingetter is. The version always comes from the code. The
+# bundle hash comes from release\manifest.json in a repo checkout, or from the
+# running exe's file description, where tools\Build-WingetterExe.ps1 writes it.
+# A downloaded Wingetter.exe has no manifest beside it, and a lone Wingetter.ps1
+# has no bundle hash at all.
+function Get-WingetterLocalBuildInfo {
+    param(
+        [string]$LocalManifestPath = "",
+        [string]$ExeDescription = ""
+    )
+
+    $version = "v$Script:WingetterVersion"
+    $bundleHash = ""
+    $origin = "Code"
+    $exePath = ""
+    try {
+        $manifestPath = $LocalManifestPath
+        if ([string]::IsNullOrWhiteSpace($manifestPath)) {
+            $root = Get-WingetterRootPath
+            if ($root) { $manifestPath = Join-Path $root "release\manifest.json" }
+        }
+        if (![string]::IsNullOrWhiteSpace($manifestPath) -and (Test-Path -LiteralPath $manifestPath)) {
+            $local = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+            # A manifest left over from another release says nothing about this code.
+            if ((Compare-WingetterReleaseVersion -LocalVersion $version -RemoteVersion ([string]$local.version)) -eq "Same") {
+                $bundleHash = [string]$local.build.bundle.sha256
+                $origin = "Manifest"
+                $exePath = Join-Path (Split-Path -Parent (Split-Path -Parent $manifestPath)) "Wingetter.exe"
+            }
+        }
+    } catch {}
+
+    if ($origin -eq "Code") {
+        $hostPath = ""
+        if (!$PSBoundParameters.ContainsKey("ExeDescription")) {
+            try {
+                $hostModule = [System.Diagnostics.Process]::GetCurrentProcess().MainModule
+                $ExeDescription = [string]$hostModule.FileVersionInfo.FileDescription
+                $hostPath = [string]$hostModule.FileName
+            } catch {
+                $ExeDescription = ""
+            }
+        }
+        $hashMatch = [regex]::Match([string]$ExeDescription, 'Wingetter bundled launcher SHA256 (?<hash>[0-9A-Fa-f]{64})')
+        if ($hashMatch.Success) {
+            $bundleHash = $hashMatch.Groups["hash"].Value.ToUpperInvariant()
+            $origin = "Exe"
+            $exePath = $hostPath
+        }
+    }
+
+    [PSCustomObject][ordered]@{
+        Version    = $version
+        BundleHash = $bundleHash
+        Origin     = $origin
+        ExePath    = $exePath
+    }
+}
+
 function Get-WingetterSelfUpdateStatus {
     param(
         [string]$ManifestUrl = "https://raw.githubusercontent.com/SysAdminDoc/Wingetter/main/release/manifest.json",
         [int]$TimeoutSeconds = 10,
-        [string]$LocalManifestPath = ""
+        [string]$LocalManifestPath = "",
+        # Reads the published manifest from a file instead of the network.
+        [string]$RemoteManifestPath = "",
+        [object]$LocalBuildInfo = $null
     )
 
-    $localVersion = "unknown"
-    $localBundleHash = ""
-    try {
-        $root = Get-WingetterRootPath
-        if ($root) {
-            $localManifest = Join-Path $root "release\manifest.json"
-            if (![string]::IsNullOrWhiteSpace($LocalManifestPath)) { $localManifest = $LocalManifestPath }
-            if (Test-Path -LiteralPath $localManifest) {
-                $local = Get-Content -LiteralPath $localManifest -Raw | ConvertFrom-Json
-                $localVersion = [string]$local.version
-                $localBundleHash = [string]$local.build.bundle.sha256
-            }
-        }
-    } catch {}
+    if ($null -eq $LocalBuildInfo) { $LocalBuildInfo = Get-WingetterLocalBuildInfo -LocalManifestPath $LocalManifestPath }
+    $localVersion = [string]$LocalBuildInfo.Version
+    $localBundleHash = [string]$LocalBuildInfo.BundleHash
 
     $remoteVersion = ""
     $remoteBundleHash = ""
     $fetchError = ""
     try {
-        $response = Invoke-WebRequest -Uri $ManifestUrl -UseBasicParsing -TimeoutSec $TimeoutSeconds -ErrorAction Stop
-        $remote = $response.Content | ConvertFrom-Json
+        $remoteJson = if (![string]::IsNullOrWhiteSpace($RemoteManifestPath)) {
+            Get-Content -LiteralPath $RemoteManifestPath -Raw -ErrorAction Stop
+        } else {
+            (Invoke-WebRequest -Uri $ManifestUrl -UseBasicParsing -TimeoutSec $TimeoutSeconds -ErrorAction Stop).Content
+        }
+        $remote = $remoteJson | ConvertFrom-Json
         $remoteVersion = [string]$remote.version
         $remoteBundleHash = [string]$remote.build.bundle.sha256
     } catch {
@@ -39,17 +112,21 @@ function Get-WingetterSelfUpdateStatus {
     $status = "Unknown"
     if (![string]::IsNullOrWhiteSpace($fetchError)) {
         $status = "FetchFailed"
-    } elseif ($localVersion -eq $remoteVersion -and $localBundleHash -eq $remoteBundleHash) {
-        $status = "Current"
-    } elseif ($localVersion -ne $remoteVersion) {
-        $status = "UpdateAvailable"
-    } elseif ($localBundleHash -ne $remoteBundleHash) {
-        $status = "HashMismatch"
+    } else {
+        switch (Compare-WingetterReleaseVersion -LocalVersion $localVersion -RemoteVersion $remoteVersion) {
+            "Newer" { $status = "UpdateAvailable" }
+            "Older" { $status = "Ahead" }
+            "Same" {
+                # A script launch has no bundle hash, so only the version can be compared.
+                $bothHashes = (![string]::IsNullOrWhiteSpace($localBundleHash) -and ![string]::IsNullOrWhiteSpace($remoteBundleHash))
+                $status = if ($bothHashes -and $localBundleHash -ne $remoteBundleHash) { "HashMismatch" } else { "Current" }
+            }
+        }
     }
 
     $authenticode = [PSCustomObject]@{ Status = "Unknown"; Subject = ""; Thumbprint = "" }
     try {
-        $exePath = if ($root) { Join-Path $root "Wingetter.exe" } else { "" }
+        $exePath = [string]$LocalBuildInfo.ExePath
         if (![string]::IsNullOrWhiteSpace($exePath) -and (Test-Path -LiteralPath $exePath)) {
             $sig = Get-AuthenticodeSignature -FilePath $exePath -ErrorAction SilentlyContinue
             if ($sig) {
@@ -67,6 +144,7 @@ function Get-WingetterSelfUpdateStatus {
         CheckedAtUtc      = (Get-Date).ToUniversalTime().ToString("o")
         Status            = $status
         LocalVersion      = $localVersion
+        LocalOrigin       = [string]$LocalBuildInfo.Origin
         RemoteVersion     = $remoteVersion
         LocalBundleHash   = $localBundleHash
         RemoteBundleHash  = $remoteBundleHash

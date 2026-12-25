@@ -182,15 +182,9 @@ function Get-WingetterDiagnosticsCatalogInfo {
     }
 
     $root = Get-WingetterRootPath
-    $version = ""
-    if (![string]::IsNullOrWhiteSpace($root)) {
-        $launcherPath = Join-Path $root "Wingetter.ps1"
-        if (Test-Path -LiteralPath $launcherPath) {
-            $text = Get-Content -LiteralPath $launcherPath -Raw
-            $match = [regex]::Match($text, '(?m)^\s*\.VERSION\s*\r?\n\s*(?<version>[^\r\n]+)')
-            if ($match.Success) { $version = [string]$match.Groups["version"].Value.Trim() }
-        }
-    }
+    # The running code knows its version. Wingetter.exe has no Wingetter.ps1
+    # beside it to read a header from.
+    $version = [string]$Script:WingetterVersion
 
     [PSCustomObject][ordered]@{
         Schema              = "Wingetter.DiagnosticsCatalog.v1"
