@@ -548,7 +548,7 @@ function New-WingetterMigrationReport {
 
     $generatedUtc = (Get-Date).ToUniversalTime().ToString("o")
     $statusCounts = @{}
-    foreach ($statusName in @("SUCCESS", "SUCCESS (restart needed)", "UP TO DATE", "FAILED", "CANCELLED", "SKIPPED")) {
+    foreach ($statusName in @("SUCCESS", "SUCCESS (restart needed)", "SUCCESS (version unchanged)", "UP TO DATE", "FAILED", "CANCELLED", "SKIPPED")) {
         $statusCounts[$statusName] = 0
     }
 
@@ -577,6 +577,8 @@ function New-WingetterMigrationReport {
             detail           = if ($result -and $result.PSObject.Properties["Detail"]) { [string]$result.Detail } else { "" }
             retryable        = if (!$result) { $true } elseif ($result.PSObject.Properties["Retryable"]) { [bool]$result.Retryable } else { ([string]$result.Status) -in @("FAILED", "CANCELLED", "SKIPPED") }
             command          = if ($result) { [string]$result.Command } else { "" }
+            versionBefore    = if ($result -and $result.PSObject.Properties["VersionBefore"]) { [string]$result.VersionBefore } else { "" }
+            versionAfter     = if ($result -and $result.PSObject.Properties["VersionAfter"]) { [string]$result.VersionAfter } else { "" }
             installedVersion = if ($installed) { [string]$installed.InstalledVersion } else { "" }
             availableVersion = if ($installed) { [string]$installed.AvailableVersion } else { "" }
             source           = if ($installed) { [string]$installed.Source } else { "" }
@@ -598,8 +600,10 @@ function New-WingetterMigrationReport {
         runPlan        = $RunPlan
         summary        = [ordered]@{
             selected  = @($SelectedPackages).Count
-            succeeded     = [int]$statusCounts["SUCCESS"] + [int]$statusCounts["SUCCESS (restart needed)"]
+            succeeded     = [int]$statusCounts["SUCCESS"] + [int]$statusCounts["SUCCESS (restart needed)"] + [int]$statusCounts["SUCCESS (version unchanged)"]
             restartNeeded = [int]$statusCounts["SUCCESS (restart needed)"]
+            # Upgrades winget called a success that still list the old version.
+            versionUnchanged = [int]$statusCounts["SUCCESS (version unchanged)"]
             skipped       = [int]$statusCounts["UP TO DATE"]
             failed        = [int]$statusCounts["FAILED"]
             cancelled     = [int]$statusCounts["CANCELLED"]
@@ -627,6 +631,10 @@ function ConvertTo-WingetterMigrationMarkdown {
     [void]$sb.AppendLine("- Succeeded: $($Report.summary.succeeded)")
     if ([int]$Report.summary.restartNeeded -gt 0) {
         [void]$sb.AppendLine("- Restart needed: $($Report.summary.restartNeeded)")
+    }
+    $versionUnchanged = [int](Get-WingetterObjectPropertyValue -InputObject $Report.summary -PropertyName "versionUnchanged")
+    if ($versionUnchanged -gt 0) {
+        [void]$sb.AppendLine("- Reported success but still on the old version: $versionUnchanged")
     }
     [void]$sb.AppendLine("- Skipped/current: $($Report.summary.skipped)")
     [void]$sb.AppendLine("- Failed: $($Report.summary.failed)")
@@ -846,7 +854,7 @@ function Export-WingetterRunLockfile {
     $entries = [System.Collections.ArrayList]::new()
     foreach ($pkg in @($Report.packages)) {
         $status = [string]$pkg.status
-        if ($status -notin @("SUCCESS", "SUCCESS (restart needed)", "UP TO DATE")) { continue }
+        if ($status -notin @("SUCCESS", "SUCCESS (restart needed)", "SUCCESS (version unchanged)", "UP TO DATE")) { continue }
 
         $installOptions = $null
         if ($Report.runPlan -and $Report.runPlan.Packages) {

@@ -1352,8 +1352,17 @@ function Get-WinGetInstalledVersion {
     }
     $capture = Invoke-WinGetCapture -Arguments $arguments -TimeoutSeconds 15
     if ($capture.ExitCode -ne 0 -or [string]::IsNullOrWhiteSpace($capture.StdOut)) { return "" }
+    return ConvertFrom-WinGetInstalledVersionOutput -Output $capture.StdOut -PackageId $PackageId
+}
 
-    foreach ($line in ($capture.StdOut -split "`r?`n")) {
+function ConvertFrom-WinGetInstalledVersionOutput {
+    # The Version column of the row for $PackageId in `winget list` output.
+    param(
+        [string]$Output,
+        [string]$PackageId
+    )
+
+    foreach ($line in ($Output -split "`r?`n")) {
         # Skip separator rows so a package id that happens to contain only
         # hyphens (impossible in practice, but cheap to guard) cannot pick up
         # the dashed separator that follows the header row.
@@ -1369,6 +1378,31 @@ function Get-WinGetInstalledVersion {
     }
 
     return ""
+}
+
+# Some packages "upgrade" on every run: the new version installs beside the old
+# one, or the installer exits 0 without changing anything. The worker reads the
+# installed version once after an upgrade that exited 0, and a version that
+# didn't move is flagged instead of shown as a plain success.
+$Script:WinGetVersionUnchangedStatus = "SUCCESS (version unchanged)"
+
+function Set-WingetterUpgradeVersionCheck {
+    param(
+        [object]$Result,
+        [string]$VersionBefore,
+        [string]$VersionAfter
+    )
+
+    $Result | Add-Member -MemberType NoteProperty -Name VersionBefore -Value $VersionBefore -Force
+    $Result | Add-Member -MemberType NoteProperty -Name VersionAfter -Value $VersionAfter -Force
+    if ([string]$Result.Status -eq "SUCCESS" -and
+        ![string]::IsNullOrWhiteSpace($VersionBefore) -and
+        ![string]::IsNullOrWhiteSpace($VersionAfter) -and
+        $VersionBefore.Trim() -eq $VersionAfter.Trim()) {
+        $Result.Status = $Script:WinGetVersionUnchangedStatus
+        $Result | Add-Member -MemberType NoteProperty -Name Detail -Value "WinGet reported success but still lists $($VersionAfter.Trim()). This app may install side by side." -Force
+    }
+    return $Result
 }
 
 function Get-WingetterInstalledCachePath {

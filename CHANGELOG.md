@@ -34,6 +34,7 @@ All notable changes to Wingetter will be documented in this file.
 - Added: "Remove new desktop shortcuts after the run" under Run options and on the Settings page. It's off by default and remembered once you change it. After an install or update run it deletes desktop shortcuts that weren't there before the run and point at an app the run just wrote. Shortcuts you already had stay put, and the log lists every shortcut it removed or kept. A shortcut on the shared Public desktop that needs administrator rights to delete is left in place and logged.
 - Added: "Check my apps for updates every day" on the Settings page turns the daily update check on and off. It used to need `tools\Register-UpdateWatcher.ps1` from a repo checkout, which the exe and the downloaded script don't have. The task runs `Wingetter.exe -UpdateCheck`, or a small runner that a script launch copies to `%LOCALAPPDATA%\Wingetter\UpdateCheck` with the modules it needs. Either way it reports updates and installs nothing. A failed check writes `update-check-errors.log` instead of failing silently.
 - Fixed: The scheduled update check no longer opens a PowerShell window on the desktop while it runs.
+- Added: An update that winget calls a success but that leaves the same version installed now shows as "SUCCESS (version unchanged)" in amber, with a note that the app may install side by side. Before, it looked like a normal success and the same update came back next time. The run report keeps each upgrade's version from before and after, and counts these apart.
 
 ## [v6.3.0] - 2026-12-07
 

@@ -382,6 +382,16 @@ $Script:Themes = @{
 # MAIN GUI
 # ============================================================================
 
+function Get-WingetterLogStatusKind {
+    # The colour family of a log row. "SUCCESS (restart needed)" is a plain
+    # success; an upgrade that left the version unchanged is amber, like
+    # UP TO DATE, because it may not have done anything.
+    param([string]$Status)
+    if ($Status -eq "SUCCESS (version unchanged)") { return "UP TO DATE" }
+    if ($Status -like "SUCCESS (*") { return "SUCCESS" }
+    return $Status
+}
+
 function Get-WingetterUiModuleDirectory {
     if (![string]::IsNullOrWhiteSpace($PSScriptRoot)) {
         $localModulePath = Join-Path $PSScriptRoot "Wingetter.WinGet.ps1"
@@ -603,6 +613,13 @@ function Start-WingetterOperationWorker {
                 "upgrade" { "Updating" }
                 default { "Installing" }
             }
+            $versionsBefore = @{}
+            if ($operation -eq "upgrade" -and $null -ne $runPlan) {
+                foreach ($planPackage in @(Get-WingetterObjectPropertyValue -InputObject $runPlan -PropertyName "Packages")) {
+                    if ($null -eq $planPackage) { continue }
+                    $versionsBefore[[string]$planPackage.PackageId] = [string](Get-WingetterObjectPropertyValue -InputObject $planPackage -PropertyName "InstalledVersion")
+                }
+            }
             $shortcutFolders = @()
             $shortcutSnapshot = $null
             $shortcutSinceUtc = [datetime]::UtcNow
@@ -656,11 +673,21 @@ function Start-WingetterOperationWorker {
                         Send-WingetterOperationMessage @{ Type = "LongRunning"; AppName = $currentAppName; Minutes = [int]$minutes }
                     }
 
+                $versionBefore = [string]$versionsBefore[[string]$app.WingetId]
+                if ($operation -eq "upgrade" -and [string]$result.Status -eq "SUCCESS" -and $packageSourceName -eq "winget" -and ![string]::IsNullOrWhiteSpace($versionBefore)) {
+                    $versionAfter = Get-WinGetInstalledVersion -PackageId ([string]$app.WingetId) -SourceName ([string]$app.SourceName)
+                    $result = Set-WingetterUpgradeVersionCheck -Result $result -VersionBefore $versionBefore -VersionAfter $versionAfter
+                }
+
                 [void]$runResults.Add($result)
                 switch ([string]$result.Status) {
                     "SUCCESS" {
                         $ok++
                         Send-WingetterOperationMessage @{ Type = "Log"; AppName = [string]$app.Name; Status = "SUCCESS" }
+                    }
+                    "SUCCESS (version unchanged)" {
+                        $ok++
+                        Send-WingetterOperationMessage @{ Type = "Log"; AppName = [string]$app.Name; Status = "SUCCESS (version unchanged)"; Detail = [string]$result.Detail }
                     }
                     "SKIPPED" {
                         $fail++
@@ -3525,8 +3552,7 @@ function Show-WinGetInstallerGUI {
             $ui["LogTitle"].Foreground = $bc.ConvertFromString($t["CategoryTitle"])
             $ui["LogSubtitle"].Foreground = $bc.ConvertFromString($t["FooterText"])
             foreach ($logEntry in @($LogEntriesPanel.Children)) {
-                $logStatus = [string]$logEntry.Tag
-                if ($logStatus -like "SUCCESS (*") { $logStatus = "SUCCESS" }
+                $logStatus = Get-WingetterLogStatusKind -Status ([string]$logEntry.Tag)
                 $logBg = switch ($logStatus) {
                     "SUCCESS" { if ($ui["IsDark"]) { "#183a2c" } else { "#ecfaf2" } }
                     "DOWNLOADED" { if ($ui["IsDark"]) { "#183a2c" } else { "#ecfaf2" } }
@@ -5188,8 +5214,7 @@ function Show-WinGetInstallerGUI {
     $AddLogEntry = {
         param([string]$AppName, [string]$Status, [string]$Color = "", [string]$Detail = "")
         [void]$Color
-        # "SUCCESS (restart needed)" is coloured like a plain success.
-        $statusKind = if ($Status -like "SUCCESS (*") { "SUCCESS" } else { $Status }
+        $statusKind = Get-WingetterLogStatusKind -Status $Status
         $statusBg = if ($ui["IsDark"]) {
             switch ($statusKind) {
                 "SUCCESS" { "#183a2c" }

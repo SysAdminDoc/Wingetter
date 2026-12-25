@@ -15,17 +15,6 @@ The evidence for each item is in RESEARCH.md.
 
 ### P3
 
-- [ ] P3 — Flag an upgrade that reported success but left the version unchanged
-  Why: some packages upgrade "successfully" on every run because the new version installs beside the old one or the installer does nothing. The user sees SUCCESS and the same update again next time.
-  Evidence: nothing re-reads the installed version after an upgrade; `Get-WinGetInstalledVersion` is only called for the details panel. MSEndpointMgr, 2026-07-30: side-by-side products "can trap winget upgrade --all in perpetual reinstalls". winget-cli #6602 shows an upgrade installing a second instance.
-  Touches: `src\Wingetter.Ui.ps1` (worker result handling), `src\Wingetter.WinGet.ps1`, `src\Wingetter.Groups.ps1` (report row), `tools\Test-WinGetRunner.ps1`.
-  Acceptance:
-  - After an upgrade that exits 0, the worker reads the installed version once. When it equals the version from before the run, the row reads "SUCCESS (version unchanged)" with the detail "WinGet reported success but still lists <version>. This app may install side by side."
-  - The run report carries the before and after versions.
-  - Installs and uninstalls are not re-read.
-  - A test covers changed and unchanged versions with captured `winget list` output.
-  Complexity: M
-
 - [ ] P3 — Remember the run options between sessions
   Why: "Install silently when supported", "Accept package and source agreements" and "Include pinned updates" go back to their defaults at every launch, so anyone who works differently has to untick them each time.
   Evidence: `New-WingetterDefaultSettings` (`src\Wingetter.Common.ps1`) stores the icon mode, icon cache age, window bounds and update sort. `SilentCheck` and `AcceptCheck` are `IsChecked="True"` in the XAML and `IncludePinnedCheck` is `IsChecked="False"`, with no load or save.

@@ -927,6 +927,24 @@ Google Chrome Google.Chrome 124.0   Blocking
     }
 }
 
+# After an upgrade that exited 0 the installed version is read once from
+# `winget list`. Captured output stands in for the before and after reads.
+$listHeader = "Name            Id              Version Available Source`r`n------------------------------------------------------------`r`n"
+$listBefore = $listHeader + "Mozilla Firefox Mozilla.Firefox 133.0.3 134.0     winget"
+$listMoved = $listHeader + "Mozilla Firefox Mozilla.Firefox 134.0             winget"
+$versionBefore = ConvertFrom-WinGetInstalledVersionOutput -Output $listBefore -PackageId "Mozilla.Firefox"
+if ($versionBefore -ne "133.0.3") { Add-Failure "The installed version read from winget list was '$versionBefore'." }
+$moved = Set-WingetterUpgradeVersionCheck -Result ([PSCustomObject]@{ Status = "SUCCESS"; Detail = "" }) -VersionBefore $versionBefore -VersionAfter (ConvertFrom-WinGetInstalledVersionOutput -Output $listMoved -PackageId "Mozilla.Firefox")
+if ($moved.Status -ne "SUCCESS" -or $moved.VersionAfter -ne "134.0") {
+    Add-Failure "An upgrade that moved the version should stay SUCCESS (got $($moved.Status), after '$($moved.VersionAfter)')."
+}
+$stuck = Set-WingetterUpgradeVersionCheck -Result ([PSCustomObject]@{ Status = "SUCCESS"; Detail = "" }) -VersionBefore $versionBefore -VersionAfter (ConvertFrom-WinGetInstalledVersionOutput -Output $listBefore -PackageId "Mozilla.Firefox")
+if ($stuck.Status -ne "SUCCESS (version unchanged)" -or $stuck.Detail -ne "WinGet reported success but still lists 133.0.3. This app may install side by side.") {
+    Add-Failure "An upgrade that left the version alone should read SUCCESS (version unchanged) (got $($stuck.Status): $($stuck.Detail))."
+}
+$restart = Set-WingetterUpgradeVersionCheck -Result ([PSCustomObject]@{ Status = "SUCCESS (restart needed)"; Detail = "" }) -VersionBefore "1.0" -VersionAfter "1.0"
+if ($restart.Status -ne "SUCCESS (restart needed)") { Add-Failure "A restart-needed upgrade isn't judged on its version before the restart." }
+
 if (Get-Command Remove-WingetterNewDesktopShortcuts -ErrorAction SilentlyContinue) {
     # A temp folder stands in for the desktop. An old app folder is stamped in
     # 2020 so only the app "installed" after the snapshot counts as touched.

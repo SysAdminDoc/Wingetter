@@ -51,7 +51,7 @@ Wingetter ships **710 applications** across **39 categories**.
 
 - Select any combination of apps and a background worker installs them one after another while the window stays usable.
 - A preflight plan comes before every run. Review what will run and skip packages that are current, pinned, blocked or unresolved. The JSON plan is saved with the run logs.
-- Update mode switches from installing to upgrading the apps you already have.
+- Update mode switches from installing to upgrading the apps you already have. When winget says an update worked but the old version is still listed afterwards, the log flags it instead of showing a plain success.
 - To uninstall, tick the apps and click **Uninstall selected** on the Installed page. You get the same review plan first, and any ticked app that isn't installed is skipped.
 - Installed apps are detected in the background. The scan prefers `Microsoft.WinGet.Client`, falls back to `winget list`, and caches the versions it finds under `%APPDATA%\Wingetter`.
 - WinGet pin controls let you see pin state, add standard, blocking or installed-version pins, remove pins, and opt into updating pinned packages.

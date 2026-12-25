@@ -528,6 +528,16 @@ if ($skippedRetry.Count -ne 1 -or [string]$skippedRetry[0].WingetId -ne "Slow.Ap
     Add-Failure "Retry failed should pick up a skipped package (rows: $($skippedRetry.Count), skippedByUser: $($skippedReport.summary.skippedByUser))."
 }
 
+# An upgrade that left the version unchanged still counts as a success, is
+# counted on its own, and its row keeps the versions from before and after.
+$unchangedReport = New-WingetterMigrationReport -ProfileName "Fixture" `
+    -SelectedPackages @([PSCustomObject]@{ Name = "Twin App"; WingetId = "Twin.App" }) `
+    -RunResults @([PSCustomObject]@{ PackageId = "Twin.App"; PackageName = "Twin App"; Status = "SUCCESS (version unchanged)"; Action = "upgrade"; ExitCode = 0; Retryable = $false; Command = ""; ResultPath = ""; StdOutExcerpt = ""; StdErrExcerpt = ""; VersionBefore = "2.1"; VersionAfter = "2.1" })
+$unchangedRow = @($unchangedReport.packages)[0]
+if ([int]$unchangedReport.summary.versionUnchanged -ne 1 -or [int]$unchangedReport.summary.succeeded -ne 1 -or $unchangedRow.versionBefore -ne "2.1" -or $unchangedRow.versionAfter -ne "2.1" -or (ConvertTo-WingetterMigrationMarkdown -Report $unchangedReport) -notmatch 'still on the old version: 1') {
+    Add-Failure "The report should count an unchanged upgrade and keep its before and after versions."
+}
+
 $complianceInstalled = @{
     "Google.Chrome" = [PSCustomObject]@{ PackageId = "Google.Chrome"; InstalledVersion = "124.0"; AvailableVersion = "125.0"; IsUpdateAvailable = $true; Source = "winget" }
     "Mozilla.Firefox" = [PSCustomObject]@{ PackageId = "Mozilla.Firefox"; InstalledVersion = "115.0"; AvailableVersion = ""; IsUpdateAvailable = $false; Source = "winget" }
