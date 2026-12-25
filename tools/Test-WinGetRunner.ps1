@@ -224,6 +224,18 @@ if ($failures.Count -eq 0) {
     if ($stableReadiness.Channel -ne "Stable" -or $stableReadiness.IsStale -or $stableReadiness.Features.CleanOutputNoProgress -or $stableReadiness.Features.SourcePriority) {
         Add-Failure "WinGet readiness did not classify v1.28.240 as stable without 1.29 feature gates."
     }
+    # CVE-2026-68821 is fixed from 1.29.280. An older client gets a warning that
+    # names the CVE and keeps the update command in reach, whatever its
+    # channel. 1.29.280 and later get none.
+    if ($stableReadiness.SecurityWarning -notmatch 'CVE-2026-68821' -or $stableReadiness.Summary -notmatch 'security update needed' -or ($stableReadiness.Warnings -join ' ') -notmatch 'CVE-2026-68821' -or ($stableReadiness.Detail -join "`n") -notmatch 'Update command:') {
+        Add-Failure "WinGet readiness should warn about CVE-2026-68821 on v1.28.240, got summary '$($stableReadiness.Summary)'."
+    }
+    foreach ($secureVersion in @("v1.29.280", "v1.30.320")) {
+        $secureReadiness = Get-WinGetClientReadiness -AvailabilityStatus (New-WinGetAvailabilityStatus -Status "Available" -Installed $true -Version $secureVersion -Path "winget")
+        if ($secureReadiness.SecurityWarning -or $secureReadiness.Summary -match 'security' -or ($secureReadiness.Warnings -join ' ') -match 'CVE') {
+            Add-Failure "WinGet readiness should not warn about CVE-2026-68821 on $secureVersion, got summary '$($secureReadiness.Summary)'."
+        }
+    }
     # Channels come from the shipped release lists, which follow the
     # microsoft/winget-cli releases page: 1.29.380 and 1.30.320 are stable,
     # 1.30.310 is a prerelease with no suffix, and a version in neither list is

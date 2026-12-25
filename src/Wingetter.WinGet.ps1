@@ -478,6 +478,10 @@ function Get-WingetterSourceHealth {
 # Builds that do carry the suffix are recognized by it and are not listed.
 $Script:WinGetKnownStableVersions = @("1.28.190", "1.28.240", "1.29.280", "1.29.290", "1.29.380", "1.30.320")
 $Script:WinGetKnownPrereleaseVersions = @("1.28.220", "1.29.240", "1.29.250", "1.30.310")
+# First WinGet release with the fix for CVE-2026-68821, an elevation of
+# privilege flaw in Windows Package Manager (confirmed by a winget-cli
+# maintainer in microsoft/winget-cli issue 6476). Older clients get a warning.
+$Script:WinGetMinimumSecureVersion = "1.29.280"
 
 function Get-WinGetClientReadiness {
     param(
@@ -519,6 +523,13 @@ function Get-WinGetClientReadiness {
         if ($AvailabilityStatus.Message) { [void]$warnings.Add([string]$AvailabilityStatus.Message) }
     }
 
+    $securityWarning = ""
+    $minimumSecureVersion = ConvertTo-WinGetVersion -VersionText $Script:WinGetMinimumSecureVersion
+    if ($installed -and $null -ne $version -and $null -ne $minimumSecureVersion -and $version -lt $minimumSecureVersion) {
+        $securityWarning = "WinGet $versionText has a known security flaw (CVE-2026-68821). Update App Installer."
+        [void]$warnings.Add($securityWarning)
+    }
+
     $features = [ordered]@{
         CleanOutputNoProgress = [bool]($installed -and (Test-WinGetCleanOutputSupported -VersionText $versionText))
         StableListSort        = [bool]($installed -and (Test-WinGetCleanOutputSupported -VersionText $versionText))
@@ -530,7 +541,9 @@ function Get-WinGetClientReadiness {
     $unsupportedFeatures = @($features.GetEnumerator() | Where-Object { -not $_.Value } | ForEach-Object { $_.Key })
     $updateCommand = "winget upgrade --id Microsoft.AppInstaller --exact --source msstore --accept-package-agreements --accept-source-agreements"
     $repairCommand = "Repair-WinGetPackageManager -Force -Latest"
-    $summary = if ($installed) {
+    $summary = if ($installed -and $securityWarning) {
+        "WinGet $versionText ($channel), security update needed"
+    } elseif ($installed) {
         "WinGet $versionText ($channel)"
     } elseif ($AvailabilityStatus -and $AvailabilityStatus.Message) {
         [string]$AvailabilityStatus.Message
@@ -559,6 +572,7 @@ function Get-WinGetClientReadiness {
         UpdateCommand       = $updateCommand
         RepairCommand       = $repairCommand
         Warnings            = [string[]]$warnings.ToArray([string])
+        SecurityWarning     = $securityWarning
         Summary             = $summary
         Detail              = [string[]]$detail.ToArray()
     }

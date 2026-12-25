@@ -54,17 +54,6 @@ The evidence for each item is in RESEARCH.md.
   - PR #2 gets a reply that points at those rules and says what it needs.
   Complexity: S
 
-- [ ] P2 — Warn when the WinGet client predates the CVE-2026-68821 fix
-  Why: clients below 1.29.280 carry a known elevation-of-privilege flaw, and Wingetter runs winget on the user's behalf without saying so.
-  Evidence: Microsoft's advisory for CVE-2026-68821 (Windows Package Manager, "could gain SYSTEM privileges"). A winget-cli maintainer in #6476 on 2026-08-21: "v1.29.280+ has the fix." `Get-WinGetClientReadiness` only marks a client "Old" below 1.28.190, so 1.28.240 shows as "Stable" with no warning.
-  Touches: `src\Wingetter.WinGet.ps1` (`Get-WinGetClientReadiness`), the WinGet status text in `src\Wingetter.Ui.ps1`, `src\Wingetter.Diagnostics.ps1`, `tools\Test-WinGetRunner.ps1`.
-  Acceptance:
-  - For a client below 1.29.280, readiness carries the warning "WinGet <version> has a known security flaw (CVE-2026-68821). Update App Installer."
-  - The WinGet status line shows it, and the existing update action is offered.
-  - 1.29.280 and later get no such warning.
-  - A test covers 1.28.240 and 1.29.280.
-  Complexity: S
-
 - [ ] P2 — Show a notice when a newer Wingetter release exists
   Why: a saved `Wingetter.ps1` now stays on its own release tag, and the exe never changed by itself. Nothing in the window says a newer version is out, so fixes like the catalog repair don't reach people who already have a copy.
   Evidence: `Get-WingetterSelfUpdateStatus` (`src\Wingetter.App.ps1`) is called only by the diagnostics bundle. Grep of `src\Wingetter.Ui.ps1` finds no caller. UniGetUI goes further and ships an "Update UniGetUI automatically" setting.

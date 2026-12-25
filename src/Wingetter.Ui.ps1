@@ -4019,7 +4019,7 @@ function Show-WinGetInstallerGUI {
         if ($status.Installed) {
             $WinGetStatus.Text = & $GetWinGetStatusMessage $status
             $dotTheme = if ($ui["IsDark"]) { $ui["Themes"]["Dark"] } else { $ui["Themes"]["Light"] }
-            $statusColor = if ($readiness -and ($readiness.IsStale -or $readiness.Channel -eq "Unknown")) { $dotTheme["LogSkip"] } else { $dotTheme["InstalledDot"] }
+            $statusColor = if ($readiness -and ($readiness.IsStale -or $readiness.Channel -eq "Unknown" -or $readiness.SecurityWarning)) { $dotTheme["LogSkip"] } else { $dotTheme["InstalledDot"] }
             $WinGetDot.Fill = [System.Windows.Media.BrushConverter]::new().ConvertFromString($statusColor)
             $InstallWinGetBtn.Visibility = [System.Windows.Visibility]::Collapsed
         } else {
