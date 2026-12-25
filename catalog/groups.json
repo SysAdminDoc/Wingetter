@@ -1,6 +1,6 @@
 {
     "schemaVersion":  1,
-    "version":  "v6.3.0",
+    "version":  "v6.4.0",
     "canonicalFile":  "catalog/groups.json",
     "embeddedFallbackFile":  "src/Wingetter.Groups.ps1",
     "groupCount":  10,

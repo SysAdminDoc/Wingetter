@@ -9,7 +9,7 @@
     parallel icon loading, app icons with caching, search filter, package groups
     (save/load/export as PS1 or JSON), 710 apps across 39 categories.
 .VERSION
-    6.3.0
+    6.4.0
 #>
 
 #Requires -Version 5.1
@@ -44,7 +44,7 @@ $Script:WingetterModuleFiles = @(
 # local validation so the table never drifts from the modules on disk.
 # BEGIN WingetterModuleHashes
 $Script:WingetterModuleHashes = @{
-    'Wingetter.Common.ps1' = 'C304B99974D6902A3706EC0DDB55B170BC3C7E3F69D48D57A18F86B19A478092'
+    'Wingetter.Common.ps1' = 'A4FDCB87F1429F62A679251FC916406351F8BEF28C7A932C92EF1B4AD11C7B77'
     'Wingetter.Catalog.ps1' = '545345AB9D2B1243B7B2BEC56CB69222F480C52E16F529766BC7FC4AAA4B72AB'
     'Wingetter.WinGet.ps1' = '4A87F78A5C503BACF6DA633C9E43721BC2A07D70BB4D78CC710B72989FDDDAA0'
     'Wingetter.Groups.ps1' = 'ED23039BD25441A085130FFDD413278DB915657D67EC67A3C472070DE6EA7AC0'
@@ -62,7 +62,7 @@ $Script:WingetterModuleHashes = @{
 # END WingetterModuleHashes
 
 # BEGIN WingetterCatalogHash
-$Script:WingetterCatalogHash = '09E823FA4FB90F8860FB8F48EC5C45B110800B6A386116A269588BBE7E9ABEB6'
+$Script:WingetterCatalogHash = 'A5DA619C8B593DFE6D429122A91052C775EC5D8E25ABF1FD363D964F48C675FC'
 # END WingetterCatalogHash
 
 # BEGIN WingetterIconPackHash
@@ -76,7 +76,7 @@ $Script:WingetterIconPackHash = 'B831F5D0FCA1C970F04506604B35BB74D1F1A54D0950208
 # Either way a file is only used when it matches the SHA256 values above.
 # `tools\Sync-LauncherManifest.ps1` sets the tag from the .VERSION header.
 # BEGIN WingetterSourceRef
-$Script:WingetterSourceRef = 'v6.3.0'
+$Script:WingetterSourceRef = 'v6.4.0'
 # END WingetterSourceRef
 $Script:WingetterSourceBaseUrl = "https://raw.githubusercontent.com/SysAdminDoc/Wingetter"
 

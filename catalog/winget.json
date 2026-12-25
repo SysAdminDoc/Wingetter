@@ -1,6 +1,6 @@
 {
     "schemaVersion":  1,
-    "version":  "v6.3.0",
+    "version":  "v6.4.0",
     "idsCheckedUtc":  "2026-12-25",
     "canonicalFile":  "catalog/winget.json",
     "embeddedFallbackFile":  "src/Wingetter.Catalog.ps1",

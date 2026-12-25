@@ -1,5 +1,5 @@
 # Shared helpers for dot-sourced Wingetter modules.
-$Script:WingetterVersion = "6.3.0"
+$Script:WingetterVersion = "6.4.0"
 function Get-WingetterRootPath {
     $rootVar = Get-Variable -Name WingetterRoot -Scope Script -ErrorAction SilentlyContinue
     if ($rootVar -and ![string]::IsNullOrWhiteSpace([string]$rootVar.Value)) {

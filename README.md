@@ -3,7 +3,7 @@
 A PowerShell GUI for picking Windows software and installing it in bulk with [Windows Package Manager (winget)](https://learn.microsoft.com/en-us/windows/package-manager/winget/). Think Ninite, but with 710 apps and full winget integration.
 
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1+-blue?logo=powershell&logoColor=white)
-![Version](https://img.shields.io/badge/version-v6.3.0-blue)
+![Version](https://img.shields.io/badge/version-v6.4.0-blue)
 ![Apps](https://img.shields.io/badge/Apps-710-green)
 ![Categories](https://img.shields.io/badge/Categories-39-orange)
 ![License](https://img.shields.io/badge/License-MIT-yellow)

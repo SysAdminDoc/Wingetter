@@ -2,7 +2,7 @@
 
 All notable changes to Wingetter will be documented in this file.
 
-## Unreleased
+## [v6.4.0] - 2026-12-25 (unreleased)
 
 - Fixed: 136 catalog apps pointed at winget IDs that no longer exist. They were planned as ready and then failed with "No package found". 81 of them now use the ID their publisher ships under today, including UniGetUI, Proton VPN, Zed, DBeaver, PDF24 Creator, AnyDesk and simplewall. The other 55 have left the winget source and were removed, Skype, RustDesk and FileZilla among them. The catalog is now 710 apps.
 - Fixed: 17 more IDs had the wrong letter case, for example `tailscale.tailscale` for `Tailscale.Tailscale`. winget's exact match is case-sensitive, so those installs failed too.
