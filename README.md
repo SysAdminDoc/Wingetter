@@ -172,7 +172,7 @@ powershell -ExecutionPolicy Bypass -File "C:\Path\To\Wingetter.ps1"
 
 ### Icons and source policy
 
-Private icon mode is stored in `%APPDATA%\Wingetter\settings.json`. Turn on **Do not download app icons** to stop all remote favicon downloads and keep the letter icons. With remote icons on, cached icons expire after the configured TTL and fetches use short timeouts, so a restricted network doesn't stall the UI.
+Private icon mode is stored in `%APPDATA%\Wingetter\settings.json`. Turn on **Do not download app icons** to stop all remote favicon downloads and keep the letter icons. With remote icons on, cached icons expire after the configured TTL and fetches use short timeouts, so a restricted network doesn't stall the UI. Icon downloads go over HTTPS to Google's favicon hosts and nowhere else. A response over 256 KB, or one that isn't an image, is thrown away.
 
 The corporate source policy is stored at `%APPDATA%\Wingetter\source-policy.json`. Turn on **Enforce trusted source policy** to refuse selected packages whose source isn't listed there. Sources can carry optional WinGet 1.29+ priority values, and **Export Sources** writes reproducible `winget source add` commands, adding `--priority` only when the detected WinGet version supports it. Private source headers are redacted by default. Use `Export-WingetterSourcePolicy -IncludeRawHeaders` only when you mean to create a policy file with secrets in it. `Get-WingetterSourcePolicyDrift` compares the policy's sources with live `winget source list` output and reports missing, extra, changed, explicit, trust and priority drift.
 
@@ -212,7 +212,7 @@ The catalog lives in `catalog/` and the validation tools in `tools/`. One comman
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Invoke-Validation.ps1
 ```
 
-`Invoke-Validation.ps1` runs the catalog, catalog ID, profile, gallery, WinGet runner, search, package-source, source-policy, update, diagnostics, offline-cache, configuration, accessibility, UI smoke screenshot, release-artifact, launcher-manifest, bundle, XAML, and PSScriptAnalyzer checks. Pass `-SkipAnalyzerInstall` if the run should fail when PSScriptAnalyzer is missing instead of installing it.
+`Invoke-Validation.ps1` runs the catalog, catalog ID, profile, gallery, WinGet runner, search, package-source, source-policy, update, diagnostics, offline-cache, icon-download, configuration, accessibility, UI smoke screenshot, release-artifact, launcher-manifest, bundle, XAML, and PSScriptAnalyzer checks. Pass `-SkipAnalyzerInstall` if the run should fail when PSScriptAnalyzer is missing instead of installing it.
 
 `Wingetter.ps1` is the launcher, and the runtime code lives in the `Wingetter.*.ps1` modules under `src/`. When there's no `src/` folder next to it, the launcher downloads those modules and the catalog from GitHub and checks their hashes. It asks for the files of its own release tag first, so a saved copy of a released launcher keeps working after `main` changes. A launcher taken from `main` between releases falls back to `main`'s files.
 

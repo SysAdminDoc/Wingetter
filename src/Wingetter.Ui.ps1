@@ -148,85 +148,101 @@ function Test-WingetterIconCacheFresh {
     }
 }
 
-function Save-WingetterIconDownload {
-    param([string]$Url, [string]$Path, [int]$TimeoutMs = 2500)
+# Every icon download goes through the three functions below. The startup icon
+# loader copies them into its worker runspaces by name (see
+# $Script:WingetterIconDownloadFunctions), so they must not call anything else
+# in this module or read script-scope variables.
+$Script:WingetterIconDownloadFunctions = @("Resolve-WingetterIconUri", "Read-WingetterIconBytes", "Save-WingetterIconDownload")
+
+function Resolve-WingetterIconUri {
+    # Returns the URL as a System.Uri, or throws. Icons come from Google's
+    # favicon service, which answers on www.google.com and redirects to a
+    # t<n>.gstatic.com host. Nothing else is contacted.
+    param([string]$Url)
 
     if ([string]::IsNullOrWhiteSpace($Url)) { throw "Icon URL is empty." }
     $uri = $null
     if (-not [System.Uri]::TryCreate($Url, [System.UriKind]::Absolute, [ref]$uri)) { throw "Invalid icon URL." }
     if ($uri.Scheme -ne "https") { throw "Icon URL must use HTTPS." }
-
-    $request = [System.Net.WebRequest]::Create($uri)
-    $request.Timeout = $TimeoutMs
-    $request.ReadWriteTimeout = $TimeoutMs
-    $request.UserAgent = "Wingetter"
-    $response = $null
-    $inputStream = $null
-    $outputStream = $null
-    try {
-        $response = $request.GetResponse()
-        $inputStream = $response.GetResponseStream()
-        $outputStream = [System.IO.File]::Create($Path)
-        $buffer = New-Object byte[] 8192
-        while (($read = $inputStream.Read($buffer, 0, $buffer.Length)) -gt 0) {
-            $outputStream.Write($buffer, 0, $read)
-        }
-    } finally {
-        if ($outputStream) { $outputStream.Dispose() }
-        if ($inputStream) { $inputStream.Dispose() }
-        if ($response) { $response.Dispose() }
-    }
+    if ($uri.Host -notmatch '^(www\.google\.com|t[0-9]\.gstatic\.com)$') { throw "Icon host '$($uri.Host)' is not a favicon host Wingetter uses." }
+    return $uri
 }
 
-function Get-AppIcon {
+function Read-WingetterIconBytes {
+    # Reads at most $MaxBytes from the stream and returns them only when they
+    # decode as an image.
     param(
-        [string]$Url,
-        [string]$AppName,
-        [bool]$PrivateIconMode = $false,
-        [int]$CacheTtlDays = 30,
-        [int]$TimeoutMs = 2500
+        [System.IO.Stream]$Stream,
+        [long]$ContentLength = -1,
+        [int]$MaxBytes = 262144
     )
 
-    if ($PrivateIconMode) { return $null }
-    [void]$AppName
-
-    $safeName = ($Url -replace '[^\w]', '_')
-    if ($safeName.Length -gt 80) { $safeName = $safeName.Substring(0, 80) }
-    $safeName = $safeName + ".png"
-    $cachePath = Join-Path $Script:IconCacheDir $safeName
-    
-    # Return cached
-    if (Test-WingetterIconCacheFresh -Path $cachePath -TtlDays $CacheTtlDays) {
-        try {
-            $bitmap = New-Object System.Windows.Media.Imaging.BitmapImage
-            $bitmap.BeginInit()
-            $bitmap.UriSource = [Uri]::new($cachePath)
-            $bitmap.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
-            $bitmap.DecodePixelWidth = 20
-            $bitmap.DecodePixelHeight = 20
-            $bitmap.EndInit()
-            if ($bitmap.PixelWidth -gt 0) { return $bitmap }
-        } catch { }
-    }
-    
-    # Download
+    if ($ContentLength -gt $MaxBytes) { throw "Icon is larger than $MaxBytes bytes." }
+    $memory = New-Object System.IO.MemoryStream
     try {
-        Save-WingetterIconDownload -Url $Url -Path $cachePath -TimeoutMs $TimeoutMs
-        
-        $fi = [System.IO.FileInfo]::new($cachePath)
-        if ($fi.Length -gt 100) {
-            $bitmap = New-Object System.Windows.Media.Imaging.BitmapImage
-            $bitmap.BeginInit()
-            $bitmap.UriSource = [Uri]::new($cachePath)
-            $bitmap.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
-            $bitmap.DecodePixelWidth = 20
-            $bitmap.DecodePixelHeight = 20
-            $bitmap.EndInit()
-            if ($bitmap.PixelWidth -gt 0) { return $bitmap }
+        $buffer = New-Object byte[] 8192
+        while (($read = $Stream.Read($buffer, 0, $buffer.Length)) -gt 0) {
+            if (($memory.Length + $read) -gt $MaxBytes) { throw "Icon is larger than $MaxBytes bytes." }
+            $memory.Write($buffer, 0, $read)
         }
-    } catch { }
-    
-    return $null
+        $bytes = $memory.ToArray()
+    } finally {
+        $memory.Dispose()
+    }
+
+    $isImage = $false
+    $decodeStream = New-Object System.IO.MemoryStream (, $bytes)
+    try {
+        $decoder = [System.Windows.Media.Imaging.BitmapDecoder]::Create(
+            $decodeStream,
+            [System.Windows.Media.Imaging.BitmapCreateOptions]::None,
+            [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad)
+        $isImage = ($decoder.Frames.Count -gt 0 -and $decoder.Frames[0].PixelWidth -gt 0)
+    } catch {
+        $isImage = $false
+    } finally {
+        $decodeStream.Dispose()
+    }
+    if (-not $isImage) { throw "Icon download is not an image." }
+    return , $bytes
+}
+
+function Save-WingetterIconDownload {
+    # Downloads one icon to $Path. Redirects are followed by hand so each hop
+    # passes Resolve-WingetterIconUri, and the file is written only after the
+    # size and image checks pass.
+    param([string]$Url, [string]$Path, [int]$TimeoutMs = 2500, [int]$MaxBytes = 262144)
+
+    $nextUrl = $Url
+    for ($hop = 0; $hop -lt 4; $hop++) {
+        $uri = Resolve-WingetterIconUri -Url $nextUrl
+        $request = [System.Net.HttpWebRequest][System.Net.WebRequest]::Create($uri)
+        $request.AllowAutoRedirect = $false
+        $request.Timeout = $TimeoutMs
+        $request.ReadWriteTimeout = $TimeoutMs
+        $request.UserAgent = "Wingetter"
+        $response = $null
+        $inputStream = $null
+        try {
+            $response = $request.GetResponse()
+            $statusCode = [int]$response.StatusCode
+            if ($statusCode -ge 300 -and $statusCode -lt 400) {
+                $location = [string]$response.Headers["Location"]
+                if ([string]::IsNullOrWhiteSpace($location)) { throw "Icon redirect had no target." }
+                $nextUrl = ([System.Uri]::new($uri, $location)).AbsoluteUri
+                continue
+            }
+            if ($statusCode -ne 200) { throw "Icon download returned HTTP $statusCode." }
+            $inputStream = $response.GetResponseStream()
+            $bytes = Read-WingetterIconBytes -Stream $inputStream -ContentLength ([long]$response.ContentLength) -MaxBytes $MaxBytes
+            [System.IO.File]::WriteAllBytes($Path, $bytes)
+            return
+        } finally {
+            if ($inputStream) { $inputStream.Dispose() }
+            if ($response) { $response.Dispose() }
+        }
+    }
+    throw "Icon download was redirected too many times."
 }
 
 function New-LetterIcon {
@@ -6611,7 +6627,15 @@ function Show-WinGetInstallerGUI {
     # Split work across 4 chunks for parallel download
     $chunkCount = 4
     $chunkSize = [math]::Ceiling($iconWorkCount / $chunkCount)
-    $iconPool = [runspacefactory]::CreateRunspacePool(1, $chunkCount)
+    # The workers get the icon download functions and nothing else from this
+    # module, so every startup icon passes the same checks as any other fetch.
+    $iconSessionState = [System.Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
+    foreach ($iconFunctionName in $Script:WingetterIconDownloadFunctions) {
+        $iconFunctionBody = (Get-Command -Name $iconFunctionName -CommandType Function).Definition
+        $iconSessionState.Commands.Add((New-Object System.Management.Automation.Runspaces.SessionStateFunctionEntry($iconFunctionName, $iconFunctionBody)))
+    }
+    $iconPool = [runspacefactory]::CreateRunspacePool($iconSessionState)
+    [void]$iconPool.SetMaxRunspaces($chunkCount)
     $iconPool.Open()
     $iconJobs = [System.Collections.ArrayList]::new()
 
@@ -6633,26 +6657,7 @@ function Show-WinGetInstallerGUI {
                 continue
             }
             try {
-                $request = [System.Net.WebRequest]::Create([string]$item.Url)
-                $request.Timeout = 2500
-                $request.ReadWriteTimeout = 2500
-                if ($request.PSObject.Properties["UserAgent"]) { $request.UserAgent = "Wingetter" }
-                $response = $request.GetResponse()
-                try {
-                    $inputStream = $response.GetResponseStream()
-                    $outputStream = [System.IO.File]::Create($path)
-                    try {
-                        $buffer = New-Object byte[] 8192
-                        while (($read = $inputStream.Read($buffer, 0, $buffer.Length)) -gt 0) {
-                            $outputStream.Write($buffer, 0, $read)
-                        }
-                    } finally {
-                        if ($outputStream) { $outputStream.Dispose() }
-                        if ($inputStream) { $inputStream.Dispose() }
-                    }
-                } finally {
-                    if ($response) { $response.Dispose() }
-                }
+                Save-WingetterIconDownload -Url ([string]$item.Url) -Path $path
                 if ((Test-Path $path) -and ([System.IO.FileInfo]::new($path)).Length -gt 100) {
                     $done.Enqueue(@{ Index = $item.Index; Path = $path })
                 }

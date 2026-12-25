@@ -268,8 +268,13 @@ foreach ($category in @($catalog.categories)) {
     foreach ($app in @($category.apps)) {
         if ([string]::IsNullOrWhiteSpace($app.name)) { Add-Failure "Category '$($category.name)' contains an app with an empty name." }
         if ([string]::IsNullOrWhiteSpace($app.wingetId)) { Add-Failure "Category '$($category.name)' contains '$($app.name)' with an empty wingetId." }
-        if ([string]::IsNullOrWhiteSpace($app.iconUrl) -or $app.iconUrl -notmatch '^https?://') {
-            Add-Failure "App '$($app.name)' has an invalid iconUrl '$($app.iconUrl)'."
+        # The icon URL is always the favicon-service URL for iconDomain. The app
+        # only downloads icons from that service, so anything else never loads.
+        $expectedIconUrl = "https://www.google.com/s2/favicons?sz=32&domain=$($app.iconDomain)"
+        if ([string]::IsNullOrWhiteSpace($app.iconDomain) -or [string]$app.iconDomain -match '[/\\?#&=%;:@\s<>"'']') {
+            Add-Failure "App '$($app.name)' has an invalid iconDomain '$($app.iconDomain)'. Use the bare domain, for example 'videolan.org'."
+        } elseif ([string]$app.iconUrl -cne $expectedIconUrl) {
+            Add-Failure "App '$($app.name)' has iconUrl '$($app.iconUrl)', expected '$expectedIconUrl' (derived from iconDomain)."
         }
         [void]$allApps.Add($app)
     }

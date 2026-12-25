@@ -16,16 +16,6 @@ Research pass of 2026-12-24. The evidence is in RESEARCH.md.
 
 ### P1
 
-- [ ] P1 — Send all icon downloads through one hardened download helper
-  Why: the startup icon loader skips the URL scheme check that the documented helper has, and neither of them caps the response size. The helper it bypasses is unused (flaw class: missing input validation on outbound fetches).
-  Evidence: the `$iconScript` runspace block in `Show-WinGetInstallerGUI` (`src\Wingetter.Ui.ps1`) calls `WebRequest.Create` directly. `Save-WingetterIconDownload` has the https check but also reads the body to the end, and its only caller `Get-AppIcon` is never called. The v6.2.0 CHANGELOG says icon downloads are HTTPS-only. `tools\Test-Catalog.ps1` accepts any `^https?://` `iconUrl`.
-  Touches: `src\Wingetter.Ui.ps1` (`Save-WingetterIconDownload`, `Get-AppIcon`, the `$iconScript` loader), `tools\Test-Catalog.ps1`, plus a new icon-download test wired into `tools\Invoke-Validation.ps1`.
-  Acceptance:
-  - Startup icons and every other icon fetch use one helper that requires https, caps the body (for example 256 KB), checks that the bytes decode as an image, and only contacts the favicon host or bundled icons.
-  - `Get-AppIcon` is deleted or becomes that helper.
-  - A test shows the helper refusing `file://`, `http://` and an oversized response.
-  Complexity: S
-
 - [ ] P1 — Stop calling every current WinGet client "Prerelease", and gate `--priority` on 1.30
   Why:
   - `Get-WinGetClientReadiness` in `src\Wingetter.WinGet.ps1` defaults to `LatestStableVersion = "1.28.240"` and `LatestPrereleaseVersion = "1.29.280"`. Stable 1.29.280, 1.29.380 and 1.30.320 users therefore see "Prerelease" in the status tooltip and diagnostics.
