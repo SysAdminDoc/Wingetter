@@ -180,27 +180,58 @@ function Export-GroupAsJSON {
     Set-WingetterFileAtomic -Path $FilePath -Content ($obj | ConvertTo-Json -Depth 8) -Encoding UTF8
 }
 
+function ConvertTo-WinGetImportClientVersion {
+    # The WinGetVersion field of a "winget import" file. WinGet's
+    # packages.schema.2.0.json only takes ^[0-9]+\.[0-9]+\.[0-9]+(\-preview)?$,
+    # and "winget --version" prints a leading "v". A value the schema would
+    # refuse comes back empty, so the caller leaves the optional field out
+    # instead of writing a file "winget import" rejects.
+    param([string]$VersionText)
+
+    $text = ([string]$VersionText).Trim()
+    if ($text -match '^[vV]') { $text = $text.Substring(1) }
+    if ($text -match '^[0-9]+\.[0-9]+\.[0-9]+(-preview)?$') { return $text }
+    return ""
+}
+
 function Export-GroupAsWinGetJSON {
     param(
         [string]$GroupName,
         [string[]]$PackageIds,
         [string]$FilePath,
-        [object[]]$PackageEntries = @()
+        [object[]]$PackageEntries = @(),
+        [string]$WinGetVersion,
+        [switch]$PassThru
     )
 
     # GroupName is accepted for caller symmetry with Export-Group; the official
     # WinGet import/export schema has no top-level group field, so the value is
     # intentionally not embedded in the exported JSON.
     [void]$GroupName
-    $wingetVersion = try { (winget --version 2>$null) } catch { $null }
+    if (-not $PSBoundParameters.ContainsKey("WinGetVersion")) {
+        $WinGetVersion = try { [string](@(winget --version 2>$null) | Select-Object -First 1) } catch { "" }
+    }
+    $wingetVersion = ConvertTo-WinGetImportClientVersion -VersionText $WinGetVersion
     $entries = @(ConvertTo-WingetterGroupPackageEntries -PackageIds $PackageIds -PackageEntries $PackageEntries -AllowCustomInstallOptions)
+    # The file has one source block, for the winget community source. A package
+    # that belongs to another source would be looked up in the wrong place on
+    # import, so it is left out and reported back.
+    $skippedIds = New-Object System.Collections.Generic.List[string]
     $packages = @($entries | ForEach-Object {
+        $entrySource = [string](Get-WingetterObjectPropertyValue -InputObject $_ -PropertyName "SourceName")
+        if (![string]::IsNullOrWhiteSpace($entrySource) -and $entrySource -ne "winget") {
+            $skippedIds.Add([string]$_.PackageIdentifier)
+            return
+        }
         $package = [ordered]@{ PackageIdentifier = [string]$_.PackageIdentifier }
         if ($_.PSObject.Properties["InstallOptions"] -and $_.InstallOptions.PSObject.Properties["Version"]) {
             $package["Version"] = [string]$_.InstallOptions.Version
         }
         $package
     })
+    if ($packages.Count -eq 0 -and $skippedIds.Count -gt 0) {
+        throw "None of the selected apps come from the winget source, so there is nothing to put in a WinGet import file."
+    }
 
     $obj = [ordered]@{
         '$schema'     = "https://aka.ms/winget-packages.schema.2.0.json"
@@ -220,6 +251,38 @@ function Export-GroupAsWinGetJSON {
     if ($wingetVersion) { $obj["WinGetVersion"] = [string]$wingetVersion }
 
     Set-WingetterFileAtomic -Path $FilePath -Content ($obj | ConvertTo-Json -Depth 8) -Encoding UTF8
+    if ($PassThru) {
+        [PSCustomObject]@{
+            FilePath          = $FilePath
+            ExportedCount     = $packages.Count
+            SkippedPackageIds = [string[]]$skippedIds.ToArray()
+        }
+    }
+}
+
+function Get-WingetterWinGetImportExportMessage {
+    # Status line for a finished WinGet import export. ExportResult is what
+    # Export-GroupAsWinGetJSON -PassThru returned; without one the selected
+    # count is all there is to report.
+    param(
+        [object]$ExportResult,
+        [int]$SelectedCount = 0
+    )
+
+    $exported = $SelectedCount
+    $skipped = @()
+    if ($null -ne $ExportResult) {
+        $count = Get-WingetterObjectPropertyValue -InputObject $ExportResult -PropertyName "ExportedCount"
+        if ($null -ne $count) { $exported = [int]$count }
+        $skipped = @(Get-WingetterObjectPropertyValue -InputObject $ExportResult -PropertyName "SkippedPackageIds" | Where-Object { $_ })
+    }
+    $message = "Exported $exported apps as official WinGet import JSON."
+    if ($skipped.Count -gt 0) {
+        $shown = @($skipped | Select-Object -First 5) -join ", "
+        if ($skipped.Count -gt 5) { $shown += " and $($skipped.Count - 5) more" }
+        $message += " Left out $($skipped.Count) from other sources: $shown."
+    }
+    return $message
 }
 
 function Get-JsonPropertyValue {

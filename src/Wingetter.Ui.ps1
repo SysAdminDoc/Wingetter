@@ -4404,8 +4404,8 @@ function Show-WinGetInstallerGUI {
             DefaultFileName = "WinGetPackages.json"
             Handler         = {
                 param($BaseName, $Path, $SelectedIds)
-                Export-WingetterPackageSourceProfile -SourceAdapter $ui["PackageSource"] -GroupName $BaseName -PackageIds $SelectedIds -FilePath $Path -PackageEntries (& $GetSelectedPackageEntries)
-                "Exported $($SelectedIds.Count) apps as official WinGet import JSON."
+                $exportResult = Export-WingetterPackageSourceProfile -SourceAdapter $ui["PackageSource"] -GroupName $BaseName -PackageIds $SelectedIds -FilePath $Path -PackageEntries (& $GetSelectedPackageEntries)
+                Get-WingetterWinGetImportExportMessage -ExportResult $exportResult -SelectedCount $SelectedIds.Count
             }
         },
         [ordered]@{

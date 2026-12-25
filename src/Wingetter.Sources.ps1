@@ -166,7 +166,7 @@ function Get-WingetterWinGetSourceAdapter {
                 [string]$FilePath,
                 [object[]]$PackageEntries = @()
             )
-            Export-GroupAsWinGetJSON -GroupName $GroupName -PackageIds $PackageIds -FilePath $FilePath -PackageEntries $PackageEntries
+            Export-GroupAsWinGetJSON -GroupName $GroupName -PackageIds $PackageIds -FilePath $FilePath -PackageEntries $PackageEntries -PassThru
         }
         ImportProfile = {
             param(

@@ -20,6 +20,7 @@ All notable changes to Wingetter will be documented in this file.
 - Fixed: Installed marks show up sooner on PCs without the `Microsoft.WinGet.Client` module, which is most of them. Reading a 300-row `winget list` against the full catalog took about six seconds under Windows PowerShell 5.1. It now takes about 50 ms.
 - Security: App icons load through one checked download path. The startup icon loader used to skip the HTTPS check and neither loader limited the response size. Icons now come over HTTPS from Google's favicon hosts only, each redirect is checked, and a response over 256 KB or one that isn't an image is discarded. The catalog check requires every `iconUrl` to be the favicon URL for its `iconDomain`.
 - Added: `tools\Test-CatalogIds.ps1` checks every catalog, group and gallery package ID against the winget community source index, and `Invoke-Validation.ps1` runs it by default. A removed ID or a letter-case difference now fails validation instead of waiting for someone to hit it. Offline, the check reports SKIPPED.
+- Fixed: The WinGet import export writes a file that winget accepts. It recorded the client version with its leading `v`, which winget's import schema refuses, so `winget import` answered "JSON file is not valid" for every exported file. Apps that belong to a source other than winget are now left out of the file and named in the status line, because the file only describes the winget source.
 
 ## [v6.3.0] - 2026-12-07
 

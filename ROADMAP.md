@@ -14,23 +14,6 @@ Actionable work only. Historical and completed roadmap material is archived in C
 
 The evidence for each item is in RESEARCH.md.
 
-### P1
-
-- [ ] P1 — Write a `winget import` file that winget accepts
-  Why: every file from the winget import export is refused by `winget import` with "JSON file is not valid", so the export doesn't work on a current client.
-  Evidence:
-  - Live run on 2026-12-25 with WinGet 1.30.320: exit `-1978335178` (`0x8A150036`), schema validation failed on `WinGetVersion`.
-  - `Export-GroupAsWinGetJSON` writes `WinGetVersion` from `winget --version`, which prints `v1.30.320`. winget's `packages.schema.2.0.json` (tag v1.30.320) requires `^[0-9]+\.[0-9]+\.[0-9]+(\-preview)?$`.
-  - The same file without that field imported with exit 0.
-  - Every package is written under a hard-coded `winget` source, even when the group entry names another `SourceName`.
-  Touches: `src\Wingetter.Groups.ps1` (`Export-GroupAsWinGetJSON`), `tools\Test-ProfileJson.ps1`, `Wingetter.ps1` (launcher hashes).
-  Acceptance:
-  - The exported `WinGetVersion` has no leading `v` and matches the schema pattern. When the client version can't be read in that form, the field is left out.
-  - A package whose entry names a source other than `winget` is not written under the `winget` source. It goes under its own source's details, or it is left out and named in the export's status message.
-  - `Test-ProfileJson.ps1` asserts the pattern and the required `Sources`, `SourceDetails` and `Packages` fields on an exported file.
-  - `winget import --no-upgrade --ignore-unavailable` on an exported file that holds one installed package exits 0 on a PC with WinGet 1.30.
-  Complexity: S
-
 ### P2
 
 - [ ] P2 — Detect elevation and explain its consequences in the preflight plan and results

@@ -57,6 +57,63 @@ if ($failures.Count -eq 0) {
         $wingetPackages = @($wingetJson.Sources[0].Packages | ForEach-Object { $_.PackageIdentifier })
         Assert-EqualArray -Actual $wingetPackages -Expected $ids -Name "Official export package IDs"
 
+        # WinGet's packages.schema.2.0.json requires Sources, and SourceDetails
+        # plus Packages in each source. WinGetVersion is optional, but a value
+        # that misses this pattern makes "winget import" refuse the whole file,
+        # and "winget --version" prints a leading "v".
+        $wingetVersionPattern = '^[0-9]+\.[0-9]+\.[0-9]+(\-preview)?$'
+        if ($wingetJson.PSObject.Properties["WinGetVersion"] -and [string]$wingetJson.WinGetVersion -notmatch $wingetVersionPattern) {
+            Add-Failure "Official WinGet JSON export wrote WinGetVersion '$($wingetJson.WinGetVersion)', which winget import rejects."
+        }
+        foreach ($versionCase in @(
+            @{ Given = "v1.30.320"; Expected = "1.30.320" },
+            @{ Given = "v1.30.140-preview"; Expected = "1.30.140-preview" },
+            @{ Given = "1.29.280"; Expected = "1.29.280" },
+            @{ Given = "not a version"; Expected = $null },
+            @{ Given = ""; Expected = $null }
+        )) {
+            $versionPath = Join-Path $tempDir "winget-import-version.json"
+            Export-GroupAsWinGetJSON -GroupName "Smoke" -PackageIds $ids -FilePath $versionPath -WinGetVersion $versionCase.Given
+            $versionJson = Get-Content -Path $versionPath -Raw | ConvertFrom-Json
+            $writtenVersion = if ($versionJson.PSObject.Properties["WinGetVersion"]) { [string]$versionJson.WinGetVersion } else { $null }
+            if ($writtenVersion -ne $versionCase.Expected) {
+                Add-Failure "WinGet client version '$($versionCase.Given)' was exported as '$writtenVersion', expected '$($versionCase.Expected)'."
+            }
+            if (-not $versionJson.PSObject.Properties["Sources"] -or @($versionJson.Sources).Count -eq 0) {
+                Add-Failure "Official WinGet JSON export is missing the required Sources array."
+                continue
+            }
+            foreach ($exportedSource in @($versionJson.Sources)) {
+                foreach ($requiredSourceField in @("SourceDetails", "Packages")) {
+                    if (-not $exportedSource.PSObject.Properties[$requiredSourceField]) {
+                        Add-Failure "Official WinGet JSON export source is missing required field '$requiredSourceField'."
+                    }
+                }
+                foreach ($requiredDetail in @("Name", "Identifier", "Argument", "Type")) {
+                    if ([string]::IsNullOrWhiteSpace([string]$exportedSource.SourceDetails.$requiredDetail)) {
+                        Add-Failure "Official WinGet JSON export SourceDetails is missing required field '$requiredDetail'."
+                    }
+                }
+            }
+        }
+
+        # The file has one source block, for winget. A package from another
+        # source is left out and reported, never filed under winget.
+        $mixedEntries = @(
+            (New-WingetterGroupPackageEntry -PackageId "Git.Git" -SourceName "winget"),
+            (New-WingetterGroupPackageEntry -PackageId "9NBLGGH4NNS1" -SourceName "msstore"),
+            (New-WingetterGroupPackageEntry -PackageId "7zip.7zip")
+        )
+        $mixedPath = Join-Path $tempDir "winget-import-mixed.json"
+        $mixedResult = Export-GroupAsWinGetJSON -GroupName "Mixed" -PackageEntries $mixedEntries -FilePath $mixedPath -WinGetVersion "v1.30.320" -PassThru
+        $mixedJson = Get-Content -Path $mixedPath -Raw | ConvertFrom-Json
+        Assert-EqualArray -Actual @($mixedJson.Sources[0].Packages | ForEach-Object { $_.PackageIdentifier }) -Expected @("Git.Git", "7zip.7zip") -Name "Mixed-source export winget packages"
+        Assert-EqualArray -Actual @($mixedResult.SkippedPackageIds) -Expected @("9NBLGGH4NNS1") -Name "Mixed-source export skipped packages"
+        $mixedMessage = Get-WingetterWinGetImportExportMessage -ExportResult $mixedResult -SelectedCount 3
+        if ($mixedMessage -ne "Exported 2 apps as official WinGet import JSON. Left out 1 from other sources: 9NBLGGH4NNS1.") {
+            Add-Failure "Mixed-source export message was '$mixedMessage'."
+        }
+
         $wingetImport = Import-PackageIdsFromJSON -Content $wingetJson -FallbackGroupName "Smoke"
         Assert-EqualArray -Actual $wingetImport.PackageIds -Expected $ids -Name "Official import package IDs"
         if ($wingetImport.Format -ne "WinGet import JSON") {
