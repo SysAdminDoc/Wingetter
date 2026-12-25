@@ -451,30 +451,34 @@ $Script:Themes = @{
         CategoryTitle = "#314aa8"; CategoryAllText = "#465b72"
         AppText = "#17243a"; AppSubtleText = "#50637a"; AppHoverBg = "#edf2fb"; AppSelectedBg = "#e2e9ff"
         FooterBg = "#f8faff"; FooterBorder = "#a8b6ca"; FooterText = "#465a70"
-        StatusPillBg = "#edf2fa"; StatusPillText = "#25364e"; StatusPillBorder = "#8fa0b8"
         AccentPrimary = "#3f57c5"; AccentPrimaryHover = "#3047ad"
         ProgressBg = "#e4ecf4"; ProgressText = "#1c3246"
         SecBtnBg = "#f5f7fc"; SecBtnBorder = "#8fa0b8"; SecBtnText = "#22364d"
         CheckboxText = "#22384d"
         SearchBg = "#ffffff"; SearchBorder = "#899ab1"; SearchText = "#12243b"; SearchPlaceholder = "#5c6f86"; SearchFocus = "#3f57c5"
-        CountBg = "#eef4fa"; CountText = "#1c3246"
+        CountText = "#1c3246"
         GroupBtnBg = "#eef4fa"; GroupBtnBorder = "#d2dde8"; GroupBtnText = "#22384d"
         ComboBg = "#ffffff"; ComboBorder = "#899ab1"; ComboPopupBg = "#ffffff"; ComboArrow = "#53677f"
         ComboItemHover = "#edf2fb"; ComboItemText = "#17243a"; ComboDisabledText = "#667a91"
         ScrollThumbBg = "#8fa2ba"; ScrollThumbHover = "#6f849f"
         DividerColor = "#a8b6ca"; CountBadgeBg = "#e8edf6"; CountBadgeText = "#465b72"
         ChkBorder = "#6f829b"; ChkBorderHover = "#3f57c5"; ChkMark = "#3f57c5"; ChkText = "#22364d"
-        SearchIcon = "#53677f"; VersionText = "#c4cde0"
+        SearchIcon = "#53677f"
         SidebarBg = "#f6f8fc"; SidebarText = "#2e435a"; SidebarHover = "#e9eef8"; SidebarActive = "#dce5fb"
         SidebarBorder = "#9eacc0"; SidebarCountText = "#52667d"; SidebarSubtitle = "#52667d"
         LogBg = "#f8fbff"; LogBorder = "#dbe6f0"; LogSuccess = "#198754"; LogFail = "#dc3545"; LogSkip = "#b7791f"; LogText = "#1f3447"; LogEntryBg = "#ffffff"
         InstalledDot = "#1aa56b"; InstalledBadgeBg = "#e7f8ef"; InstalledBadgeText = "#167d53"
         PinBadgeBg = "#fef3cd"; PinBadgeBorder = "#e0c97a"; PinBadgeText = "#856404"
-        UpdateBtnBg = "#944900"; UpdateBtnHover = "#753900"; BtnDisabledBg = "#9aa9bc"
+        UpdateBtnBg = "#fff4e6"; UpdateBtnHover = "#ffe6c7"; UpdateBtnText = "#8a4300"; UpdateBtnBorder = "#e9b97a"; BtnDisabledBg = "#9aa9bc"
         CollapseArrow = "#6e8296"
         EmptyStateBg = "#ffffff"; EmptyStateBorder = "#dbe6f0"; EmptyStateTitle = "#12263a"; EmptyStateText = "#60778b"
         SurfaceBg = "#f8faff"; SurfaceRaisedBg = "#ffffff"; SurfaceBorder = "#a8b6ca"
         PrimaryText = "#17243a"; SecondaryText = "#50637a"; AccentText = "#314aa8"
+        HoverOverlay = "#0b1a33"; FocusRing = "#2f49c0"; ChkFill = "#3f57c5"; ChkMarkOnFill = "#ffffff"; SectionLabel = "#50637a"
+        HeaderPillBg = "#1b2540"; HeaderPillBorder = "#3a4a6b"; HeaderPillText = "#e3e9f6"; HeaderAccent = "#9db5ff"
+        HeaderTitleStart = "#ffffff"; HeaderTitleEnd = "#d6e2ee"
+        AccentBarStart = "#2563eb"; AccentBarMid = "#60a5fa"; AccentBarEnd = "#16a34a"
+        LogSuccessBg = "#ecfaf2"; LogWarnBg = "#fff8ea"; LogFailBg = "#fdf0f2"; LogNeutralBg = "#f4f7fb"
     }
     Dark = @{
         WindowBg = "#080b14"; HeaderBg = "#0b1020"; HeaderText = "#f8f9ff"; HeaderSubText = "#aeb9ce"
@@ -484,31 +488,225 @@ $Script:Themes = @{
         CategoryTitle = "#9db5ff"; CategoryAllText = "#b0bdd2"
         AppText = "#f1f4fb"; AppSubtleText = "#aebbd0"; AppHoverBg = "#192744"; AppSelectedBg = "#1d3058"
         FooterBg = "#0e1526"; FooterBorder = "#435572"; FooterText = "#aebbd0"
-        StatusPillBg = "#151f35"; StatusPillText = "#dce4f4"; StatusPillBorder = "#52688b"
         AccentPrimary = "#4c63d2"; AccentPrimaryHover = "#3c51b7"
         ProgressBg = "#132132"; ProgressText = "#c8d8e8"
         SecBtnBg = "#151f35"; SecBtnBorder = "#52688b"; SecBtnText = "#e4eaf6"
         CheckboxText = "#dbe7f1"
         SearchBg = "#0a1020"; SearchBorder = "#52688b"; SearchText = "#f3f6fc"; SearchPlaceholder = "#9baac2"; SearchFocus = "#8ca6ff"
-        CountBg = "#102133"; CountText = "#dce8f3"
+        CountText = "#dce8f3"
         GroupBtnBg = "#102133"; GroupBtnBorder = "#23374c"; GroupBtnText = "#dbe7f1"
         ComboBg = "#0a1020"; ComboBorder = "#52688b"; ComboPopupBg = "#111a2d"; ComboArrow = "#a5b3c9"
         ComboItemHover = "#192744"; ComboItemText = "#edf1f9"; ComboDisabledText = "#8090aa"
         ScrollThumbBg = "#52688b"; ScrollThumbHover = "#6d86ad"
         DividerColor = "#435572"; CountBadgeBg = "#1a2741"; CountBadgeText = "#b6c2d6"
         ChkBorder = "#61799f"; ChkBorderHover = "#9db5ff"; ChkMark = "#9db5ff"; ChkText = "#edf1f9"
-        SearchIcon = "#a5b3c9"; VersionText = "#aeb9ce"
+        SearchIcon = "#a5b3c9"
         SidebarBg = "#0b1020"; SidebarText = "#c4cee0"; SidebarHover = "#17243e"; SidebarActive = "#20345f"
         SidebarBorder = "#435572"; SidebarCountText = "#9cabc2"; SidebarSubtitle = "#9cabc2"
         LogBg = "#071019"; LogBorder = "#1d2a3a"; LogSuccess = "#2dd58f"; LogFail = "#ff6b6b"; LogSkip = "#ffbf69"; LogText = "#dbe7f2"; LogEntryBg = "#0d1825"
         InstalledDot = "#1fd389"; InstalledBadgeBg = "#103526"; InstalledBadgeText = "#78ddb1"
         PinBadgeBg = "#3a2a10"; PinBadgeBorder = "#604315"; PinBadgeText = "#ffbf69"
-        UpdateBtnBg = "#a95400"; UpdateBtnHover = "#834000"; BtnDisabledBg = "#4d5b71"
+        UpdateBtnBg = "#2a1d0f"; UpdateBtnHover = "#3a2812"; UpdateBtnText = "#ffc77d"; UpdateBtnBorder = "#7a5322"; BtnDisabledBg = "#4d5b71"
         CollapseArrow = "#6f879e"
         EmptyStateBg = "#0b1724"; EmptyStateBorder = "#1f3145"; EmptyStateTitle = "#f0f6fb"; EmptyStateText = "#90a4b8"
         SurfaceBg = "#0e1526"; SurfaceRaisedBg = "#111a2d"; SurfaceBorder = "#52688b"
         PrimaryText = "#f1f4fb"; SecondaryText = "#aebbd0"; AccentText = "#9db5ff"
+        HoverOverlay = "#ffffff"; FocusRing = "#9db5ff"; ChkFill = "#9db5ff"; ChkMarkOnFill = "#0b1020"; SectionLabel = "#9cabc2"
+        HeaderPillBg = "#151f35"; HeaderPillBorder = "#52688b"; HeaderPillText = "#dce4f4"; HeaderAccent = "#9db5ff"
+        HeaderTitleStart = "#8cd2ff"; HeaderTitleEnd = "#d3f1ff"
+        AccentBarStart = "#3da4ff"; AccentBarMid = "#7dd3fc"; AccentBarEnd = "#22c55e"
+        LogSuccessBg = "#183a2c"; LogWarnBg = "#3d3119"; LogFailBg = "#3d2024"; LogNeutralBg = "#132132"
     }
+}
+
+function Get-WingetterLogRowBackground {
+    # The tint behind one log row: green for success, amber for skipped or
+    # unchanged, red for failures. New rows and a theme switch both use it.
+    param([hashtable]$Theme, [string]$StatusKind)
+    switch ($StatusKind) {
+        "SUCCESS" { return $Theme["LogSuccessBg"] }
+        "DOWNLOADED" { return $Theme["LogSuccessBg"] }
+        "UP TO DATE" { return $Theme["LogWarnBg"] }
+        "CANCELLED" { return $Theme["LogWarnBg"] }
+        "FAILED" { return $Theme["LogFailBg"] }
+        "ERROR" { return $Theme["LogFailBg"] }
+        default { return $Theme["LogNeutralBg"] }
+    }
+}
+
+function Get-WingetterDialogResourceXaml {
+    # Shared look for every dialog: rounded buttons with hover and press
+    # feedback, a keyboard-only focus ring, filled checkboxes and a themed
+    # caret. Buttons keep whatever colors the dialog sets on them, because the
+    # template binds to them; only the chrome and the states come from here.
+    param([bool]$IsDark)
+    $t = $Script:Themes[$(if ($IsDark) { "Dark" } else { "Light" })]
+    @"
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style x:Key="DialogFocusRing">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border Margin="-3" CornerRadius="10" BorderThickness="2" BorderBrush="$($t.FocusRing)" SnapsToDevicePixels="True"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="DialogFocusRingSmall">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border Margin="-3,-2" CornerRadius="6" BorderThickness="2" BorderBrush="$($t.FocusRing)" SnapsToDevicePixels="True"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="Button">
+        <Setter Property="Background" Value="$($t.SecBtnBg)"/>
+        <Setter Property="Foreground" Value="$($t.SecBtnText)"/>
+        <Setter Property="BorderBrush" Value="$($t.SecBtnBorder)"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="16,8"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource DialogFocusRing}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Border>
+                        <Border x:Name="hover" Background="$($t.HoverOverlay)" CornerRadius="8" Opacity="0" IsHitTestVisible="False"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="hover" Property="Opacity" Value="0.08"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="hover" Property="Opacity" Value="0.16"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="bd" Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="DialogPrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="$($t.AccentPrimary)"/>
+        <Setter Property="Foreground" Value="#ffffff"/>
+        <Setter Property="BorderBrush" Value="$($t.AccentPrimary)"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style TargetType="CheckBox">
+        <Setter Property="Foreground" Value="$($t.ChkText)"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource DialogFocusRingSmall}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent">
+                        <Border x:Name="box" Width="18" Height="18" Background="Transparent" BorderBrush="$($t.ChkBorder)" BorderThickness="1.5" CornerRadius="4" VerticalAlignment="Center">
+                            <Path x:Name="mark" Data="M3.5,8.5 L6.8,11.8 L13,5" Stroke="$($t.ChkMarkOnFill)" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed"/>
+                        </Border>
+                        <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="mark" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="box" Property="Background" Value="$($t.ChkFill)"/>
+                            <Setter TargetName="box" Property="BorderBrush" Value="$($t.ChkFill)"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="box" Property="BorderBrush" Value="$($t.ChkBorderHover)"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="DialogThumb" TargetType="Thumb">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border x:Name="tb" Background="$($t.ScrollThumbBg)" CornerRadius="4" Margin="1"/>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="tb" Property="Background" Value="$($t.ScrollThumbHover)"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+        <Setter Property="Background" Value="Transparent"/>
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Vertical">
+                <Setter Property="Width" Value="12"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb><Thumb Style="{StaticResource DialogThumb}"/></Track.Thumb>
+                            </Track>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Height" Value="12"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <Track x:Name="PART_Track" IsDirectionReversed="False">
+                                <Track.Thumb><Thumb Style="{StaticResource DialogThumb}"/></Track.Thumb>
+                            </Track>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style TargetType="TextBox">
+        <Setter Property="CaretBrush" Value="$($t.PrimaryText)"/>
+        <Setter Property="SelectionBrush" Value="$($t.AccentPrimary)"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" SnapsToDevicePixels="True">
+                        <ScrollViewer x:Name="PART_ContentHost" Padding="{TemplateBinding Padding}" Focusable="False"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="BorderBrush" Value="$($t.ChkBorderHover)"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="bd" Property="BorderBrush" Value="$($t.FocusRing)"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="bd" Property="Opacity" Value="0.5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
+"@
+}
+
+function Add-WingetterDialogStyles {
+    # Call right after creating a dialog window, before its content is built.
+    param([System.Windows.Window]$Window, [bool]$IsDark)
+    if ($null -eq $Window) { return }
+    $dictionary = [System.Windows.Markup.XamlReader]::Parse((Get-WingetterDialogResourceXaml -IsDark $IsDark))
+    [void]$Window.Resources.MergedDictionaries.Add($dictionary)
 }
 
 # ============================================================================
@@ -1019,10 +1217,6 @@ function Show-WingetterSourcePolicyDialog {
     $boxBg    = if ($IsDark) { "#111a2d" } else { "#ffffff" }
     $boxFg    = if ($IsDark) { "#f3f6fc" } else { "#12243b" }
     $boxBd    = if ($IsDark) { "#52688b" } else { "#899ab1" }
-    $btnBg    = if ($IsDark) { "#4c63d2" } else { "#3f57c5" }
-    $cancelBg = if ($IsDark) { "#151f35" } else { "#f5f7fc" }
-    $cancelFg = if ($IsDark) { "#e4eaf6" } else { "#22364d" }
-    $cancelBd = if ($IsDark) { "#52688b" } else { "#8fa0b8" }
 
     $win = New-Object System.Windows.Window
     $win.Title = "Source Policy Editor"
@@ -1032,6 +1226,7 @@ function Show-WingetterSourcePolicyDialog {
     $win.MinHeight = 420
     $win.WindowStartupLocation = [System.Windows.WindowStartupLocation]::CenterScreen
     $win.Background = $bc.ConvertFromString($winBg)
+    Add-WingetterDialogStyles -Window $win -IsDark $IsDark
     $win.FontFamily = [System.Windows.Media.FontFamily]::new("Segoe UI")
     if ($Owner) { $win.Owner = $Owner; $win.WindowStartupLocation = [System.Windows.WindowStartupLocation]::CenterOwner }
 
@@ -1040,7 +1235,7 @@ function Show-WingetterSourcePolicyDialog {
     $win.Content = $root
 
     $title = New-Object System.Windows.Controls.TextBlock
-    $title.Text = "Corporate Source Policy"
+    $title.Text = "Corporate source policy"
     $title.FontSize = 18; $title.FontWeight = [System.Windows.FontWeights]::SemiBold
     $title.Foreground = $bc.ConvertFromString($titleFg)
     $title.Margin = [System.Windows.Thickness]::new(0, 0, 0, 4)
@@ -1048,7 +1243,7 @@ function Show-WingetterSourcePolicyDialog {
     [void]$root.Children.Add($title)
 
     $subtitle = New-Object System.Windows.Controls.TextBlock
-    $subtitle.Text = "Define which sources are allowed and configure private REST sources."
+    $subtitle.Text = "Choose which sources packages may come from, and add private REST sources."
     $subtitle.FontSize = 12; $subtitle.Foreground = $bc.ConvertFromString($subtleFg)
     $subtitle.Margin = [System.Windows.Thickness]::new(0, 0, 0, 16)
     [System.Windows.Controls.DockPanel]::SetDock($subtitle, [System.Windows.Controls.Dock]::Top)
@@ -1062,17 +1257,14 @@ function Show-WingetterSourcePolicyDialog {
     [void]$root.Children.Add($buttonBar)
 
     $saveBtn = New-Object System.Windows.Controls.Button
-    $saveBtn.Content = "Save Policy"; $saveBtn.Padding = [System.Windows.Thickness]::new(18, 8, 18, 8)
+    $saveBtn.Content = "Save policy"
     $saveBtn.Margin = [System.Windows.Thickness]::new(0, 0, 8, 0); $saveBtn.IsDefault = $true
-    $saveBtn.Background = $bc.ConvertFromString($btnBg); $saveBtn.Foreground = [System.Windows.Media.Brushes]::White
-    $saveBtn.BorderThickness = [System.Windows.Thickness]::new(0); $saveBtn.Cursor = [System.Windows.Input.Cursors]::Hand
+    $saveBtn.Style = $win.FindResource("DialogPrimaryButton")
     [void]$buttonBar.Children.Add($saveBtn)
 
     $cancelBtn = New-Object System.Windows.Controls.Button
-    $cancelBtn.Content = "Cancel"; $cancelBtn.Padding = [System.Windows.Thickness]::new(18, 8, 18, 8)
-    $cancelBtn.IsCancel = $true; $cancelBtn.Cursor = [System.Windows.Input.Cursors]::Hand
-    $cancelBtn.Background = $bc.ConvertFromString($cancelBg); $cancelBtn.Foreground = $bc.ConvertFromString($cancelFg)
-    $cancelBtn.BorderBrush = $bc.ConvertFromString($cancelBd); $cancelBtn.BorderThickness = [System.Windows.Thickness]::new(1)
+    $cancelBtn.Content = "Cancel"
+    $cancelBtn.IsCancel = $true
     [void]$buttonBar.Children.Add($cancelBtn)
 
     $scroll = New-Object System.Windows.Controls.ScrollViewer
@@ -1085,13 +1277,13 @@ function Show-WingetterSourcePolicyDialog {
 
     $NewLabel = { param([string]$Text)
         $lbl = New-Object System.Windows.Controls.TextBlock
-        $lbl.Text = $Text; $lbl.FontSize = 12; $lbl.Foreground = $bc.ConvertFromString($labelFg)
-        $lbl.Margin = [System.Windows.Thickness]::new(0, 10, 0, 4)
+        $lbl.Text = $Text; $lbl.FontSize = 12; $lbl.FontWeight = [System.Windows.FontWeights]::SemiBold; $lbl.Foreground = $bc.ConvertFromString($labelFg)
+        $lbl.Margin = [System.Windows.Thickness]::new(0, 14, 0, 6)
         $lbl
     }
 
     $corpCheck = New-Object System.Windows.Controls.CheckBox
-    $corpCheck.Content = "Enable corporate mode (block packages from unlisted sources)"
+    $corpCheck.Content = "Enforce trusted source policy (refuse packages from sources not listed below)"
     $corpCheck.IsChecked = [bool]$Policy.CorporateMode
     $corpCheck.FontSize = 12.5; $corpCheck.Foreground = $bc.ConvertFromString($labelFg)
     $corpCheck.Margin = [System.Windows.Thickness]::new(0, 0, 0, 8)
@@ -1148,7 +1340,7 @@ function Show-WingetterSourcePolicyDialog {
             $parts = $line -split ','
             if ($parts.Count -lt 3) { [void]$errors.Add("Allowed source '$line' needs at least Name,Type,URL."); continue }
             $name = $parts[0].Trim()
-            if ([string]::IsNullOrWhiteSpace($name)) { [void]$errors.Add("Source name cannot be empty."); continue }
+            if ([string]::IsNullOrWhiteSpace($name)) { [void]$errors.Add("A source name can't be empty."); continue }
             $trust = if ($parts.Count -ge 4) { $parts[3].Trim() } else { "Community" }
             if ($trust -notin @("Community", "Trusted", "Private", "Unknown")) { $trust = "Community" }
             [void]$parsedAllowed.Add((New-WingetterSourceDefinition -Name $name -Type $parts[1].Trim() -Argument $parts[2].Trim() -TrustLevel $trust))
@@ -1160,7 +1352,7 @@ function Show-WingetterSourcePolicyDialog {
             $parts = $line -split ','
             if ($parts.Count -lt 2) { [void]$errors.Add("Private source '$line' needs Name,URL."); continue }
             $name = $parts[0].Trim()
-            if ([string]::IsNullOrWhiteSpace($name)) { [void]$errors.Add("Private source name cannot be empty."); continue }
+            if ([string]::IsNullOrWhiteSpace($name)) { [void]$errors.Add("A private source name can't be empty."); continue }
             [void]$parsedPrivate.Add((New-WingetterPrivateRestSourceDefinition -Name $name -Argument $parts[1].Trim()))
         }
         if ($errors.Count -gt 0) {
@@ -1198,19 +1390,16 @@ function Show-WingetterUpdatePolicyDialog {
     $boxBg    = if ($IsDark) { "#111a2d" } else { "#ffffff" }
     $boxFg    = if ($IsDark) { "#f3f6fc" } else { "#12243b" }
     $boxBd    = if ($IsDark) { "#52688b" } else { "#899ab1" }
-    $btnBg    = if ($IsDark) { "#4c63d2" } else { "#3f57c5" }
-    $cancelBg = if ($IsDark) { "#151f35" } else { "#f5f7fc" }
-    $cancelFg = if ($IsDark) { "#e4eaf6" } else { "#22364d" }
-    $cancelBd = if ($IsDark) { "#52688b" } else { "#8fa0b8" }
 
     $win = New-Object System.Windows.Window
     $win.Title = "Update Policy Editor"
-    $win.Width = 580
-    $win.Height = 440
+    $win.Width = 600
+    $win.Height = 510
     $win.MinWidth = 480
-    $win.MinHeight = 380
+    $win.MinHeight = 400
     $win.WindowStartupLocation = [System.Windows.WindowStartupLocation]::CenterScreen
     $win.Background = $bc.ConvertFromString($winBg)
+    Add-WingetterDialogStyles -Window $win -IsDark $IsDark
     $win.FontFamily = [System.Windows.Media.FontFamily]::new("Segoe UI")
     if ($Owner) { $win.Owner = $Owner; $win.WindowStartupLocation = [System.Windows.WindowStartupLocation]::CenterOwner }
 
@@ -1219,7 +1408,7 @@ function Show-WingetterUpdatePolicyDialog {
     $win.Content = $root
 
     $title = New-Object System.Windows.Controls.TextBlock
-    $title.Text = "Scheduled Update Policy"
+    $title.Text = "Scheduled update policy"
     $title.FontSize = 18; $title.FontWeight = [System.Windows.FontWeights]::SemiBold
     $title.Foreground = $bc.ConvertFromString($titleFg)
     $title.Margin = [System.Windows.Thickness]::new(0, 0, 0, 4)
@@ -1227,7 +1416,7 @@ function Show-WingetterUpdatePolicyDialog {
     [void]$root.Children.Add($title)
 
     $subtitle = New-Object System.Windows.Controls.TextBlock
-    $subtitle.Text = "Configure when and how update checks run."
+    $subtitle.Text = "Hold updates back until a date, cap how often they can be put off, and set when checks may run."
     $subtitle.FontSize = 12; $subtitle.Foreground = $bc.ConvertFromString($subtleFg)
     $subtitle.Margin = [System.Windows.Thickness]::new(0, 0, 0, 16)
     [System.Windows.Controls.DockPanel]::SetDock($subtitle, [System.Windows.Controls.Dock]::Top)
@@ -1241,17 +1430,14 @@ function Show-WingetterUpdatePolicyDialog {
     [void]$root.Children.Add($buttonBar)
 
     $saveBtn = New-Object System.Windows.Controls.Button
-    $saveBtn.Content = "Save Policy"; $saveBtn.Padding = [System.Windows.Thickness]::new(18, 8, 18, 8)
+    $saveBtn.Content = "Save policy"
     $saveBtn.Margin = [System.Windows.Thickness]::new(0, 0, 8, 0); $saveBtn.IsDefault = $true
-    $saveBtn.Background = $bc.ConvertFromString($btnBg); $saveBtn.Foreground = [System.Windows.Media.Brushes]::White
-    $saveBtn.BorderThickness = [System.Windows.Thickness]::new(0); $saveBtn.Cursor = [System.Windows.Input.Cursors]::Hand
+    $saveBtn.Style = $win.FindResource("DialogPrimaryButton")
     [void]$buttonBar.Children.Add($saveBtn)
 
     $cancelBtn = New-Object System.Windows.Controls.Button
-    $cancelBtn.Content = "Cancel"; $cancelBtn.Padding = [System.Windows.Thickness]::new(18, 8, 18, 8)
-    $cancelBtn.IsCancel = $true; $cancelBtn.Cursor = [System.Windows.Input.Cursors]::Hand
-    $cancelBtn.Background = $bc.ConvertFromString($cancelBg); $cancelBtn.Foreground = $bc.ConvertFromString($cancelFg)
-    $cancelBtn.BorderBrush = $bc.ConvertFromString($cancelBd); $cancelBtn.BorderThickness = [System.Windows.Thickness]::new(1)
+    $cancelBtn.Content = "Cancel"
+    $cancelBtn.IsCancel = $true
     [void]$buttonBar.Children.Add($cancelBtn)
 
     $scroll = New-Object System.Windows.Controls.ScrollViewer
@@ -1264,8 +1450,8 @@ function Show-WingetterUpdatePolicyDialog {
 
     $NewLabel = { param([string]$Text)
         $lbl = New-Object System.Windows.Controls.TextBlock
-        $lbl.Text = $Text; $lbl.FontSize = 12; $lbl.Foreground = $bc.ConvertFromString($labelFg)
-        $lbl.Margin = [System.Windows.Thickness]::new(0, 10, 0, 4)
+        $lbl.Text = $Text; $lbl.FontSize = 12; $lbl.FontWeight = [System.Windows.FontWeights]::SemiBold; $lbl.Foreground = $bc.ConvertFromString($labelFg)
+        $lbl.Margin = [System.Windows.Thickness]::new(0, 14, 0, 6)
         $lbl
     }
     $NewTextBox = { param([string]$Value, [string]$AutoName)
@@ -1277,11 +1463,11 @@ function Show-WingetterUpdatePolicyDialog {
         $tb
     }
 
-    [void]$form.Children.Add((& $NewLabel "Global not-before (UTC, e.g. 2026-08-01T00:00:00Z, or leave empty)"))
+    [void]$form.Children.Add((& $NewLabel "Hold all updates until (UTC, for example 2026-08-01T00:00:00Z, or leave empty)"))
     $globalNotBeforeBox = & $NewTextBox ([string]$Policy.GlobalNotBeforeUtc) "Global not-before UTC"
     [void]$form.Children.Add($globalNotBeforeBox)
 
-    [void]$form.Children.Add((& $NewLabel "Max deferrals per package (0 = no limit)"))
+    [void]$form.Children.Add((& $NewLabel "Max deferrals per package (0 means no limit)"))
     $maxDeferralsBox = & $NewTextBox ([string]$Policy.MaxDeferrals) "Max deferrals"
     [void]$form.Children.Add($maxDeferralsBox)
 
@@ -1411,6 +1597,7 @@ function New-WingetterComplianceWindow {
     $subtleFg  = if ($IsDark) { "#aebbd0" } else { "#50637a" }
     $warnFg    = if ($IsDark) { "#ffbf69" } else { "#8a5a12" }
     $scrollBg  = if ($IsDark) { "#0e1526" } else { "#ffffff" }
+    $listBd    = if ($IsDark) { "#52688b" } else { "#a8b6ca" }
     $headFg    = if ($IsDark) { "#9db5ff" } else { "#314aa8" }
     $nameFg    = if ($IsDark) { "#f1f4fb" } else { "#17243a" }
     $btnRunBg  = if ($IsDark) { "#4c63d2" } else { "#3f57c5" }
@@ -1426,6 +1613,7 @@ function New-WingetterComplianceWindow {
     $window.MinHeight = 400
     $window.WindowStartupLocation = [System.Windows.WindowStartupLocation]::CenterScreen
     $window.Background = $bc.ConvertFromString($winBg)
+    Add-WingetterDialogStyles -Window $window -IsDark $IsDark
     if ($Owner) {
         $window.Owner = $Owner
         $window.WindowStartupLocation = [System.Windows.WindowStartupLocation]::CenterOwner
@@ -1500,11 +1688,16 @@ function New-WingetterComplianceWindow {
     $closeButton.Cursor = [System.Windows.Input.Cursors]::Hand
     [void]$buttonBar.Children.Add($closeButton)
 
+    $listFrame = New-Object System.Windows.Controls.Border
+    $listFrame.Background = $bc.ConvertFromString($scrollBg)
+    $listFrame.BorderBrush = $bc.ConvertFromString($listBd)
+    $listFrame.BorderThickness = [System.Windows.Thickness]::new(1)
+    $listFrame.CornerRadius = [System.Windows.CornerRadius]::new(10)
+    $listFrame.Padding = [System.Windows.Thickness]::new(14, 10, 14, 10)
+    [void]$root.Children.Add($listFrame)
     $scroll = New-Object System.Windows.Controls.ScrollViewer
     $scroll.VerticalScrollBarVisibility = [System.Windows.Controls.ScrollBarVisibility]::Auto
-    $scroll.Background = $bc.ConvertFromString($scrollBg)
-    $scroll.Padding = [System.Windows.Thickness]::new(12, 8, 12, 8)
-    [void]$root.Children.Add($scroll)
+    $listFrame.Child = $scroll
     $list = New-Object System.Windows.Controls.StackPanel
     $scroll.Content = $list
 
@@ -1550,6 +1743,28 @@ function New-WingetterComplianceWindow {
     }
 }
 
+function Get-WingetterRunPlanStatusLabel {
+    # Plain words for a run plan row's right-hand status, instead of the raw codes.
+    param([object]$Item)
+    if ([bool]$Item.CanRun) {
+        switch ([string]$Item.PlannedAction) {
+            "Upgrade" { return "Will update" }
+            "Uninstall" { return "Will uninstall" }
+            default { return "Will install" }
+        }
+    }
+    switch ([string]$Item.Status) {
+        "NOT_INSTALLED" { return "Not installed" }
+        "CURRENT" { return "Already current" }
+        "INSTALLED_CURRENT" { return "Already installed" }
+        "INSTALLED_UPDATE_AVAILABLE" { return "Installed, update available" }
+        "BLOCKED" { return "Blocked by policy" }
+        "UNRESOLVED" { return "Unknown package" }
+        "PINNED" { return "Pinned" }
+        default { return "Skipped" }
+    }
+}
+
 function Show-WingetterRunPlanDialog {
     param(
         [object]$RunPlan,
@@ -1561,7 +1776,6 @@ function Show-WingetterRunPlanDialog {
     $winBg    = if ($IsDark) { "#080b14" } else { "#f1f4fa" }
     $titleFg  = if ($IsDark) { "#f1f4fb" } else { "#17243a" }
     $subtleFg = if ($IsDark) { "#aebbd0" } else { "#50637a" }
-    $scrollBg = if ($IsDark) { "#0e1526" } else { "#ffffff" }
     $rowBorder = if ($IsDark) { "#52688b" } else { "#a8b6ca" }
     $rowBgRun  = if ($IsDark) { "#111a2d" } else { "#ffffff" }
     $rowBgSkip = if ($IsDark) { "#151f35" } else { "#f5f7fc" }
@@ -1569,14 +1783,6 @@ function Show-WingetterRunPlanDialog {
     $reasonOk  = if ($IsDark) { "#9db5ff" } else { "#314aa8" }
     $reasonWarn = if ($IsDark) { "#ffbf69" } else { "#b7791f" }
     $statusOk  = if ($IsDark) { "#78ddb1" } else { "#198754" }
-    $btnRunBg  = if ($IsDark) { "#4c63d2" } else { "#3f57c5" }
-    $btnCancelBg = if ($IsDark) { "#151f35" } else { "#f5f7fc" }
-    $btnCancelFg = if ($IsDark) { "#e4eaf6" } else { "#22364d" }
-    $btnCancelBd = if ($IsDark) { "#52688b" } else { "#8fa0b8" }
-    $chkBorder = if ($IsDark) { "#36506a" } else { "#94abc0" }
-    $chkHover  = if ($IsDark) { "#63b7ff" } else { "#0f6fd6" }
-    $chkMark   = if ($IsDark) { "#63b7ff" } else { "#0f6fd6" }
-    $chkText   = if ($IsDark) { "#dbe7f1" } else { "#22384d" }
     $window = New-Object System.Windows.Window
     $window.Title = "Review Wingetter Run Plan"
     $window.Width = 860
@@ -1585,38 +1791,7 @@ function Show-WingetterRunPlanDialog {
     $window.MinHeight = 440
     $window.WindowStartupLocation = [System.Windows.WindowStartupLocation]::CenterScreen
     $window.Background = $bc.ConvertFromString($winBg)
-    $chkStyleXaml = @"
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Style TargetType="CheckBox">
-        <Setter Property="Foreground" Value="$chkText"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="CheckBox">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border x:Name="box" Width="18" Height="18" Background="Transparent" BorderBrush="$chkBorder" BorderThickness="1.5" CornerRadius="5" VerticalAlignment="Center">
-                            <Path x:Name="mark" Data="M3,8 L7,12 L14,4" Stroke="$chkMark" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
-                        </Border>
-                        <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
-                    </StackPanel>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="mark" Property="Visibility" Value="Visible"/>
-                        </Trigger>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="box" Property="BorderBrush" Value="$chkHover"/>
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.5"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-</ResourceDictionary>
-"@
-    try { $window.Resources = [System.Windows.Markup.XamlReader]::Parse($chkStyleXaml) } catch {}
+    Add-WingetterDialogStyles -Window $window -IsDark $IsDark
     if ($Owner) {
         $window.Owner = $Owner
         $window.WindowStartupLocation = [System.Windows.WindowStartupLocation]::CenterOwner
@@ -1632,7 +1807,7 @@ function Show-WingetterRunPlanDialog {
     [void]$root.Children.Add($header)
 
     $title = New-Object System.Windows.Controls.TextBlock
-    $title.Text = "Preflight run plan"
+    $title.Text = "Review the run plan"
     $title.FontSize = 20
     $title.FontWeight = [System.Windows.FontWeights]::SemiBold
     $title.Foreground = $bc.ConvertFromString($titleFg)
@@ -1642,7 +1817,7 @@ function Show-WingetterRunPlanDialog {
     $summary.Margin = [System.Windows.Thickness]::new(0, 6, 0, 0)
     $summary.FontSize = 12
     $summary.Foreground = $bc.ConvertFromString($subtleFg)
-    $summary.Text = "$($RunPlan.Summary.runnable) runnable, $($RunPlan.Summary.skipped) skipped, $($RunPlan.Summary.blocked) blocked, $($RunPlan.Summary.current) current."
+    $summary.Text = "$($RunPlan.Summary.runnable) runnable, $($RunPlan.Summary.skipped) skipped, $($RunPlan.Summary.blocked) blocked, $($RunPlan.Summary.current) current. Untick anything you want to leave out."
     $summary.Name = "RunPlanSummaryText"
     [void]$header.Children.Add($summary)
 
@@ -1670,31 +1845,20 @@ function Show-WingetterRunPlanDialog {
     [void]$root.Children.Add($buttonBar)
 
     $runButton = New-Object System.Windows.Controls.Button
-    $runButton.Content = "Run Selected"
-    $runButton.Padding = [System.Windows.Thickness]::new(16, 8, 16, 8)
+    $runButton.Content = "Run selected"
     $runButton.Margin = [System.Windows.Thickness]::new(0, 0, 8, 0)
     $runButton.IsDefault = $true
-    $runButton.Background = $bc.ConvertFromString($btnRunBg)
-    $runButton.Foreground = [System.Windows.Media.Brushes]::White
-    $runButton.BorderThickness = [System.Windows.Thickness]::new(0)
-    $runButton.Cursor = [System.Windows.Input.Cursors]::Hand
+    $runButton.Style = $window.FindResource("DialogPrimaryButton")
     [void]$buttonBar.Children.Add($runButton)
 
     $cancelButton = New-Object System.Windows.Controls.Button
     $cancelButton.Content = "Cancel"
-    $cancelButton.Padding = [System.Windows.Thickness]::new(16, 8, 16, 8)
     $cancelButton.IsCancel = $true
-    $cancelButton.Background = $bc.ConvertFromString($btnCancelBg)
-    $cancelButton.Foreground = $bc.ConvertFromString($btnCancelFg)
-    $cancelButton.BorderBrush = $bc.ConvertFromString($btnCancelBd)
-    $cancelButton.BorderThickness = [System.Windows.Thickness]::new(1)
-    $cancelButton.Cursor = [System.Windows.Input.Cursors]::Hand
     [void]$buttonBar.Children.Add($cancelButton)
 
+    # Each package row is its own card, so the list sits on the window background.
     $scroll = New-Object System.Windows.Controls.ScrollViewer
     $scroll.VerticalScrollBarVisibility = [System.Windows.Controls.ScrollBarVisibility]::Auto
-    $scroll.Background = $bc.ConvertFromString($scrollBg)
-    $scroll.Padding = [System.Windows.Thickness]::new(8)
     [void]$root.Children.Add($scroll)
 
     $list = New-Object System.Windows.Controls.StackPanel
@@ -1731,7 +1895,7 @@ function Show-WingetterRunPlanDialog {
         [void]$grid.Children.Add($textStack)
 
         $nameText = New-Object System.Windows.Controls.TextBlock
-        $nameText.Text = "$($item.Name) [$($item.PackageId)]"
+        $nameText.Text = "$($item.Name)  ($($item.PackageId))"
         $nameText.Foreground = $bc.ConvertFromString($nameFg)
         $nameText.FontWeight = [System.Windows.FontWeights]::SemiBold
         $nameText.TextWrapping = [System.Windows.TextWrapping]::Wrap
@@ -1740,7 +1904,12 @@ function Show-WingetterRunPlanDialog {
         $detailText = New-Object System.Windows.Controls.TextBlock
         $itemOptionsSummary = if ($item.PSObject.Properties["InstallOptionsSummary"]) { [string]$item.InstallOptionsSummary } else { "" }
         $optionsText = if (![string]::IsNullOrWhiteSpace($itemOptionsSummary)) { "  Options: $itemOptionsSummary" } else { "" }
-        $detailText.Text = "Source: $($item.SourceName)  Installed: $($item.InstalledVersion)  Available: $($item.AvailableVersion)  Pin: $($item.PinStatus)$optionsText"
+        $detailParts = [System.Collections.Generic.List[string]]::new()
+        if ($item.SourceName) { $detailParts.Add("Source: $($item.SourceName)") }
+        if ($item.InstalledVersion) { $detailParts.Add("Installed: $($item.InstalledVersion)") }
+        if ($item.AvailableVersion) { $detailParts.Add("Available: $($item.AvailableVersion)") }
+        if ($item.PinStatus -and [string]$item.PinType -ne "None") { $detailParts.Add("Pin: $($item.PinStatus)") }
+        $detailText.Text = ($detailParts -join "   ") + $optionsText
         $detailText.Foreground = $bc.ConvertFromString($subtleFg)
         $detailText.FontSize = 11
         $detailText.Margin = [System.Windows.Thickness]::new(0, 4, 0, 0)
@@ -1756,7 +1925,8 @@ function Show-WingetterRunPlanDialog {
         [void]$textStack.Children.Add($reasonText)
 
         $status = New-Object System.Windows.Controls.TextBlock
-        $status.Text = "$($item.PlannedAction) / $($item.Status)"
+        $status.Text = Get-WingetterRunPlanStatusLabel -Item $item
+        $status.ToolTip = "$($item.PlannedAction) / $($item.Status)"
         $status.Foreground = if ($item.CanRun) { $bc.ConvertFromString($statusOk) } else { $bc.ConvertFromString($reasonWarn) }
         $status.FontWeight = [System.Windows.FontWeights]::SemiBold
         $status.FontSize = 11
@@ -1825,11 +1995,15 @@ function Save-WingetterUiSmokeScreenshot {
         return
     }
 
+    # Render at the window's own DPI. Layout rounds edges to device pixels,
+    # so a 96 DPI capture on a scaled display lands some 1 px borders between
+    # pixels and washes them out.
+    $dpi = [System.Windows.Media.VisualTreeHelper]::GetDpi($Element)
     $bitmap = [System.Windows.Media.Imaging.RenderTargetBitmap]::new(
-        $width,
-        $height,
-        96,
-        96,
+        [int][math]::Ceiling($Element.ActualWidth * $dpi.DpiScaleX),
+        [int][math]::Ceiling($Element.ActualHeight * $dpi.DpiScaleY),
+        $dpi.PixelsPerInchX,
+        $dpi.PixelsPerInchY,
         [System.Windows.Media.PixelFormats]::Pbgra32
     )
     $drawing = New-Object System.Windows.Media.DrawingVisual
@@ -1837,7 +2011,7 @@ function Save-WingetterUiSmokeScreenshot {
     try {
         $brush = New-Object System.Windows.Media.VisualBrush($Element)
         $brush.Stretch = [System.Windows.Media.Stretch]::Fill
-        $context.DrawRectangle($brush, $null, [System.Windows.Rect]::new(0, 0, $width, $height))
+        $context.DrawRectangle($brush, $null, [System.Windows.Rect]::new(0, 0, $Element.ActualWidth, $Element.ActualHeight))
     } finally {
         $context.Close()
     }
@@ -2141,6 +2315,7 @@ function Show-WinGetInstallerGUI {
     $XAML = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
         Title="Wingetter v$Script:WingetterVersion - Curated Windows App Installs and Updates"
         Height="920" Width="1450" MinHeight="720" MinWidth="1080"
         WindowStartupLocation="CenterScreen" Background="#071018"
@@ -2165,6 +2340,8 @@ function Show-WinGetInstallerGUI {
         <SolidColorBrush x:Key="BtnDisabledBg" Color="#445265"/>
         <SolidColorBrush x:Key="UpdateBtnBg" Color="#d97706"/>
         <SolidColorBrush x:Key="UpdateBtnHover" Color="#f59e0b"/>
+        <SolidColorBrush x:Key="UpdateBtnText" Color="#ffc77d"/>
+        <SolidColorBrush x:Key="UpdateBtnBorder" Color="#7a5322"/>
         <SolidColorBrush x:Key="AccentGreenBg" Color="#1fb879"/>
         <SolidColorBrush x:Key="AccentGreenHover" Color="#34d399"/>
         <SolidColorBrush x:Key="SurfaceBg" Color="#0e1526"/>
@@ -2176,14 +2353,56 @@ function Show-WinGetInstallerGUI {
         <SolidColorBrush x:Key="SidebarText" Color="#c4cee0"/>
         <SolidColorBrush x:Key="SidebarHover" Color="#17243e"/>
         <SolidColorBrush x:Key="SidebarActive" Color="#20345f"/>
+        <SolidColorBrush x:Key="SecBtnBg" Color="#151f35"/>
+        <SolidColorBrush x:Key="SecBtnBorder" Color="#52688b"/>
+        <SolidColorBrush x:Key="SecBtnText" Color="#e4eaf6"/>
+        <SolidColorBrush x:Key="HoverOverlay" Color="#ffffff"/>
+        <SolidColorBrush x:Key="FocusRingBrush" Color="#9db5ff"/>
+        <SolidColorBrush x:Key="ChkFill" Color="#9db5ff"/>
+        <SolidColorBrush x:Key="ChkMarkOnFill" Color="#0b1020"/>
+        <SolidColorBrush x:Key="SectionLabelText" Color="#9cabc2"/>
+        <SolidColorBrush x:Key="HeaderPillBg" Color="#151f35"/>
+        <SolidColorBrush x:Key="HeaderPillBorder" Color="#52688b"/>
+        <SolidColorBrush x:Key="HeaderPillText" Color="#dce4f4"/>
+        <SolidColorBrush x:Key="HeaderAccentBrush" Color="#9db5ff"/>
+        <!-- A scroll thumb never shrinks below half of this, so long lists keep a thumb you can grab. -->
+        <sys:Double x:Key="{x:Static SystemParameters.VerticalScrollBarButtonHeightKey}">72</sys:Double>
+        <sys:Double x:Key="{x:Static SystemParameters.HorizontalScrollBarButtonWidthKey}">72</sys:Double>
+        <!-- Keyboard focus ring. WPF draws it only for keyboard focus, so a mouse click never leaves a highlight behind. -->
+        <Style x:Key="FocusRing">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border Margin="-3" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource FocusRingBrush}" SnapsToDevicePixels="True"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FocusRingSmall">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border Margin="-3,-2" CornerRadius="6" BorderThickness="2" BorderBrush="{DynamicResource FocusRingBrush}" SnapsToDevicePixels="True"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="CaretBrush" Value="{DynamicResource PrimaryText}"/>
+            <Setter Property="SelectionBrush" Value="{DynamicResource AccentGreenBg}"/>
+        </Style>
         <!-- Toolbar / secondary button style -->
         <Style x:Key="ToolBtn" TargetType="Button">
-            <Setter Property="Background" Value="#102133"/>
-            <Setter Property="Foreground" Value="#dbe7f1"/>
-            <Setter Property="BorderBrush" Value="#23374c"/>
+            <Setter Property="Background" Value="{DynamicResource SecBtnBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecBtnText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SecBtnBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -2191,22 +2410,24 @@ function Show-WinGetInstallerGUI {
                             <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <Border x:Name="hover" Background="White" Opacity="0" CornerRadius="10" IsHitTestVisible="False"/>
+                            <Border x:Name="hover" Background="{DynamicResource HoverOverlay}" Opacity="0" CornerRadius="10" IsHitTestVisible="False"/>
+                            <Border x:Name="press" Background="{DynamicResource HoverOverlay}" Opacity="0" CornerRadius="10" IsHitTestVisible="False"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="hover" Property="Opacity" Value="0.06"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="hover" Storyboard.TargetProperty="Opacity" To="0.07" Duration="0:0:0.12"/></Storyboard></BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/></Storyboard></BeginStoryboard>
+                                </Trigger.ExitActions>
                                 <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ChkBorderHover}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="hover" Property="Opacity" Value="0.12"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ChkBorderHover}"/>
-                                <Setter TargetName="bd" Property="BorderThickness" Value="1.5"/>
+                                <Setter TargetName="press" Property="Opacity" Value="0.08"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="bd" Property="Opacity" Value="0.38"/>
+                                <Setter TargetName="bd" Property="Opacity" Value="0.42"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -2221,17 +2442,16 @@ function Show-WinGetInstallerGUI {
                     <ColumnDefinition Width="26"/>
                 </Grid.ColumnDefinitions>
                 <Border x:Name="bd" Grid.ColumnSpan="2" Background="{DynamicResource ComboBg}" BorderBrush="{DynamicResource ComboBorder}" BorderThickness="1" CornerRadius="10"/>
-                <Border x:Name="hv" Grid.ColumnSpan="2" Background="White" Opacity="0" CornerRadius="10" IsHitTestVisible="False"/>
+                <Border x:Name="hv" Grid.ColumnSpan="2" Background="{DynamicResource HoverOverlay}" Opacity="0" CornerRadius="10" IsHitTestVisible="False"/>
                 <Path x:Name="arrow" Grid.Column="1" Fill="{DynamicResource ComboArrow}" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M0,0 L4,4 L8,0 Z"/>
             </Grid>
             <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter TargetName="hv" Property="Opacity" Value="0.05"/>
+                    <Setter TargetName="hv" Property="Opacity" Value="0.06"/>
                     <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ChkBorderHover}"/>
                 </Trigger>
-                <Trigger Property="IsKeyboardFocused" Value="True">
+                <Trigger Property="IsChecked" Value="True">
                     <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ChkBorderHover}"/>
-                    <Setter TargetName="bd" Property="BorderThickness" Value="1.5"/>
                 </Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -2240,11 +2460,12 @@ function Show-WinGetInstallerGUI {
             <Setter Property="Foreground" Value="{DynamicResource ComboItemText}"/>
             <Setter Property="SnapsToDevicePixels" Value="True"/>
             <Setter Property="Height" Value="36"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBox">
                         <Grid>
-                            <ToggleButton x:Name="ToggleButton" Template="{StaticResource ComboToggle}" Focusable="True" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press"/>
+                            <ToggleButton x:Name="ToggleButton" Template="{StaticResource ComboToggle}" Focusable="False" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press"/>
                             <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" Margin="12,5,28,5" VerticalAlignment="Center" HorizontalAlignment="Left"/>
                             <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
                                 <Grid x:Name="DropDown" SnapsToDevicePixels="True" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
@@ -2256,6 +2477,11 @@ function Show-WinGetInstallerGUI {
                                 </Grid>
                             </Popup>
                         </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -2271,6 +2497,10 @@ function Show-WinGetInstallerGUI {
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ComboItemHover}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
                             <Trigger Property="IsHighlighted" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ComboItemHover}"/>
                             </Trigger>
@@ -2287,7 +2517,7 @@ function Show-WinGetInstallerGUI {
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Thumb">
-                        <Border x:Name="tb" Background="{DynamicResource ScrollThumbBg}" CornerRadius="6" Margin="2"/>
+                        <Border x:Name="tb" Background="{DynamicResource ScrollThumbBg}" CornerRadius="4" Margin="1"/>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="tb" Property="Background" Value="{DynamicResource ScrollThumbHover}"/>
@@ -2330,14 +2560,14 @@ function Show-WinGetInstallerGUI {
                 </Trigger>
             </Style.Triggers>
         </Style>
-        <!-- Rounded ProgressBar -->
+        <!-- Flat ProgressBar -->
         <Style TargetType="ProgressBar">
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ProgressBar">
                         <Grid>
-                            <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="4"/>
-                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="4" Background="{TemplateBinding Foreground}"/>
+                            <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="0"/>
+                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="0" Background="{TemplateBinding Foreground}"/>
                         </Grid>
                     </ControlTemplate>
                 </Setter.Value>
@@ -2346,25 +2576,25 @@ function Show-WinGetInstallerGUI {
         <!-- Dark CheckBox -->
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="{DynamicResource ChkText}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRingSmall}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border x:Name="box" Width="18" Height="18" Background="Transparent" BorderBrush="{DynamicResource ChkBorder}" BorderThickness="1.5" CornerRadius="5" VerticalAlignment="Center">
-                                <Path x:Name="mark" Data="M3,8 L7,12 L14,4" Stroke="{DynamicResource ChkMark}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
-                            </Border>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent">
+                            <Grid Width="18" Height="18" VerticalAlignment="Center">
+                                <Border x:Name="box" Background="Transparent" BorderBrush="{DynamicResource ChkBorder}" BorderThickness="1.5" CornerRadius="4"/>
+                                <Border x:Name="fill" Background="{DynamicResource ChkFill}" CornerRadius="4" Padding="1.5" Visibility="Collapsed">
+                                    <Path Data="M3.5,8.5 L6.8,11.8 L13,5" Stroke="{DynamicResource ChkMarkOnFill}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                </Border>
+                            </Grid>
                             <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                         </StackPanel>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="mark" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="fill" Property="Visibility" Value="Visible"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource ChkBorderHover}"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="box" Property="BorderBrush" Value="{DynamicResource ChkBorderHover}"/>
-                                <Setter TargetName="box" Property="BorderThickness" Value="2"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.48"/>
@@ -2382,20 +2612,21 @@ function Show-WinGetInstallerGUI {
             <Setter Property="Padding" Value="10,9"/>
             <Setter Property="Margin" Value="8,2"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid>
+                            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                            </Border>
+                            <Border x:Name="indicator" Width="3" HorizontalAlignment="Left" Margin="0,8" CornerRadius="0" Background="{TemplateBinding BorderBrush}"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="bd" Property="Background" Value="{DynamicResource SidebarHover}"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ChkBorderHover}"/>
-                                <Setter TargetName="bd" Property="BorderThickness" Value="1"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="bd" Property="Opacity" Value="0.45"/>
@@ -2411,6 +2642,8 @@ function Show-WinGetInstallerGUI {
             <Setter Property="BorderBrush" Value="{DynamicResource SurfaceBorder}"/>
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
     </Window.Resources>
     <Grid x:Name="AppRoot">
@@ -2426,14 +2659,14 @@ function Show-WinGetInstallerGUI {
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <StackPanel Grid.Row="0" Margin="10,18,10,16">
-                    <Border x:Name="NavBrandMark" Width="36" Height="36" HorizontalAlignment="Left" CornerRadius="9" Background="#4c63d2">
+                    <Border x:Name="NavBrandMark" Width="36" Height="36" HorizontalAlignment="Left" CornerRadius="8" Background="#4c63d2">
                         <TextBlock Text="W" FontSize="20" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <TextBlock x:Name="NavBrandTitle" Text="Wingetter" FontSize="12" FontWeight="SemiBold" Foreground="#f1f4fb" Margin="2,10,0,0"/>
-                    <TextBlock x:Name="NavBrandVersion" Text="v$Script:WingetterVersion" FontSize="9.5" Foreground="#9cabc2" Margin="2,2,0,0"/>
+                    <TextBlock x:Name="NavBrandVersion" Text="v$Script:WingetterVersion" FontSize="10.5" Foreground="#9cabc2" Margin="2,2,0,0"/>
                 </StackPanel>
                 <StackPanel Grid.Row="1">
-                    <TextBlock Text="WORKSPACE" FontSize="9" FontWeight="SemiBold" Foreground="#7486a0" Margin="18,2,0,8"/>
+                    <TextBlock Text="WORKSPACE" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource SectionLabelText}" Margin="18,2,0,8"/>
                     <Button x:Name="NavExploreBtn" Style="{StaticResource NavBtn}" AutomationProperties.Name="Explore page">
                         <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="13" Width="20"/><TextBlock Text="Explore" FontSize="11.5"/></StackPanel>
                     </Button>
@@ -2504,39 +2737,41 @@ function Show-WinGetInstallerGUI {
                                 </LinearGradientBrush>
                             </TextBlock.Foreground>
                         </TextBlock>
-                        <Border x:Name="VersionPill" Margin="10,0,0,2" Padding="8,3" CornerRadius="8" Background="#102133" BorderBrush="#24374a" BorderThickness="1">
-                            <TextBlock x:Name="HeaderVersion" Text="v$Script:WingetterVersion" FontSize="11" FontWeight="SemiBold" Foreground="#7a90a6"/>
+                        <Border x:Name="VersionPill" Margin="12,4,0,0" Padding="8,3" CornerRadius="6" VerticalAlignment="Center" Background="{DynamicResource HeaderPillBg}" BorderBrush="{DynamicResource HeaderPillBorder}" BorderThickness="1">
+                            <TextBlock x:Name="HeaderVersion" Text="v$Script:WingetterVersion" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource HeaderPillText}"/>
                         </Border>
                         <TextBlock x:Name="UpdateNoticeText" Margin="12,0,0,5" VerticalAlignment="Bottom" FontSize="11.5" Visibility="Collapsed"><Hyperlink x:Name="UpdateNoticeLink" Foreground="#8fc4ff" ToolTip="Open the release page in your browser"><Run x:Name="UpdateNoticeRun" Text="A newer Wingetter is available"/></Hyperlink></TextBlock>
                     </StackPanel>
-                    <TextBlock x:Name="HeaderSubtitle" Text="Curated winget installs, reusable package groups, and cleaner Windows setup flows." FontSize="13" Foreground="#8ca0b7" Margin="0,8,0,0"/>
+                    <TextBlock x:Name="HeaderSubtitle" Text="Install and update Windows apps from a curated WinGet catalog, and see the plan before anything runs." FontSize="13" Foreground="#8ca0b7" Margin="0,8,0,0"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
-                    <Border x:Name="CountPill" Background="#0d1f30" BorderBrush="#22405a" BorderThickness="1" CornerRadius="10" Padding="14,9" Margin="0,0,10,0">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock x:Name="CountLabel1" Text="Selected" Foreground="#c4d2df" FontSize="12" Margin="0,0,7,0"/>
-                            <TextBlock x:Name="SelectedCount" Text="0" Foreground="#2bd28f" FontSize="14" FontWeight="Bold"/>
+                    <Border x:Name="CountPill" Height="44" Background="{DynamicResource HeaderPillBg}" BorderBrush="{DynamicResource HeaderPillBorder}" BorderThickness="1" CornerRadius="10" Padding="14,0" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="CountLabel1" Text="Selected" Foreground="{DynamicResource HeaderPillText}" FontSize="12" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="SelectedCount" Text="0" Foreground="#2bd28f" FontSize="14" FontWeight="Bold" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
-                    <Border x:Name="StatusPill" Background="#0d1f30" BorderBrush="#22405a" BorderThickness="1" CornerRadius="10" Padding="14,9" Margin="0,0,10,0">
-                        <StackPanel Orientation="Horizontal">
+                    <Border x:Name="StatusPill" Height="44" Background="{DynamicResource HeaderPillBg}" BorderBrush="{DynamicResource HeaderPillBorder}" BorderThickness="1" CornerRadius="10" Padding="14,0" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Ellipse x:Name="WinGetDot" Width="10" Height="10" Fill="#ff9d2f" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="WinGetStatus" Text="Checking WinGet..." Foreground="#c4d2df" FontSize="12.5" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="WinGetStatus" Text="Checking WinGet..." Foreground="{DynamicResource HeaderPillText}" FontSize="12.5" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
-                    <Button x:Name="ModeBtn" Width="44" Height="44" Cursor="Hand" ToolTip="Switch between dark and light mode" AutomationProperties.Name="Switch between dark and light mode">
+                    <Button x:Name="ModeBtn" Width="44" Height="44" Cursor="Hand" ToolTip="Switch between dark and light mode" AutomationProperties.Name="Switch between dark and light mode" FocusVisualStyle="{StaticResource FocusRing}">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
-                                <Border x:Name="modeBorder" Background="#102133" BorderBrush="#24374a" BorderThickness="1" CornerRadius="10">
-                                    <TextBlock Text="&#xE706;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#dbe7f1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
+                                <Grid>
+                                    <Border x:Name="modeBorder" Background="{DynamicResource HeaderPillBg}" BorderBrush="{DynamicResource HeaderPillBorder}" BorderThickness="1" CornerRadius="10"/>
+                                    <Border x:Name="modeHover" Background="White" CornerRadius="10" Opacity="0"/>
+                                    <TextBlock x:Name="modeIcon" Text="&#xE706;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{DynamicResource HeaderPillText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="modeBorder" Property="BorderBrush" Value="{DynamicResource ChkBorderHover}"/>
+                                        <Setter TargetName="modeBorder" Property="BorderBrush" Value="{DynamicResource HeaderAccentBrush}"/>
+                                        <Setter TargetName="modeHover" Property="Opacity" Value="0.06"/>
                                     </Trigger>
-                                    <Trigger Property="IsKeyboardFocused" Value="True">
-                                        <Setter TargetName="modeBorder" Property="BorderBrush" Value="{DynamicResource ChkBorderHover}"/>
-                                        <Setter TargetName="modeBorder" Property="BorderThickness" Value="1.5"/>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="modeHover" Property="Opacity" Value="0.12"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -2553,10 +2788,17 @@ function Show-WinGetInstallerGUI {
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid Grid.Row="0" Margin="0,0,0,14">
-                    <StackPanel>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
                         <TextBlock x:Name="WorkspaceTitle" Text="Discover apps" FontSize="22" FontWeight="SemiBold" Foreground="#f1f4fb"/>
                         <TextBlock x:Name="WorkspaceSubtitle" Text="Browse and select from 710 curated packages ready for WinGet." FontSize="12" Foreground="#aebbd0" Margin="0,4,0,0"/>
                     </StackPanel>
+                    <Border x:Name="ToolbarHintBorder" Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="0" Margin="16,0,0,1" VerticalAlignment="Bottom" MaxWidth="420">
+                        <TextBlock x:Name="ToolbarHintText" Text="Click an app for its source and installer details. Shift+click ticks a range." FontSize="11.5" Foreground="#94a7bc" TextWrapping="Wrap" TextAlignment="Right"/>
+                    </Border>
                 </Grid>
                 <Grid Grid.Row="1">
                     <Grid.ColumnDefinitions>
@@ -2578,12 +2820,13 @@ function Show-WinGetInstallerGUI {
                             <Button x:Name="ClearSearchBtn" Grid.Column="2" Style="{StaticResource ToolBtn}" Content="Clear" Padding="10,5" Margin="8,0,0,0" FontSize="11" Cursor="Hand" Visibility="Collapsed" AutomationProperties.Name="Clear search filter"/>
                         </Grid>
                     </Border>
-                    <Border x:Name="VisibleCountBorder" Grid.Column="1" Background="#102133" BorderBrush="#223247" BorderThickness="1" CornerRadius="10" Padding="12,9" VerticalAlignment="Center">
+                    <Border x:Name="VisibleCountBorder" Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="4,0" VerticalAlignment="Center">
                         <TextBlock x:Name="VisibleCountText" Text="710 apps available" FontSize="12" FontWeight="SemiBold" Foreground="#dce8f3"/>
                     </Border>
-                    <Border x:Name="ToolbarHintBorder" Grid.Column="3" Background="#102133" BorderBrush="#223247" BorderThickness="1" CornerRadius="10" Padding="12,9" VerticalAlignment="Center">
-                        <TextBlock x:Name="ToolbarHintText" Text="Select an app to inspect package trust details." FontSize="11.5" Foreground="#94a7bc"/>
-                    </Border>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="SelectAllBtn" Style="{StaticResource ToolBtn}" Content="Select visible" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Tick every app the current search and filters show"/>
+                        <Button x:Name="DeselectAllBtn" Style="{StaticResource ToolBtn}" Content="Clear visible" FontSize="11.5" Cursor="Hand" ToolTip="Untick every app the current search and filters show"/>
+                    </StackPanel>
                 </Grid>
                 <Grid Grid.Row="2" Margin="0,14,0,0">
                     <Grid.ColumnDefinitions>
@@ -2592,23 +2835,22 @@ function Show-WinGetInstallerGUI {
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <WrapPanel Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal">
-                        <Button x:Name="SelectAllBtn" Style="{StaticResource ToolBtn}" Content="Select Visible" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand"/>
-                        <Button x:Name="DeselectAllBtn" Style="{StaticResource ToolBtn}" Content="Clear Visible" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand"/>
                         <ComboBox x:Name="GroupCombo" Width="220" FontSize="11.5" Margin="0,0,8,0" VerticalAlignment="Center" AutomationProperties.Name="Saved package groups"/>
-                        <Button x:Name="LoadGroupBtn" Style="{StaticResource ToolBtn}" Content="Apply Group" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand"/>
+                        <Button x:Name="LoadGroupBtn" Style="{StaticResource ToolBtn}" Content="Apply group" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Tick every app in the chosen group"/>
                         <Button x:Name="CompareGroupBtn" Style="{StaticResource ToolBtn}" Content="Compare with this PC" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Show which apps in the chosen group are missing, current or waiting for an update here"/>
-                        <Button x:Name="SaveGroupBtn" Style="{StaticResource ToolBtn}" Content="Save Group" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand"/>
-                        <Button x:Name="DeleteGroupBtn" Style="{StaticResource ToolBtn}" Content="Delete" Margin="0,0,12,0" FontSize="11.5" Cursor="Hand" ToolTip="Delete the selected saved group"/>
+                        <Button x:Name="SaveGroupBtn" Style="{StaticResource ToolBtn}" Content="Save group" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Save the ticked apps as a group you can apply later"/>
+                        <Button x:Name="DeleteGroupBtn" Style="{StaticResource ToolBtn}" Content="Delete" Margin="0,0,12,0" FontSize="11.5" Cursor="Hand" ToolTip="Delete the chosen saved group. Starter groups can't be deleted."/>
                         <Border x:Name="Divider1" Background="{DynamicResource DividerBrush}" Width="1" Margin="0,2,12,2"/>
-                        <Button x:Name="ExportBtn" Style="{StaticResource ToolBtn}" Content="Export Selection" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Export the current selection as JSON, PowerShell, or WinGet Configuration"/>
-                        <Button x:Name="ExportSourcesBtn" Style="{StaticResource ToolBtn}" Content="Export Sources" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Export source policy and redacted winget source commands"/>
-                        <Button x:Name="EditSourcePolicyBtn" Style="{StaticResource ToolBtn}" Content="Sources" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Edit the corporate source policy allowlist and private sources" AutomationProperties.Name="Edit source policy"/>
-                        <Button x:Name="DiagnosticsBtn" Style="{StaticResource ToolBtn}" Content="Diagnostics" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Export a redacted diagnostics ZIP for support and recovery" AutomationProperties.Name="Export diagnostics bundle"/>
-                        <Button x:Name="UpdatePolicyBtn" Style="{StaticResource ToolBtn}" Content="Policy" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Edit scheduled update check deferrals and maintenance windows" AutomationProperties.Name="Edit update policy"/>
-                        <Button x:Name="DownloadCacheBtn" Style="{StaticResource ToolBtn}" Content="Download Cache" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Download selected installers and write an offline cache manifest"/>
-                        <Button x:Name="ImportBtn" Style="{StaticResource ToolBtn}" Content="Import Group" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand"/>
-                        <Button x:Name="GalleryBtn" Style="{StaticResource ToolBtn}" Content="Profile Gallery" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Browse hashed public profiles and review every package before import"/>
-                        <Button x:Name="CopyCommandBtn" Style="{StaticResource ToolBtn}" Content="Copy Commands" FontSize="11.5" Cursor="Hand"/>
+                        <Button x:Name="ExportBtn" Style="{StaticResource ToolBtn}" Content="Export selection" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Save the ticked apps as JSON, a PowerShell script or a WinGet configuration file"/>
+                        <!-- Source, policy and diagnostics actions live on their own pages; these stay as hidden command targets. -->
+                        <Button x:Name="ExportSourcesBtn" Style="{StaticResource ToolBtn}" Content="Export sources" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" Visibility="Collapsed" ToolTip="Export source policy and redacted winget source commands"/>
+                        <Button x:Name="EditSourcePolicyBtn" Style="{StaticResource ToolBtn}" Content="Sources" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" Visibility="Collapsed" ToolTip="Edit the corporate source policy allowlist and private sources" AutomationProperties.Name="Edit source policy"/>
+                        <Button x:Name="DiagnosticsBtn" Style="{StaticResource ToolBtn}" Content="Diagnostics" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" Visibility="Collapsed" ToolTip="Export a redacted diagnostics ZIP for support and recovery" AutomationProperties.Name="Export diagnostics bundle"/>
+                        <Button x:Name="UpdatePolicyBtn" Style="{StaticResource ToolBtn}" Content="Policy" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" Visibility="Collapsed" ToolTip="Edit scheduled update check deferrals and maintenance windows" AutomationProperties.Name="Edit update policy"/>
+                        <Button x:Name="DownloadCacheBtn" Style="{StaticResource ToolBtn}" Content="Download cache" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Download the ticked apps' installers for offline use, with a manifest of what was saved"/>
+                        <Button x:Name="ImportBtn" Style="{StaticResource ToolBtn}" Content="Import group" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Import a group from a WinGet export, a Wingetter group file or a list of package IDs"/>
+                        <Button x:Name="GalleryBtn" Style="{StaticResource ToolBtn}" Content="Profile gallery" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Browse hashed public profiles and review every package before import"/>
+                        <Button x:Name="CopyCommandBtn" Style="{StaticResource ToolBtn}" Content="Copy commands" FontSize="11.5" Cursor="Hand" ToolTip="Copy the winget commands for the ticked apps"/>
                         <StackPanel x:Name="UpdateSortPanel" Orientation="Horizontal" Visibility="Collapsed" Margin="8,0,0,0">
                             <TextBlock x:Name="UpdateSortLabel" Text="Sort:" Foreground="#94a7bc" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <ComboBox x:Name="UpdateSortCombo" Width="140" FontSize="11.5" VerticalAlignment="Center" AutomationProperties.Name="Sort update list"/>
@@ -2620,11 +2862,11 @@ function Show-WinGetInstallerGUI {
         <!-- Main content: Sidebar + Categories -->
         <Grid Grid.Row="3" Grid.Column="0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="215"/>
+                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <!-- Category Sidebar -->
-            <Border x:Name="SidebarBorder" Grid.Column="0" Background="#08131f" BorderBrush="#1d2a3a" BorderThickness="0,0,1,0">
+            <!-- Category Sidebar: the Auto column closes up when update mode hides it -->
+            <Border x:Name="SidebarBorder" Grid.Column="0" Width="215" Background="#08131f" BorderBrush="#1d2a3a" BorderThickness="0,0,1,0">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -2648,12 +2890,12 @@ function Show-WinGetInstallerGUI {
                 </ScrollViewer>
                 <Border x:Name="EmptyStateBorder" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="430" Padding="28,26" CornerRadius="12" Background="#0b1724" BorderBrush="#1f3145" BorderThickness="1">
                     <StackPanel>
-                        <TextBlock x:Name="EmptyStateEyebrow" Text="Nothing to show" FontSize="11.5" FontWeight="SemiBold" Foreground="#8cd2ff" HorizontalAlignment="Center"/>
-                        <TextBlock x:Name="EmptyStateTitle" Text="No apps match your current filters." FontSize="20" FontWeight="Bold" Foreground="#f0f6fb" Margin="0,10,0,0" TextAlignment="Center" TextWrapping="Wrap"/>
-                        <TextBlock x:Name="EmptyStateBody" Text="Try another search, clear the filter, or switch back from update mode to browse the full catalog." FontSize="12.5" Foreground="#90a4b8" Margin="0,10,0,0" TextAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="EmptyStateEyebrow" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="24" Foreground="#8cd2ff" HorizontalAlignment="Center" AutomationProperties.Name="No results"/>
+                        <TextBlock x:Name="EmptyStateTitle" Text="No apps to show" FontSize="18" FontWeight="SemiBold" Foreground="#f0f6fb" Margin="0,12,0,0" TextAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="EmptyStateBody" Text="Try fewer letters, or search by package ID, category or source." FontSize="12.5" Foreground="#90a4b8" Margin="0,10,0,0" TextAlignment="Center" TextWrapping="Wrap"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
-                            <Button x:Name="EmptyStateClearBtn" Style="{StaticResource ToolBtn}" Content="Clear Search" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand"/>
-                            <Button x:Name="EmptyStateResetModeBtn" Style="{StaticResource ToolBtn}" Content="Back to Browse" FontSize="11.5" Cursor="Hand" Visibility="Collapsed"/>
+                            <Button x:Name="EmptyStateClearBtn" Style="{StaticResource ToolBtn}" Content="Clear search" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand"/>
+                            <Button x:Name="EmptyStateResetModeBtn" Style="{StaticResource ToolBtn}" Content="Back to browse" FontSize="11.5" Cursor="Hand" Visibility="Collapsed"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -2706,9 +2948,9 @@ function Show-WinGetInstallerGUI {
                     <TextBlock x:Name="DetailPinLabel" Text="Pin" FontSize="11" Foreground="#94a7bc" Margin="0,0,8,0" VerticalAlignment="Center"/>
                     <TextBlock x:Name="DetailPinState" Text="-" FontSize="11.5" Foreground="#dbe7f2" Margin="0,0,14,0" VerticalAlignment="Center"/>
                     <Button x:Name="PinPackageBtn" Style="{StaticResource ToolBtn}" Content="Pin" Padding="9,4" Margin="0,0,6,0" FontSize="10.5" Cursor="Hand"/>
-                    <Button x:Name="PinBlockingBtn" Style="{StaticResource ToolBtn}" Content="Block Updates" Padding="9,4" Margin="0,0,6,0" FontSize="10.5" Cursor="Hand"/>
-                    <Button x:Name="PinInstalledBtn" Style="{StaticResource ToolBtn}" Content="Pin Installed" Padding="9,4" Margin="0,0,6,0" FontSize="10.5" Cursor="Hand"/>
-                    <Button x:Name="RemovePinBtn" Style="{StaticResource ToolBtn}" Content="Remove Pin" Padding="9,4" FontSize="10.5" Cursor="Hand"/>
+                    <Button x:Name="PinBlockingBtn" Style="{StaticResource ToolBtn}" Content="Block updates" Padding="9,4" Margin="0,0,6,0" FontSize="10.5" Cursor="Hand"/>
+                    <Button x:Name="PinInstalledBtn" Style="{StaticResource ToolBtn}" Content="Pin installed" Padding="9,4" Margin="0,0,6,0" FontSize="10.5" Cursor="Hand"/>
+                    <Button x:Name="RemovePinBtn" Style="{StaticResource ToolBtn}" Content="Remove pin" Padding="9,4" FontSize="10.5" Cursor="Hand"/>
                 </StackPanel>
                 <StackPanel Grid.Row="3" Margin="0,10,0,0">
                     <TextBlock x:Name="DetailInstallerUrl" Text="-" FontSize="11.5" Foreground="#94a7bc" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
@@ -2769,16 +3011,15 @@ function Show-WinGetInstallerGUI {
                             </StackPanel>
                         </Border>
 
-                        <TextBlock Text="Catalog mode" Foreground="{DynamicResource PrimaryText}" FontSize="12.5" FontWeight="SemiBold" Margin="0,18,0,8"/>
-                        <Button x:Name="UpdateAllBtn" Content="Browse installed apps" FontSize="11.5" FontWeight="SemiBold" Padding="14,9" Cursor="Hand" Foreground="White" ToolTip="Show installed apps from this catalog so you can choose what to update.">
+                        <TextBlock x:Name="ViewSwitchTitle" Text="Updates" Foreground="{DynamicResource PrimaryText}" FontSize="12.5" FontWeight="SemiBold" Margin="0,18,0,8"/>
+                        <Button x:Name="UpdateAllBtn" Content="Browse installed apps" FontSize="11.5" FontWeight="SemiBold" Padding="14,9" Cursor="Hand" Foreground="{DynamicResource UpdateBtnText}" FocusVisualStyle="{StaticResource FocusRing}" ToolTip="Show installed apps from this catalog so you can choose what to update.">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
-                                    <Border x:Name="updateAllBorder" CornerRadius="10" Padding="{TemplateBinding Padding}" Background="{DynamicResource UpdateBtnBg}">
+                                    <Border x:Name="updateAllBorder" CornerRadius="10" Padding="{TemplateBinding Padding}" Background="{DynamicResource UpdateBtnBg}" BorderBrush="{DynamicResource UpdateBtnBorder}" BorderThickness="1">
                                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="updateAllBorder" Property="Background" Value="{DynamicResource UpdateBtnHover}"/></Trigger>
-                                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="updateAllBorder" Property="BorderBrush" Value="{DynamicResource ChkBorderHover}"/><Setter TargetName="updateAllBorder" Property="BorderThickness" Value="2"/></Trigger>
                                         <Trigger Property="IsEnabled" Value="False"><Setter TargetName="updateAllBorder" Property="Background" Value="{DynamicResource BtnDisabledBg}"/><Setter TargetName="updateAllBorder" Property="Opacity" Value="0.72"/></Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -2829,7 +3070,7 @@ function Show-WinGetInstallerGUI {
                         <Button x:Name="CancelBtn" Grid.Column="1" Style="{StaticResource ToolBtn}" Content="Stop run" Margin="4,0,0,0" FontSize="11.5" Cursor="Hand" IsEnabled="False" Visibility="Collapsed"/>
                     </Grid>
                     <Button x:Name="SkipPackageBtn" Style="{StaticResource ToolBtn}" Content="Skip this package" Margin="0,0,0,8" FontSize="11.5" Cursor="Hand" Visibility="Collapsed" ToolTip="End the package that is still running and carry on with the rest. Retry failed can run it again."/>
-                    <Button x:Name="InstallBtn" Content="Review &amp; install" FontSize="14" FontWeight="SemiBold" Padding="22,13" Cursor="Hand" Foreground="White" IsEnabled="False">
+                    <Button x:Name="InstallBtn" Content="Review &amp; install" FontSize="14" FontWeight="SemiBold" Padding="22,13" Cursor="Hand" Foreground="White" IsEnabled="False" FocusVisualStyle="{StaticResource FocusRing}" ToolTipService.ShowOnDisabled="True">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Grid>
@@ -2841,7 +3082,6 @@ function Show-WinGetInstallerGUI {
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="installGlow" Property="Opacity" Value="0.08"/></Trigger>
                                     <Trigger Property="IsPressed" Value="True"><Setter TargetName="installGlow" Property="Opacity" Value="0.16"/></Trigger>
-                                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="installGlow" Property="Opacity" Value="0.14"/><Setter TargetName="installBorder" Property="BorderBrush" Value="White"/><Setter TargetName="installBorder" Property="BorderThickness" Value="2"/></Trigger>
                                     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="installBorder" Property="Background" Value="{DynamicResource BtnDisabledBg}"/><Setter TargetName="installBorder" Property="Opacity" Value="0.72"/></Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -2858,6 +3098,10 @@ function Show-WinGetInstallerGUI {
 </Window>
 "@
 
+    # Hover fades follow the Windows "show animations" setting.
+    if (-not [System.Windows.SystemParameters]::ClientAreaAnimation) {
+        $XAML = $XAML.Replace('Duration="0:0:0.12"', 'Duration="0:0:0"')
+    }
     $xamlStringReader = [System.IO.StringReader]::new($XAML)
     $reader = [System.Xml.XmlReader]::Create($xamlStringReader)
     try {
@@ -3229,13 +3473,16 @@ function Show-WinGetInstallerGUI {
             $ui["EmptyStateBorder"].Visibility = [System.Windows.Visibility]::Collapsed
         } else {
             $ui["EmptyStateBorder"].Visibility = [System.Windows.Visibility]::Visible
+            # Name the search in the title so it's clear what came up empty.
+            $emptyQuery = ([string]$ui["SearchBox"].Text).Trim()
+            if ($emptyQuery.Length -gt 40) { $emptyQuery = $emptyQuery.Substring(0, 40) + "..." }
             if ($ui["IsUpdateMode"]) {
-                $ui["EmptyStateTitle"].Text = "No installed apps match the current view."
-                $ui["EmptyStateBody"].Text = "Try a different search, or switch back to the full catalog to browse everything Wingetter can install."
+                $ui["EmptyStateTitle"].Text = if ($emptyQuery) { "No installed apps match '$emptyQuery'" } else { "No installed apps to show" }
+                $ui["EmptyStateBody"].Text = "Try another search, or go back to the full catalog to browse everything Wingetter can install."
                 $ui["EmptyStateResetModeBtn"].Visibility = [System.Windows.Visibility]::Visible
             } else {
-                $ui["EmptyStateTitle"].Text = "No apps match your current filters."
-                $ui["EmptyStateBody"].Text = "Try another search term, or clear the filter to browse the full catalog."
+                $ui["EmptyStateTitle"].Text = if ($emptyQuery) { "Nothing matches '$emptyQuery'" } else { "No apps to show" }
+                $ui["EmptyStateBody"].Text = "Try fewer letters, or search by package ID, category or source."
                 $ui["EmptyStateResetModeBtn"].Visibility = [System.Windows.Visibility]::Collapsed
             }
         }
@@ -3250,15 +3497,15 @@ function Show-WinGetInstallerGUI {
         foreach ($cb in $ui["AllCheckboxes"].Values) { if ($cb.IsChecked -eq $true) { $count++ } }
         $SelectedCount.Text = $count.ToString()
         $theme = if ($ui["IsDark"]) { $ui["Themes"]["Dark"] } else { $ui["Themes"]["Light"] }
-        $accentBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString($theme["AccentPrimary"])
+        # The count pill sits on the header, which stays dark in both themes.
+        $pillConverter = [System.Windows.Media.BrushConverter]::new()
         if ($count -gt 0) {
+            $accentBrush = $pillConverter.ConvertFromString($theme["HeaderAccent"])
             $CountPill.BorderBrush = $accentBrush
-            $CountPill.BorderThickness = [System.Windows.Thickness]::new(1)
             $SelectedCount.Foreground = $accentBrush
         } else {
-            $CountPill.BorderBrush = [System.Windows.Media.BrushConverter]::new().ConvertFromString($theme["StatusPillBorder"])
-            $CountPill.BorderThickness = [System.Windows.Thickness]::new(1)
-            $SelectedCount.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($theme["StatusPillText"])
+            $CountPill.BorderBrush = $pillConverter.ConvertFromString($theme["HeaderPillBorder"])
+            $SelectedCount.Foreground = $pillConverter.ConvertFromString($theme["HeaderPillText"])
         }
 
         $canUseSelectionActions = ($count -gt 0 -and -not [bool]$ui["PackageOperationRunning"])
@@ -3300,13 +3547,23 @@ function Show-WinGetInstallerGUI {
 
                     $glyph = New-Object System.Windows.Controls.Border
                     $glyph.Width = 28; $glyph.Height = 28; $glyph.CornerRadius = [System.Windows.CornerRadius]::new(6)
-                    $glyph.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString((Get-LetterColor $app.Name))
                     $glyph.Margin = [System.Windows.Thickness]::new(0, 0, 9, 0)
-                    $glyphText = New-Object System.Windows.Controls.TextBlock
-                    $glyphText.Text = $app.Name.Substring(0, 1).ToUpperInvariant(); $glyphText.Foreground = [System.Windows.Media.Brushes]::White
-                    $glyphText.FontSize = 12; $glyphText.FontWeight = [System.Windows.FontWeights]::SemiBold
-                    $glyphText.HorizontalAlignment = [System.Windows.HorizontalAlignment]::Center; $glyphText.VerticalAlignment = [System.Windows.VerticalAlignment]::Center
-                    $glyph.Child = $glyphText
+                    # Same icon as the catalog row when the bundled pack has it.
+                    $previewDomain = ([string](Get-WingetterObjectPropertyValue -InputObject $app -PropertyName "IconDomain")).ToLowerInvariant()
+                    if ($previewDomain -and $ui["IconBitmaps"].ContainsKey($previewDomain)) {
+                        $glyph.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString($theme["SurfaceRaisedBg"])
+                        $glyphImage = New-Object System.Windows.Controls.Image
+                        $glyphImage.Source = $ui["IconBitmaps"][$previewDomain]
+                        $glyphImage.Width = 18; $glyphImage.Height = 18
+                        $glyph.Child = $glyphImage
+                    } else {
+                        $glyph.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString((Get-LetterColor $app.Name))
+                        $glyphText = New-Object System.Windows.Controls.TextBlock
+                        $glyphText.Text = $app.Name.Substring(0, 1).ToUpperInvariant(); $glyphText.Foreground = [System.Windows.Media.Brushes]::White
+                        $glyphText.FontSize = 12; $glyphText.FontWeight = [System.Windows.FontWeights]::SemiBold
+                        $glyphText.HorizontalAlignment = [System.Windows.HorizontalAlignment]::Center; $glyphText.VerticalAlignment = [System.Windows.VerticalAlignment]::Center
+                        $glyph.Child = $glyphText
+                    }
                     [System.Windows.Controls.Grid]::SetColumn($glyph, 0)
 
                     $text = New-Object System.Windows.Controls.StackPanel
@@ -3315,7 +3572,7 @@ function Show-WinGetInstallerGUI {
                     $name.FontSize = 11.5; $name.FontWeight = [System.Windows.FontWeights]::SemiBold; $name.TextTrimming = [System.Windows.TextTrimming]::CharacterEllipsis
                     $id = New-Object System.Windows.Controls.TextBlock
                     $id.Text = $packageId; $id.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($theme["SecondaryText"])
-                    $id.FontSize = 10; $id.Margin = [System.Windows.Thickness]::new(0, 2, 0, 0); $id.TextTrimming = [System.Windows.TextTrimming]::CharacterEllipsis
+                    $id.FontSize = 10.5; $id.Margin = [System.Windows.Thickness]::new(0, 2, 0, 0); $id.TextTrimming = [System.Windows.TextTrimming]::CharacterEllipsis
                     [void]$text.Children.Add($name); [void]$text.Children.Add($id)
                     [System.Windows.Controls.Grid]::SetColumn($text, 1)
 
@@ -3485,6 +3742,22 @@ function Show-WinGetInstallerGUI {
         & $UpdateCardLayout
     }
 
+    # Highlights the active page in the workspace rail. Page switches call
+    # this on its own: re-applying the whole theme there re-resolved every
+    # catalog row's brushes on each click.
+    $UpdateNavState = {
+        $t = $ui["Themes"][$(if ($ui["IsDark"]) { "Dark" } else { "Light" })]
+        $bc = [System.Windows.Media.BrushConverter]::new()
+        foreach ($navButton in @($ui["NavButtons"])) {
+            if ($null -eq $navButton) { continue }
+            $isActiveNav = ([string]$navButton.Tag -eq [string]$ui["ActivePage"])
+            $navButton.Foreground = $bc.ConvertFromString($(if ($isActiveNav) { $t["PrimaryText"] } else { $t["SidebarText"] }))
+            $navButton.Background = if ($isActiveNav) { $bc.ConvertFromString($t["SidebarActive"]) } else { [System.Windows.Media.Brushes]::Transparent }
+            $navButton.BorderBrush = if ($isActiveNav) { $bc.ConvertFromString($t["AccentPrimary"]) } else { [System.Windows.Media.Brushes]::Transparent }
+            $navButton.FontWeight = if ($isActiveNav) { [System.Windows.FontWeights]::SemiBold } else { [System.Windows.FontWeights]::Normal }
+        }
+    }
+
     # ========================================================
     # APPLY THEME
     # ========================================================
@@ -3493,8 +3766,12 @@ function Show-WinGetInstallerGUI {
         $t = $ui["Themes"][$themeName]
         $bc = [System.Windows.Media.BrushConverter]::new()
 
-        $ui["HoverBg"]    = $t["AppHoverBg"]
-        $ui["SelectedBg"] = $t["AppSelectedBg"]
+        # Row hover and selection share one frozen brush per theme, so bulk
+        # selection doesn't parse a color string for every row it touches.
+        $hoverBrush = $bc.ConvertFromString($t["AppHoverBg"]); $hoverBrush.Freeze()
+        $selectedBrush = $bc.ConvertFromString($t["AppSelectedBg"]); $selectedBrush.Freeze()
+        $ui["HoverBrush"]    = $hoverBrush
+        $ui["SelectedBrush"] = $selectedBrush
 
         $ui["Window"].Background              = $bc.ConvertFromString($t["WindowBg"])
         $ui["HeaderBorder"].Background        = $bc.ConvertFromString($t["HeaderBg"])
@@ -3502,38 +3779,21 @@ function Show-WinGetInstallerGUI {
         $titleGrad = New-Object System.Windows.Media.LinearGradientBrush
         $titleGrad.StartPoint = [System.Windows.Point]::new(0, 0)
         $titleGrad.EndPoint = [System.Windows.Point]::new(1, 0)
-        if ($ui["IsDark"]) {
-            $titleGrad.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#8cd2ff"), 0)))
-            $titleGrad.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#d3f1ff"), 1)))
-        } else {
-            $titleGrad.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#ffffff"), 0)))
-            $titleGrad.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#d6e2ee"), 1)))
-        }
+        $titleGrad.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString($t["HeaderTitleStart"]), 0)))
+        $titleGrad.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString($t["HeaderTitleEnd"]), 1)))
         $ui["HeaderTitle"].Foreground         = $titleGrad
         $accentGrad = New-Object System.Windows.Media.LinearGradientBrush
         $accentGrad.StartPoint = [System.Windows.Point]::new(0, 0)
         $accentGrad.EndPoint = [System.Windows.Point]::new(1, 0)
-        if ($ui["IsDark"]) {
-            $accentGrad.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#3da4ff"), 0)))
-            $accentGrad.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#7dd3fc"), 0.58)))
-            $accentGrad.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#22c55e"), 1)))
-        } else {
-            $accentGrad.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#2563eb"), 0)))
-            $accentGrad.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#60a5fa"), 0.58)))
-            $accentGrad.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString("#16a34a"), 1)))
-        }
+        $accentGrad.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString($t["AccentBarStart"]), 0)))
+        $accentGrad.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString($t["AccentBarMid"]), 0.58)))
+        $accentGrad.GradientStops.Add((New-Object System.Windows.Media.GradientStop([System.Windows.Media.ColorConverter]::ConvertFromString($t["AccentBarEnd"]), 1)))
         $ui["AccentBar"].Background           = $accentGrad
         $ui["HeaderSubtitle"].Foreground      = $bc.ConvertFromString($t["HeaderSubText"])
         $ui["WorkspaceTitle"].Foreground      = $bc.ConvertFromString($t["PrimaryText"])
         $ui["WorkspaceSubtitle"].Foreground   = $bc.ConvertFromString($t["SecondaryText"])
         $ui["ToolbarBorder"].Background       = $bc.ConvertFromString($t["ToolbarBg"])
         $ui["ToolbarBorder"].BorderBrush      = $bc.ConvertFromString($t["ToolbarBorder"])
-        $ui["StatusPill"].Background          = $bc.ConvertFromString($t["StatusPillBg"])
-        $ui["StatusPill"].BorderBrush         = $bc.ConvertFromString($t["StatusPillBorder"])
-        $ui["WinGetStatusCtl"].Foreground     = $bc.ConvertFromString($t["StatusPillText"])
-        $ui["CountPill"].Background           = $bc.ConvertFromString($t["StatusPillBg"])
-        $ui["CountPill"].BorderBrush          = $bc.ConvertFromString($t["StatusPillBorder"])
-        $ui["CountLabel1"].Foreground         = $bc.ConvertFromString($t["StatusPillText"])
         $ui["FooterBorder"].Background        = $bc.ConvertFromString($t["FooterBg"])
         $ui["FooterBorder"].BorderBrush       = $bc.ConvertFromString($t["FooterBorder"])
         $ui["ProgressTextCtl"].Foreground     = $bc.ConvertFromString($t["FooterText"])
@@ -3553,11 +3813,7 @@ function Show-WinGetInstallerGUI {
         $ui["SearchPlaceholder"].Foreground = $bc.ConvertFromString($t["SearchPlaceholder"])
 
         # Visible count
-        $ui["VisibleCountBorder"].Background = $bc.ConvertFromString($t["CountBg"])
-        $ui["VisibleCountBorder"].BorderBrush = $bc.ConvertFromString($t["SecBtnBorder"])
         $ui["VisibleCountText"].Foreground   = $bc.ConvertFromString($t["CountText"])
-        $ui["ToolbarHintBorder"].Background  = $bc.ConvertFromString($t["CountBg"])
-        $ui["ToolbarHintBorder"].BorderBrush = $bc.ConvertFromString($t["SecBtnBorder"])
         $ui["ToolbarHintText"].Foreground    = $bc.ConvertFromString($t["FooterText"])
         $UpdateSortLabel.Foreground          = $bc.ConvertFromString($t["FooterText"])
 
@@ -3581,6 +3837,8 @@ function Show-WinGetInstallerGUI {
         $res["BtnDisabledBg"]    = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["BtnDisabledBg"]))
         $res["UpdateBtnBg"]      = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["UpdateBtnBg"]))
         $res["UpdateBtnHover"]   = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["UpdateBtnHover"]))
+        $res["UpdateBtnText"]    = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["UpdateBtnText"]))
+        $res["UpdateBtnBorder"]  = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["UpdateBtnBorder"]))
         $res["AccentGreenBg"]    = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["AccentPrimary"]))
         $res["AccentGreenHover"] = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["AccentPrimaryHover"]))
         $res["SurfaceBg"]        = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["SurfaceBg"]))
@@ -3592,14 +3850,21 @@ function Show-WinGetInstallerGUI {
         $res["SidebarText"]      = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["SidebarText"]))
         $res["SidebarHover"]     = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["SidebarHover"]))
         $res["SidebarActive"]    = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["SidebarActive"]))
+        $res["SecBtnBg"]         = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["SecBtnBg"]))
+        $res["SecBtnBorder"]     = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["SecBtnBorder"]))
+        $res["SecBtnText"]       = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["SecBtnText"]))
+        $res["HoverOverlay"]     = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["HoverOverlay"]))
+        $res["FocusRingBrush"]   = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["FocusRing"]))
+        $res["ChkFill"]          = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["ChkFill"]))
+        $res["ChkMarkOnFill"]    = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["ChkMarkOnFill"]))
+        $res["SectionLabelText"] = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["SectionLabel"]))
+        $res["HeaderPillBg"]     = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["HeaderPillBg"]))
+        $res["HeaderPillBorder"] = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["HeaderPillBorder"]))
+        $res["HeaderPillText"]   = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["HeaderPillText"]))
+        $res["HeaderAccentBrush"]= [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["HeaderAccent"]))
 
         # Search icon
         $ui["SearchIcon"].Foreground = $bc.ConvertFromString($t["SearchIcon"])
-
-        # Version pill
-        $ui["VersionPill"].Background = $bc.ConvertFromString($t["StatusPillBg"])
-        $ui["VersionPill"].BorderBrush = $bc.ConvertFromString($t["StatusPillBorder"])
-        $ui["HeaderVersion"].Foreground = $bc.ConvertFromString($t["VersionText"])
 
         $el = $ui["Elements"]
         for ($i = 0; $i -lt $el["CategoryCards"].Count; $i++) {
@@ -3645,24 +3910,14 @@ function Show-WinGetInstallerGUI {
         for ($i = 0; $i -lt $el["AppBorders"].Count; $i++) {
             $ab = $el["AppBorders"][$i]
             $cb = $ab.Child.Children[0]
-            if ($cb.IsChecked) { $ab.Background = $bc.ConvertFromString($t["AppSelectedBg"]) }
+            if ($cb.IsChecked) { $ab.Background = $selectedBrush }
             else { $ab.Background = [System.Windows.Media.Brushes]::Transparent }
-        }
-        foreach ($btn in $el["SecButtons"]) {
-            $btn.Background  = $bc.ConvertFromString($t["SecBtnBg"])
-            $btn.BorderBrush = $bc.ConvertFromString($t["SecBtnBorder"])
-            $btn.Foreground  = $bc.ConvertFromString($t["SecBtnText"])
         }
         foreach ($chk in $el["FooterChecks"]) { $chk.Foreground = $bc.ConvertFromString($t["CheckboxText"]) }
         try {
-            $ModeBtn.ApplyTemplate()
-            $modeBorder = [System.Windows.Media.VisualTreeHelper]::GetChild($ModeBtn, 0)
-            if ($modeBorder) {
-                $modeBorder.Background = $bc.ConvertFromString($t["SecBtnBg"])
-                $modeBorder.BorderBrush = $bc.ConvertFromString($t["SecBtnBorder"])
-                $iconTb = $modeBorder.Child
-                if ($iconTb) { $iconTb.Text = if ($ui["IsDark"]) { [char]0xE706 } else { [char]0xE708 } }
-            }
+            [void]$ModeBtn.ApplyTemplate()
+            $modeIcon = $ModeBtn.Template.FindName("modeIcon", $ModeBtn)
+            if ($modeIcon) { $modeIcon.Text = if ($ui["IsDark"]) { [string][char]0xE706 } else { [string][char]0xE708 } }
         } catch {}
 
         # Sidebar theming
@@ -3694,14 +3949,9 @@ function Show-WinGetInstallerGUI {
             $ui["NavBrandMark"].Background = $bc.ConvertFromString($t["AccentPrimary"])
             $ui["NavBrandTitle"].Foreground = $bc.ConvertFromString($t["PrimaryText"])
             $ui["NavBrandVersion"].Foreground = $bc.ConvertFromString($t["SidebarSubtitle"])
-            foreach ($navButton in @($ui["NavButtons"])) {
-                if ($null -eq $navButton) { continue }
-                $navButton.Foreground = $bc.ConvertFromString($t["SidebarText"])
-                $navButton.Background = if ([string]$navButton.Tag -eq [string]$ui["ActivePage"]) {
-                    $bc.ConvertFromString($t["SidebarActive"])
-                } else {
-                    [System.Windows.Media.Brushes]::Transparent
-                }
+            & $UpdateNavState
+            if ($ui["PageControls"] -and $ui["PageControls"]["SettingsThemeText"]) {
+                $ui["PageControls"]["SettingsThemeText"].Text = if ($ui["IsDark"]) { "Dark theme" } else { "Light theme" }
             }
         } catch {}
 
@@ -3713,15 +3963,7 @@ function Show-WinGetInstallerGUI {
             $ui["LogSubtitle"].Foreground = $bc.ConvertFromString($t["FooterText"])
             foreach ($logEntry in @($LogEntriesPanel.Children)) {
                 $logStatus = Get-WingetterLogStatusKind -Status ([string]$logEntry.Tag)
-                $logBg = switch ($logStatus) {
-                    "SUCCESS" { if ($ui["IsDark"]) { "#183a2c" } else { "#ecfaf2" } }
-                    "DOWNLOADED" { if ($ui["IsDark"]) { "#183a2c" } else { "#ecfaf2" } }
-                    "UP TO DATE" { if ($ui["IsDark"]) { "#3d3119" } else { "#fff8ea" } }
-                    "CANCELLED" { if ($ui["IsDark"]) { "#3d3119" } else { "#fff8ea" } }
-                    "FAILED" { if ($ui["IsDark"]) { "#3d2024" } else { "#fdf0f2" } }
-                    "ERROR" { if ($ui["IsDark"]) { "#3d2024" } else { "#fdf0f2" } }
-                    default { $t["LogEntryBg"] }
-                }
+                $logBg = Get-WingetterLogRowBackground -Theme $t -StatusKind $logStatus
                 $logEntry.Background = $bc.ConvertFromString($logBg)
                 $grid = $logEntry.Child
                 if ($grid -and $grid.Children.Count -ge 2) {
@@ -4029,13 +4271,13 @@ function Show-WinGetInstallerGUI {
         $catCount = $Script:SoftwareDatabase[$category].Count
         $countBadge = New-Object System.Windows.Controls.Border
         $countBadge.Background = (& $toBrush "#102133")
-        $countBadge.CornerRadius = [System.Windows.CornerRadius]::new(8)
+        $countBadge.CornerRadius = [System.Windows.CornerRadius]::new(6)
         $countBadge.Padding = [System.Windows.Thickness]::new(8, 3, 8, 3)
         $countBadge.Margin = [System.Windows.Thickness]::new(6, 0, 6, 0)
         $countBadge.VerticalAlignment = [System.Windows.VerticalAlignment]::Center
         $countText = New-Object System.Windows.Controls.TextBlock
         $countText.Text = $catCount.ToString()
-        $countText.FontSize = 9.5
+        $countText.FontSize = 10
         $countText.FontWeight = [System.Windows.FontWeights]::SemiBold
         $countText.Foreground = (& $toBrush "#8ca0b7")
         $countText.HorizontalAlignment = [System.Windows.HorizontalAlignment]::Center
@@ -4135,7 +4377,7 @@ function Show-WinGetInstallerGUI {
             $installedBadge.Background = (& $toBrush "#103526")
             $installedBadge.BorderBrush = (& $toBrush "#103526")
             $installedBadge.BorderThickness = [System.Windows.Thickness]::new(1)
-            $installedBadge.CornerRadius = [System.Windows.CornerRadius]::new(8)
+            $installedBadge.CornerRadius = [System.Windows.CornerRadius]::new(6)
             $installedBadge.Padding = [System.Windows.Thickness]::new(7, 2, 7, 2)
             $installedBadge.Margin = [System.Windows.Thickness]::new(8, 0, 0, 0)
             $installedBadge.VerticalAlignment = [System.Windows.VerticalAlignment]::Center
@@ -4145,7 +4387,7 @@ function Show-WinGetInstallerGUI {
 
             $installedText = New-Object System.Windows.Controls.TextBlock
             $installedText.Text = "Installed"
-            $installedText.FontSize = 9.5
+            $installedText.FontSize = 10
             $installedText.FontWeight = [System.Windows.FontWeights]::SemiBold
             $installedText.Foreground = (& $toBrush "#78ddb1")
             $installedBadge.Child = $installedText
@@ -4158,7 +4400,7 @@ function Show-WinGetInstallerGUI {
             $pinBadge.Background = (& $toBrush $initTheme["PinBadgeBg"])
             $pinBadge.BorderBrush = (& $toBrush $initTheme["PinBadgeBorder"])
             $pinBadge.BorderThickness = [System.Windows.Thickness]::new(1)
-            $pinBadge.CornerRadius = [System.Windows.CornerRadius]::new(8)
+            $pinBadge.CornerRadius = [System.Windows.CornerRadius]::new(6)
             $pinBadge.Padding = [System.Windows.Thickness]::new(7, 2, 7, 2)
             $pinBadge.Margin = [System.Windows.Thickness]::new(6, 0, 0, 0)
             $pinBadge.VerticalAlignment = [System.Windows.VerticalAlignment]::Center
@@ -4167,7 +4409,7 @@ function Show-WinGetInstallerGUI {
 
             $pinText = New-Object System.Windows.Controls.TextBlock
             $pinText.Text = "Pinned"
-            $pinText.FontSize = 9.5
+            $pinText.FontSize = 10
             $pinText.FontWeight = [System.Windows.FontWeights]::SemiBold
             $pinText.Foreground = (& $toBrush $initTheme["PinBadgeText"])
             $pinBadge.Child = $pinText
@@ -4242,10 +4484,10 @@ function Show-WinGetInstallerGUI {
                 & $ShowPackageDetails $localApp
                 $e.Handled = $true
             }.GetNewClosure())
-            $appBorder.Add_MouseEnter({ param($source) $hc=$ui["HoverBg"]; if($hc){ $source.Background=[System.Windows.Media.BrushConverter]::new().ConvertFromString($hc) } }.GetNewClosure())
-            $appBorder.Add_MouseLeave({ param($source) $cb=$source.Child.Children[0]; if($cb.IsChecked){ $sc=$ui["SelectedBg"]; if($sc){$source.Background=[System.Windows.Media.BrushConverter]::new().ConvertFromString($sc)}}else{$source.Background=[System.Windows.Media.Brushes]::Transparent} }.GetNewClosure())
-            $checkbox.Add_Checked({ param($source) $sc=$ui["SelectedBg"]; if($sc){$source.Parent.Parent.Background=[System.Windows.Media.BrushConverter]::new().ConvertFromString($sc)}; & $UpdateSelectedCount }.GetNewClosure())
-            $checkbox.Add_Unchecked({ param($source) $source.Parent.Parent.Background=[System.Windows.Media.Brushes]::Transparent; & $UpdateSelectedCount }.GetNewClosure())
+            $appBorder.Add_MouseEnter({ param($source) $hb=$ui["HoverBrush"]; if($hb){ $source.Background=$hb } }.GetNewClosure())
+            $appBorder.Add_MouseLeave({ param($source) $cb=$source.Child.Children[0]; if($cb.IsChecked){ $sb=$ui["SelectedBrush"]; if($sb){$source.Background=$sb}}else{$source.Background=[System.Windows.Media.Brushes]::Transparent} }.GetNewClosure())
+            $checkbox.Add_Checked({ param($source) $sb=$ui["SelectedBrush"]; if($sb){$source.Parent.Parent.Background=$sb}; if ([int]$ui["SelectionBatchDepth"] -eq 0) { & $UpdateSelectedCount } }.GetNewClosure())
+            $checkbox.Add_Unchecked({ param($source) $source.Parent.Parent.Background=[System.Windows.Media.Brushes]::Transparent; if ([int]$ui["SelectionBatchDepth"] -eq 0) { & $UpdateSelectedCount } }.GetNewClosure())
 
             [void]$appsStack.Children.Add($appBorder)
             $ui["AllCheckboxes"][$app.WingetId] = $checkbox
@@ -4345,7 +4587,7 @@ function Show-WinGetInstallerGUI {
 
         $sideBtnCount = New-Object System.Windows.Controls.TextBlock
         $sideBtnCount.Text = $catCount.ToString()
-        $sideBtnCount.FontSize = 9.5
+        $sideBtnCount.FontSize = 10
         $sideBtnCount.Foreground = (& $toBrush "#6e859a")
         $sideBtnCount.VerticalAlignment = [System.Windows.VerticalAlignment]::Center
         $sideBtnCount.Margin = [System.Windows.Thickness]::new(6, 0, 0, 0)
@@ -4845,22 +5087,25 @@ function Show-WinGetInstallerGUI {
         }
 
         # Input dialog for group name
-        $d = if ($ui["IsDark"]) { @{ WinBg="#080b14"; TitleFg="#f1f4fb"; SubFg="#aebbd0"; LabelFg="#dce4f4"; BoxBg="#111a2d"; BoxFg="#f3f6fc"; BoxBd="#52688b"; NoteFg="#aebbd0"; BtnBg="#4c63d2"; CancelBg="#151f35"; CancelFg="#e4eaf6"; CancelBd="#52688b"; ErrorFg="#ff6b6b" } } else { @{ WinBg="#f1f4fa"; TitleFg="#17243a"; SubFg="#50637a"; LabelFg="#25364e"; BoxBg="#ffffff"; BoxFg="#12243b"; BoxBd="#899ab1"; NoteFg="#50637a"; BtnBg="#3f57c5"; CancelBg="#f5f7fc"; CancelFg="#22364d"; CancelBd="#8fa0b8"; ErrorFg="#b4232e" } }
+        $d = if ($ui["IsDark"]) { @{ WinBg="#080b14"; TitleFg="#f1f4fb"; SubFg="#aebbd0"; LabelFg="#dce4f4"; BoxBg="#111a2d"; BoxFg="#f3f6fc"; BoxBd="#52688b"; NoteFg="#aebbd0"; ErrorFg="#ff6b6b" } } else { @{ WinBg="#f1f4fa"; TitleFg="#17243a"; SubFg="#50637a"; LabelFg="#25364e"; BoxBg="#ffffff"; BoxFg="#12243b"; BoxBd="#899ab1"; NoteFg="#50637a"; ErrorFg="#b4232e" } }
         $inputXaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Save Package Group" SizeToContent="WidthAndHeight" WindowStartupLocation="CenterOwner"
+        Title="Save group" SizeToContent="WidthAndHeight" WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize" Background="$($d.WinBg)" MinWidth="420">
-    <StackPanel Margin="26,22,26,22">
-        <TextBlock Text="Save the current selection as a reusable group" Foreground="$($d.TitleFg)" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6"/>
-        <TextBlock Text="Wingetter will keep the exact package IDs so you can reload this setup later." Foreground="$($d.SubFg)" FontSize="12" Margin="0,0,0,14" TextWrapping="Wrap" MaxWidth="340"/>
+    <Window.Resources>
+$(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
+    </Window.Resources>
+    <StackPanel Margin="24,22,24,22">
+        <TextBlock Text="Save the ticked apps as a group" Foreground="$($d.TitleFg)" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6"/>
+        <TextBlock Text="The exact package IDs are kept, so applying the group later ticks the same apps." Foreground="$($d.SubFg)" FontSize="12" Margin="0,0,0,14" TextWrapping="Wrap" MaxWidth="360"/>
         <TextBlock Text="Group name" Foreground="$($d.LabelFg)" FontSize="12" Margin="0,0,0,6"/>
         <TextBox x:Name="GroupNameBox" FontSize="13" Padding="10,8" Background="$($d.BoxBg)" Foreground="$($d.BoxFg)" BorderBrush="$($d.BoxBd)" BorderThickness="1" AutomationProperties.Name="Group name"/>
-        <TextBlock x:Name="ValidationText" Text="Enter a name for this group." Foreground="$($d.ErrorFg)" FontSize="11" Margin="0,6,0,0" Visibility="Collapsed"/>
-        <TextBlock Text="$($sel.Count) selected apps will be included." Foreground="$($d.NoteFg)" FontSize="11.5" Margin="0,10,0,0"/>
+        <TextBlock x:Name="ValidationText" Text="Give the group a name first." Foreground="$($d.ErrorFg)" FontSize="11" Margin="0,6,0,0" Visibility="Collapsed"/>
+        <TextBlock Text="$(if ($sel.Count -eq 1) { "1 app will be saved." } else { "$($sel.Count) apps will be saved." })" Foreground="$($d.NoteFg)" FontSize="11.5" Margin="0,10,0,0"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
-            <Button x:Name="OkBtn" Content="Save Group" Padding="20,7" Margin="0,0,8,0" FontSize="12" IsDefault="True" Background="$($d.BtnBg)" Foreground="White" BorderThickness="0" Cursor="Hand"/>
-            <Button x:Name="CancelDlgBtn" Content="Cancel" Padding="18,7" FontSize="12" IsCancel="True" Background="$($d.CancelBg)" Foreground="$($d.CancelFg)" BorderBrush="$($d.CancelBd)" BorderThickness="1" Cursor="Hand"/>
+            <Button x:Name="OkBtn" Content="Save group" Margin="0,0,8,0" FontSize="12" IsDefault="True" Style="{StaticResource DialogPrimaryButton}"/>
+            <Button x:Name="CancelDlgBtn" Content="Cancel" FontSize="12" IsCancel="True"/>
         </StackPanel>
     </StackPanel>
 </Window>
@@ -4913,18 +5158,31 @@ function Show-WinGetInstallerGUI {
                 return
             }
             if ($selected.Tag["Type"] -eq "builtin") {
-                $ProgressText.Text = "Built-in groups can't be deleted."
+                $ProgressText.Text = "Starter groups can't be deleted."
                 return
             }
             $gName = $selected.Tag["Name"]
-            $confirm = [System.Windows.MessageBox]::Show("Delete the saved group '$gName'? This can't be undone.", "Delete Saved Group", "YesNo", "Warning")
-            if ($confirm -ne "Yes") {
-                $ProgressText.Text = "Delete cancelled."
-                return
-            }
-            Remove-GroupFromFile -Name $gName
+            # Delete right away and offer an undo in the status line instead of asking first.
+            $removedRecord = Remove-GroupFromFile -Name $gName
             & $RefreshGroupCombo
-            $ProgressText.Text = "Deleted '$gName'."
+            $ProgressText.Text = "Deleted '$gName'. "
+            if ($null -ne $removedRecord) {
+                $undoLink = [System.Windows.Documents.Hyperlink]::new([System.Windows.Documents.Run]::new("Undo"))
+                $undoLink.SetResourceReference([System.Windows.Documents.TextElement]::ForegroundProperty, "AccentText")
+                [System.Windows.Automation.AutomationProperties]::SetName($undoLink, "Undo deleting $gName")
+                $undoName = $gName
+                $undoRecord = $removedRecord
+                $undoLink.Add_Click({
+                    try {
+                        Restore-GroupToFile -Name $undoName -Record $undoRecord
+                        & $RefreshGroupCombo
+                        $ProgressText.Text = "Restored '$undoName'."
+                    } catch {
+                        $ProgressText.Text = "Couldn't restore '$undoName': $($_.Exception.Message)"
+                    }
+                }.GetNewClosure())
+                [void]$ProgressText.Inlines.Add($undoLink)
+            }
         } catch {
             $ProgressText.Text = "Group delete failed: $($_.Exception.Message)"
         }
@@ -5139,7 +5397,7 @@ function Show-WinGetInstallerGUI {
                 return
             }
 
-            $g = if ($ui["IsDark"]) { @{ WinBg="#080b14"; TitleFg="#f1f4fb"; SubFg="#aebbd0"; ListBg="#0e1526"; ListFg="#e4eaf6"; ListBd="#52688b"; PanelBg="#111a2d"; PanelBd="#52688b"; BoxBg="#0a1020"; BoxFg="#edf1f9"; BoxBd="#435572"; BtnBg="#4c63d2"; CancelBg="#151f35"; CancelFg="#e4eaf6"; CancelBd="#52688b"; HoverBg="#192744"; SelectedBg="#20345f" } } else { @{ WinBg="#f1f4fa"; TitleFg="#17243a"; SubFg="#50637a"; ListBg="#ffffff"; ListFg="#17243a"; ListBd="#899ab1"; PanelBg="#ffffff"; PanelBd="#a8b6ca"; BoxBg="#f8faff"; BoxFg="#17243a"; BoxBd="#a8b6ca"; BtnBg="#3f57c5"; CancelBg="#f5f7fc"; CancelFg="#22364d"; CancelBd="#8fa0b8"; HoverBg="#edf2fb"; SelectedBg="#dce5fb" } }
+            $g = if ($ui["IsDark"]) { @{ WinBg="#080b14"; TitleFg="#f1f4fb"; SubFg="#aebbd0"; ListBg="#0e1526"; ListFg="#e4eaf6"; ListBd="#52688b"; PanelBg="#111a2d"; PanelBd="#52688b"; BoxBg="#0a1020"; BoxFg="#edf1f9"; BoxBd="#435572"; BtnBg="#4c63d2"; CancelBg="#151f35"; CancelFg="#e4eaf6"; CancelBd="#52688b"; HoverBg="#192744"; SelectedBg="#20345f"; HoverOverlay="#ffffff"; FocusRing="#9db5ff" } } else { @{ WinBg="#f1f4fa"; TitleFg="#17243a"; SubFg="#50637a"; ListBg="#ffffff"; ListFg="#17243a"; ListBd="#899ab1"; PanelBg="#ffffff"; PanelBd="#a8b6ca"; BoxBg="#f8faff"; BoxFg="#17243a"; BoxBd="#a8b6ca"; BtnBg="#3f57c5"; CancelBg="#f5f7fc"; CancelFg="#22364d"; CancelBd="#8fa0b8"; HoverBg="#edf2fb"; SelectedBg="#dce5fb"; HoverOverlay="#0b1a33"; FocusRing="#2f49c0" } }
             $galleryXaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -5147,18 +5405,32 @@ function Show-WinGetInstallerGUI {
         WindowStartupLocation="CenterOwner" ResizeMode="CanResize" Background="$($g.WinBg)"
         FontFamily="Segoe UI" SnapsToDevicePixels="True" UseLayoutRounding="True">
     <Window.Resources>
+        <Style x:Key="GalleryFocusRing">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border Margin="-3" CornerRadius="10" BorderThickness="2" BorderBrush="$($g.FocusRing)" SnapsToDevicePixels="True"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="DialogButton" TargetType="Button">
             <Setter Property="Padding" Value="18,8"/>
+            <Setter Property="MinHeight" Value="34"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource GalleryFocusRing}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid>
+                            <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Border x:Name="ButtonHover" Background="$($g.HoverOverlay)" CornerRadius="8" Opacity="0" IsHitTestVisible="False"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonBorder" Property="Opacity" Value="0.88"/></Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ButtonBorder" Property="BorderThickness" Value="2"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonHover" Property="Opacity" Value="0.08"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="ButtonHover" Property="Opacity" Value="0.16"/></Trigger>
                             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonBorder" Property="Opacity" Value="0.45"/></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -5169,6 +5441,7 @@ function Show-WinGetInstallerGUI {
             <Setter Property="Padding" Value="10,8"/>
             <Setter Property="Margin" Value="0,0,0,4"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource GalleryFocusRing}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
@@ -5178,7 +5451,6 @@ function Show-WinGetInstallerGUI {
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ItemBorder" Property="Background" Value="$($g.HoverBg)"/></Trigger>
                             <Trigger Property="IsSelected" Value="True"><Setter TargetName="ItemBorder" Property="Background" Value="$($g.SelectedBg)"/></Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ItemBorder" Property="BorderBrush" Value="$($g.BtnBg)"/><Setter TargetName="ItemBorder" Property="BorderThickness" Value="1"/></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -5192,8 +5464,8 @@ function Show-WinGetInstallerGUI {
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0" Margin="0,0,0,16">
-            <TextBlock Text="Profile Gallery" Foreground="$($g.TitleFg)" FontSize="20" FontWeight="SemiBold"/>
-            <TextBlock Text="Profiles are read-only, hash-verified, and imported only after package review." Foreground="$($g.SubFg)" FontSize="12.5" Margin="0,4,0,0"/>
+            <TextBlock Text="Profile gallery" Foreground="$($g.TitleFg)" FontSize="20" FontWeight="SemiBold"/>
+            <TextBlock Text="Picking a profile checks its hash. Importing one only ticks its apps, so you still review everything before it runs." Foreground="$($g.SubFg)" FontSize="12.5" Margin="0,4,0,0" TextWrapping="Wrap"/>
         </StackPanel>
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
@@ -5201,7 +5473,9 @@ function Show-WinGetInstallerGUI {
                 <ColumnDefinition Width="16"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <ListBox x:Name="ProfilesList" Grid.Column="0" Background="$($g.ListBg)" Foreground="$($g.ListFg)" BorderBrush="$($g.ListBd)" BorderThickness="1" Padding="4" AutomationProperties.Name="Available profile gallery profiles"/>
+            <Border Grid.Column="0" Background="$($g.ListBg)" BorderBrush="$($g.ListBd)" BorderThickness="1" CornerRadius="8" Padding="4">
+                <ListBox x:Name="ProfilesList" Background="Transparent" Foreground="$($g.ListFg)" BorderThickness="0" AutomationProperties.Name="Available profile gallery profiles"/>
+            </Border>
             <Border Grid.Column="2" Background="$($g.PanelBg)" BorderBrush="$($g.PanelBd)" BorderThickness="1" CornerRadius="8" Padding="14">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -5209,7 +5483,17 @@ function Show-WinGetInstallerGUI {
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <TextBlock x:Name="ProfileTitle" Text="Choose a profile" Foreground="$($g.TitleFg)" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
-                    <TextBox x:Name="PreviewBox" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="$($g.BoxBg)" Foreground="$($g.BoxFg)" BorderBrush="$($g.BoxBd)" FontFamily="Consolas" FontSize="12.5" Padding="10" AutomationProperties.Name="Profile package review"/>
+                    <Border Grid.Row="1" Background="$($g.BoxBg)" BorderThickness="1" CornerRadius="6">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="BorderBrush" Value="$($g.BoxBd)"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="$($g.FocusRing)"/></Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBox x:Name="PreviewBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="Transparent" Foreground="$($g.BoxFg)" BorderThickness="0" FontFamily="Consolas" FontSize="12.5" Padding="10" AutomationProperties.Name="Profile package review"/>
+                    </Border>
                 </Grid>
             </Border>
         </Grid>
@@ -5218,7 +5502,7 @@ function Show-WinGetInstallerGUI {
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBlock x:Name="GalleryStatus" Grid.Column="0" Text="Select a profile to verify its hash and review package IDs." Foreground="$($g.SubFg)" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            <TextBlock x:Name="GalleryStatus" Grid.Column="0" Text="Pick a profile to check its hash and see its package IDs." Foreground="$($g.SubFg)" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
             <StackPanel Grid.Column="1" Orientation="Horizontal">
                 <Button x:Name="ImportProfileBtn" Style="{StaticResource DialogButton}" Content="Import reviewed profile" IsEnabled="False" Margin="0,0,8,0" Background="$($g.BtnBg)" Foreground="White" BorderThickness="0"/>
                 <Button x:Name="CancelGalleryBtn" Style="{StaticResource DialogButton}" Content="Cancel" Background="$($g.CancelBg)" Foreground="$($g.CancelFg)" BorderBrush="$($g.CancelBd)" BorderThickness="1" IsCancel="True"/>
@@ -5236,6 +5520,8 @@ function Show-WinGetInstallerGUI {
                 $galleryStringReader.Dispose()
             }
             $galleryWin.Owner = $ui["Window"]
+            # Themed scroll bars and text box chrome; the gallery's own button styles still win.
+            Add-WingetterDialogStyles -Window $galleryWin -IsDark $ui["IsDark"]
             $profilesList = $galleryWin.FindName("ProfilesList")
             $profileTitle = $galleryWin.FindName("ProfileTitle")
             $previewBox = $galleryWin.FindName("PreviewBox")
@@ -5289,7 +5575,7 @@ function Show-WinGetInstallerGUI {
                 $missing = $ids.Count - $loaded
                 $ui["LastImportWarnings"] = @("Profile gallery import '$($imported.Name)' was SHA256 verified and selected packages only; no install was run.")
                 if ($missing -gt 0) {
-                    $ProgressText.Text = "Imported gallery profile '$($imported.Name)' and selected $loaded of $($ids.Count) apps; $missing are not in the Wingetter catalog."
+                    $ProgressText.Text = "Imported gallery profile '$($imported.Name)' and selected $loaded of $($ids.Count) apps. $missing aren't in the Wingetter catalog."
                 } else {
                     $ProgressText.Text = "Imported gallery profile '$($imported.Name)' and selected all $loaded apps. Review the selection before installing."
                 }
@@ -5312,29 +5598,37 @@ function Show-WinGetInstallerGUI {
                 $import = Import-WingetterPackageSourceProfile -SourceAdapter $ui["PackageSource"] -Content $content -FallbackGroupName $fallbackName
                 $ids = @($import.PackageIds)
                 if ($ids.Count -eq 0) { throw "No package IDs were found in the selected JSON file." }
-                if ($import.Warnings.Count -gt 0) {
-                    $ui["LastImportWarnings"] = @($import.Warnings)
-                    $ProgressText.Text = "Import warning: $($import.Warnings[0])"
-                } else {
-                    $ui["LastImportWarnings"] = @()
-                }
+                $ui["LastImportWarnings"] = @($import.Warnings)
 
                 $loaded = & $ApplyPackageList ([object[]]$import.PackageEntries)
                 $missing = $ids.Count - $loaded
                 $sourceSuffix = if ($import.SourceNames.Count -gt 0) { " Sources: $(@($import.SourceNames | Select-Object -Unique) -join ', ')." } else { "" }
+                # The first warning stays in the status line next to the result, so it isn't overwritten.
+                $warningSuffix = if ($import.Warnings.Count -gt 0) { " Check before running: $($import.Warnings[0])" } else { "" }
                 if ($missing -gt 0) {
-                    $ProgressText.Text = "Imported '$($import.GroupName)' ($($import.Format)) and selected $loaded of $($ids.Count) apps; $missing are not in the Wingetter catalog.$sourceSuffix"
+                    $ProgressText.Text = "Imported '$($import.GroupName)' ($($import.Format)) and selected $loaded of $($ids.Count) apps. $missing aren't in the Wingetter catalog.$sourceSuffix$warningSuffix"
                 } else {
-                    $ProgressText.Text = "Imported '$($import.GroupName)' ($($import.Format)) and selected all $loaded apps.$sourceSuffix"
+                    $ProgressText.Text = "Imported '$($import.GroupName)' ($($import.Format)) and selected all $loaded apps.$sourceSuffix$warningSuffix"
                 }
 
-                # Offer to save as group
-                $save = [System.Windows.MessageBox]::Show("Save '$($import.GroupName)' as a reusable Wingetter group for later?", "Save Imported Group", "YesNo", "Question")
-                if ($save -eq "Yes") {
-                    Save-GroupToFile -Name $import.GroupName -PackageIds $ids -PackageEntries ([object[]]$import.PackageEntries)
-                    & $RefreshGroupCombo
-                    $ProgressText.Text = "Imported and saved '$($import.GroupName)' ($loaded matched apps)."
-                }
+                # Offer saving as a group in the status line instead of a Yes/No box.
+                $saveLink = [System.Windows.Documents.Hyperlink]::new([System.Windows.Documents.Run]::new("Save as group"))
+                $saveLink.SetResourceReference([System.Windows.Documents.TextElement]::ForegroundProperty, "AccentText")
+                [System.Windows.Automation.AutomationProperties]::SetName($saveLink, "Save $($import.GroupName) as a group")
+                $saveName = [string]$import.GroupName
+                $saveIds = $ids
+                $saveEntries = [object[]]$import.PackageEntries
+                $saveLink.Add_Click({
+                    try {
+                        Save-GroupToFile -Name $saveName -PackageIds $saveIds -PackageEntries $saveEntries
+                        & $RefreshGroupCombo
+                        $ProgressText.Text = "Saved '$saveName' as a group."
+                    } catch {
+                        $ProgressText.Text = "Couldn't save '$saveName': $($_.Exception.Message)"
+                    }
+                }.GetNewClosure())
+                [void]$ProgressText.Inlines.Add([System.Windows.Documents.Run]::new(" "))
+                [void]$ProgressText.Inlines.Add($saveLink)
             } catch {
                 $ProgressText.Text = "Import failed: $($_.Exception.Message)"
             }
@@ -5394,27 +5688,8 @@ function Show-WinGetInstallerGUI {
         param([string]$AppName, [string]$Status, [string]$Color = "", [string]$Detail = "", [string]$ReportPackageId = "")
         [void]$Color
         $statusKind = Get-WingetterLogStatusKind -Status $Status
-        $statusBg = if ($ui["IsDark"]) {
-            switch ($statusKind) {
-                "SUCCESS" { "#183a2c" }
-                "DOWNLOADED" { "#183a2c" }
-                "UP TO DATE" { "#3d3119" }
-                "FAILED" { "#3d2024" }
-                "ERROR" { "#3d2024" }
-                "CANCELLED" { "#3d3119" }
-                default { "#132132" }
-            }
-        } else {
-            switch ($statusKind) {
-                "SUCCESS" { "#ecfaf2" }
-                "DOWNLOADED" { "#ecfaf2" }
-                "UP TO DATE" { "#fff8ea" }
-                "FAILED" { "#fdf0f2" }
-                "ERROR" { "#fdf0f2" }
-                "CANCELLED" { "#fff8ea" }
-                default { "#f4f7fb" }
-            }
-        }
+        $theme = if ($ui["IsDark"]) { $ui["Themes"]["Dark"] } else { $ui["Themes"]["Light"] }
+        $statusBg = Get-WingetterLogRowBackground -Theme $theme -StatusKind $statusKind
         $entry = New-Object System.Windows.Controls.Border
         $entry.Tag = $Status
         $entry.Padding = [System.Windows.Thickness]::new(10, 8, 10, 8)
@@ -5429,7 +5704,6 @@ function Show-WinGetInstallerGUI {
         $nameText.Text = if ([string]::IsNullOrWhiteSpace($Detail)) { $AppName } else { "${AppName}: $Detail" }
         $nameText.TextWrapping = [System.Windows.TextWrapping]::Wrap
         $nameText.FontSize = 11.5
-        $theme = if ($ui["IsDark"]) { $ui["Themes"]["Dark"] } else { $ui["Themes"]["Light"] }
         $nameText.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($theme["LogText"])
         [System.Windows.Controls.Grid]::SetColumn($nameText, 0)
         if (![string]::IsNullOrWhiteSpace($ReportPackageId)) {
@@ -5452,7 +5726,7 @@ function Show-WinGetInstallerGUI {
         }
         $statusBadge = New-Object System.Windows.Controls.Border
         $statusBadge.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString($theme["LogEntryBg"])
-        $statusBadge.CornerRadius = [System.Windows.CornerRadius]::new(8)
+        $statusBadge.CornerRadius = [System.Windows.CornerRadius]::new(6)
         $statusBadge.Padding = [System.Windows.Thickness]::new(8, 3, 8, 3)
         [System.Windows.Controls.Grid]::SetColumn($statusBadge, 1)
         $statusColor = switch ($statusKind) {
@@ -5463,7 +5737,7 @@ function Show-WinGetInstallerGUI {
             default { $theme["LogSkip"] }
         }
         $statusText = New-Object System.Windows.Controls.TextBlock
-        $statusText.Text = $Status; $statusText.FontSize = 10; $statusText.FontWeight = [System.Windows.FontWeights]::SemiBold
+        $statusText.Text = $Status; $statusText.FontSize = 10.5; $statusText.FontWeight = [System.Windows.FontWeights]::SemiBold
         $statusText.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($statusColor)
         $statusBadge.Child = $statusText
         [void]$entryGrid.Children.Add($nameText); [void]$entryGrid.Children.Add($statusBadge)
@@ -5929,10 +6203,6 @@ function Show-WinGetInstallerGUI {
         $SaveGroupBtn.Visibility = [System.Windows.Visibility]::Collapsed
         $DeleteGroupBtn.Visibility = [System.Windows.Visibility]::Collapsed
         $ExportBtn.Visibility = [System.Windows.Visibility]::Collapsed
-        $ExportSourcesBtn.Visibility = [System.Windows.Visibility]::Collapsed
-        $EditSourcePolicyBtn.Visibility = [System.Windows.Visibility]::Collapsed
-        $DiagnosticsBtn.Visibility = [System.Windows.Visibility]::Collapsed
-        $UpdatePolicyBtn.Visibility = [System.Windows.Visibility]::Collapsed
         $DownloadCacheBtn.Visibility = [System.Windows.Visibility]::Collapsed
         $ImportBtn.Visibility = [System.Windows.Visibility]::Collapsed
         $GalleryBtn.Visibility = [System.Windows.Visibility]::Collapsed
@@ -5977,7 +6247,8 @@ function Show-WinGetInstallerGUI {
                 if ($catHasInstalled) {
                     # Show card but without header - just the app list
                     $card.Visibility = [System.Windows.Visibility]::Visible
-                    $card.Width = [double]::NaN
+                    # One readable column: wide enough for the name and its badge, not the whole pane.
+                    $card.Width = 600
                     $card.Margin = [System.Windows.Thickness]::new(0)
                     $card.BorderThickness = [System.Windows.Thickness]::new(0)
                     $card.Background = [System.Windows.Media.Brushes]::Transparent
@@ -5996,6 +6267,7 @@ function Show-WinGetInstallerGUI {
 
         $UpdateAllBtn.Content = "Back to catalog"
         $UpdateAllBtn.ToolTip = "Return to the full install catalog."
+        $Window.FindName("ViewSwitchTitle").Text = "Catalog"
         $ui["WorkspaceTitle"].Text = "Installed apps"
         $ui["WorkspaceSubtitle"].Text = "Review detected catalog apps and choose which packages to update."
         $SearchPlaceholder.Text = "Search installed apps"
@@ -6003,8 +6275,8 @@ function Show-WinGetInstallerGUI {
         $ProgressText.Text = "$installedCount installed apps are ready to review. Uncheck anything you want to skip."
         $ToolbarHintText.Text = Get-WingetterString "UpdateReviewHint"
 
-        $SelectAllBtn.Content = "Select Visible"
-        $DeselectAllBtn.Content = "Clear Visible"
+        $SelectAllBtn.Content = "Select visible"
+        $DeselectAllBtn.Content = "Clear visible"
         & $UpdateSelectedCount
         & $ApplyFilter
     }
@@ -6024,10 +6296,6 @@ function Show-WinGetInstallerGUI {
         $SaveGroupBtn.Visibility = [System.Windows.Visibility]::Visible
         $DeleteGroupBtn.Visibility = [System.Windows.Visibility]::Visible
         $ExportBtn.Visibility = [System.Windows.Visibility]::Visible
-        $ExportSourcesBtn.Visibility = [System.Windows.Visibility]::Visible
-        $EditSourcePolicyBtn.Visibility = [System.Windows.Visibility]::Visible
-        $DiagnosticsBtn.Visibility = [System.Windows.Visibility]::Visible
-        $UpdatePolicyBtn.Visibility = [System.Windows.Visibility]::Visible
         $DownloadCacheBtn.Visibility = [System.Windows.Visibility]::Visible
         $ImportBtn.Visibility = [System.Windows.Visibility]::Visible
         $GalleryBtn.Visibility = [System.Windows.Visibility]::Visible
@@ -6082,13 +6350,14 @@ function Show-WinGetInstallerGUI {
 
         $UpdateAllBtn.Content = "Browse installed apps"
         $UpdateAllBtn.ToolTip = "Show installed apps from this catalog so you can choose what to update."
+        $Window.FindName("ViewSwitchTitle").Text = "Updates"
         $ui["WorkspaceTitle"].Text = "Discover apps"
         $ui["WorkspaceSubtitle"].Text = "Browse and select from $($ui["TotalApps"]) curated packages ready for WinGet."
         $SearchPlaceholder.Text = "Search apps or Winget IDs"
         $IncludePinnedCheck.Visibility = [System.Windows.Visibility]::Collapsed
         $SelectAllBtn.Content = Get-WingetterString "SelectVisible"
         $DeselectAllBtn.Content = Get-WingetterString "ClearVisible"
-        $ToolbarHintText.Text = Get-WingetterString "TipShiftClick"
+        $ToolbarHintText.Text = Get-WingetterString "BrowseHint"
         $ProgressText.Text = Get-WingetterString "ProgressDefault"
         $ProgressBar.Value = 0; $ProgressPercent.Text = ""
         & $UpdateSelectedCount
@@ -6150,18 +6419,43 @@ function Show-WinGetInstallerGUI {
     $NewPageMetric = {
         param([string]$Label, [string]$Value, [string]$Caption)
         $stack = New-Object System.Windows.Controls.StackPanel
-        [void]$stack.Children.Add((& $NewPageText $Label 10.5 "SecondaryText" "SemiBold"))
-        $valueText = & $NewPageText $Value 21 "PrimaryText" "SemiBold"
+        [void]$stack.Children.Add((& $NewPageText $Label 11 "SecondaryText" "SemiBold"))
+        $valueText = & $NewPageText $Value 22 "PrimaryText" "SemiBold"
         $valueText.Margin = [System.Windows.Thickness]::new(0, 6, 0, 0)
+        $valueText.TextTrimming = [System.Windows.TextTrimming]::CharacterEllipsis
+        $valueText.TextWrapping = [System.Windows.TextWrapping]::NoWrap
         [void]$stack.Children.Add($valueText)
-        $captionText = & $NewPageText $Caption 10.5 "SecondaryText"
+        $captionText = & $NewPageText $Caption 11 "SecondaryText"
         $captionText.Margin = [System.Windows.Thickness]::new(0, 3, 0, 0)
         [void]$stack.Children.Add($captionText)
-        $card = & $NewPageCard $stack ([System.Windows.Thickness]::new(0, 0, 10, 0)) ([System.Windows.Thickness]::new(14))
+        # Even gutters on both sides; the row helper pulls the outer edges back flush.
+        $card = & $NewPageCard $stack ([System.Windows.Thickness]::new(5, 0, 5, 0)) ([System.Windows.Thickness]::new(14))
         return [PSCustomObject]@{ Card = $card; Value = $valueText; Caption = $captionText }
     }
+    $NewPageMetricRow = {
+        param([object[]]$Metrics)
+        $row = New-Object System.Windows.Controls.Primitives.UniformGrid
+        $row.Rows = 1
+        $row.Columns = @($Metrics).Count
+        $row.Margin = [System.Windows.Thickness]::new(-5, 0, -5, 0)
+        foreach ($metric in @($Metrics)) { [void]$row.Children.Add($metric.Card) }
+        return $row
+    }
+    # A titled card that sits below the previous block with the standard gap.
+    $NewPageSection = {
+        param([string]$Title, [string]$Subtitle = "", [string]$TitleResource = "PrimaryText")
+        $stack = New-Object System.Windows.Controls.StackPanel
+        [void]$stack.Children.Add((& $NewPageText $Title 14 $TitleResource "SemiBold"))
+        if ($Subtitle) {
+            $subtitleText = & $NewPageText $Subtitle 11.5 "SecondaryText"
+            $subtitleText.Margin = [System.Windows.Thickness]::new(0, 4, 0, 10)
+            [void]$stack.Children.Add($subtitleText)
+        }
+        $card = & $NewPageCard $stack ([System.Windows.Thickness]::new(0, 16, 0, 0))
+        return [PSCustomObject]@{ Card = $card; Body = $stack }
+    }
     $NewPageTable = {
-        param([string[]]$Headers, [object[]]$Rows)
+        param([string[]]$Headers, [object[]]$Rows, [string]$EmptyText = "Nothing here yet.")
         $rawRows = @()
         $rawRowCount = 0
         foreach ($rawRow in @($Rows)) {
@@ -6191,8 +6485,9 @@ function Show-WinGetInstallerGUI {
         & $SetPageResource $headerBorder ([System.Windows.Controls.Border]::BackgroundProperty) "SurfaceBg"
         & $SetPageResource $headerBorder ([System.Windows.Controls.Border]::BorderBrushProperty) "SurfaceBorder"
         $headerBorder.BorderThickness = [System.Windows.Thickness]::new(0, 0, 0, 1)
+        $headerBorder.CornerRadius = [System.Windows.CornerRadius]::new(6, 6, 0, 0)
         for ($i = 0; $i -lt $Headers.Count; $i++) {
-            $headerText = & $NewPageText $Headers[$i] 10 "SecondaryText" "SemiBold"
+            $headerText = & $NewPageText $Headers[$i] 11 "SecondaryText" "SemiBold"
             $headerText.Margin = [System.Windows.Thickness]::new(10, 9, 10, 9)
             [System.Windows.Controls.Grid]::SetColumn($headerText, $i)
             [void]$headerGrid.Children.Add($headerText)
@@ -6217,19 +6512,26 @@ function Show-WinGetInstallerGUI {
             }
             for ($i = 0; $i -lt $Headers.Count; $i++) {
                 $cellText = if ($i -lt $rowCellCount) { [string]$rowCells[$i] } else { "" }
-                $cell = & $NewPageText $cellText 10.5 "PrimaryText"
-                $cell.Margin = [System.Windows.Thickness]::new(10, 8, 10, 8)
+                # The first column names the row, so it reads in the primary color; the rest are details.
+                $cell = & $NewPageText $cellText 11.5 $(if ($i -eq 0) { "PrimaryText" } else { "SecondaryText" })
+                $cell.Margin = [System.Windows.Thickness]::new(10, 9, 10, 9)
+                $cell.TextWrapping = [System.Windows.TextWrapping]::NoWrap
                 $cell.TextTrimming = [System.Windows.TextTrimming]::CharacterEllipsis
+                if ($cellText.Length -gt 24) { $cell.ToolTip = $cellText }
                 [System.Windows.Controls.Grid]::SetColumn($cell, $i)
                 [void]$rowGrid.Children.Add($cell)
             }
-            $rowBorder = & $NewPageCard $rowGrid ([System.Windows.Thickness]::new(0, 0, 0, 2)) ([System.Windows.Thickness]::new(0))
-            $rowBorder.CornerRadius = [System.Windows.CornerRadius]::new(0)
+            # Rows are separated by a hairline divider instead of each being its own boxed card.
+            $rowBorder = New-Object System.Windows.Controls.Border
+            & $SetPageResource $rowBorder ([System.Windows.Controls.Border]::BorderBrushProperty) "DividerBrush"
+            $rowBorder.BorderThickness = [System.Windows.Thickness]::new(0, 0, 0, 1)
+            $rowBorder.Background = [System.Windows.Media.Brushes]::Transparent
+            $rowBorder.Child = $rowGrid
             [void]$table.Children.Add($rowBorder)
         }
         if ($rowCount -eq 0) {
-            $empty = & $NewPageText "Nothing to show yet. Refresh the workspace or complete a scan to populate this view." 11.5 "SecondaryText"
-            $empty.Margin = [System.Windows.Thickness]::new(12, 16, 12, 16)
+            $empty = & $NewPageText $EmptyText 11.5 "SecondaryText"
+            $empty.Margin = [System.Windows.Thickness]::new(10, 16, 10, 8)
             [void]$table.Children.Add($empty)
         }
         return $table
@@ -6263,6 +6565,8 @@ function Show-WinGetInstallerGUI {
         [void]$header.Children.Add($titleStack)
         $actions = New-Object System.Windows.Controls.StackPanel
         $actions.Orientation = [System.Windows.Controls.Orientation]::Horizontal
+        $actions.VerticalAlignment = [System.Windows.VerticalAlignment]::Center
+        $actions.Margin = [System.Windows.Thickness]::new(16, 0, 0, 0)
         [System.Windows.Controls.Grid]::SetColumn($actions, 1)
         [void]$header.Children.Add($actions)
         [System.Windows.Controls.Grid]::SetRow($header, 0)
@@ -6307,79 +6611,51 @@ function Show-WinGetInstallerGUI {
     }
 
     # Profiles and reusable groups page
-    $profilesPage = & $NewPageShell "Profiles" "Manage reusable installation profiles and package groups."
-    $profilesGalleryBtn = & $NewPageButton "Profile gallery" "Browse hash-verified public profiles."
-    $profilesImportBtn = & $NewPageButton "Import profile" "Import a local package group."
-    $profilesNewBtn = & $NewPageButton "New profile" "Save the current selection as a reusable profile."
-    [void]$profilesPage.Actions.Children.Add($profilesGalleryBtn)
-    [void]$profilesPage.Actions.Children.Add($profilesImportBtn)
-    [void]$profilesPage.Actions.Children.Add($profilesNewBtn)
-    $profileMetrics = New-Object System.Windows.Controls.Primitives.UniformGrid
-    $profileMetrics.Columns = 3
-    $profileMetrics.Rows = 1
-    $profilesBuiltInMetric = & $NewPageMetric "Starter groups" "0" "Curated sets ready to apply"
-    $profilesSavedMetric = & $NewPageMetric "Saved profiles" "0" "Reusable groups stored locally"
-    $profilesCatalogMetric = & $NewPageMetric "Catalog apps" "$($ui["TotalApps"])" "Available for review"
-    [void]$profileMetrics.Children.Add($profilesBuiltInMetric.Card)
-    [void]$profileMetrics.Children.Add($profilesSavedMetric.Card)
-    [void]$profileMetrics.Children.Add($profilesCatalogMetric.Card)
-    [void]$profilesPage.Body.Children.Add($profileMetrics)
-    $profilesSection = New-Object System.Windows.Controls.StackPanel
-    $profilesSection.Margin = [System.Windows.Thickness]::new(0, 18, 0, 0)
-    [void]$profilesSection.Children.Add((& $NewPageText "Profiles and groups" 14 "PrimaryText" "SemiBold"))
-    $profilesSectionSubtitle = & $NewPageText "Select a profile to review its package set before adding it to the run queue." 11.5 "SecondaryText"
-    $profilesSectionSubtitle.Margin = [System.Windows.Thickness]::new(0, 4, 0, 10)
-    [void]$profilesSection.Children.Add($profilesSectionSubtitle)
+    $profilesPage = & $NewPageShell "Profiles" "Saved groups of apps you can apply in one step, on this PC or the next one."
+    $profilesGalleryBtn = & $NewPageButton "Profile gallery" "Browse the public profiles. Each one is hash-checked before you see it."
+    $profilesImportBtn = & $NewPageButton "Import profile" "Import a group from a WinGet export, a Wingetter group file or a list of package IDs."
+    $profilesNewBtn = & $NewPageButton "Save selection" "Save the apps you've ticked as a new profile."
+    foreach ($profileAction in @($profilesGalleryBtn, $profilesImportBtn, $profilesNewBtn)) { [void]$profilesPage.Actions.Children.Add($profileAction) }
+    $profilesBuiltInMetric = & $NewPageMetric "Starter groups" "0" "Ready-made sets that ship with Wingetter"
+    $profilesSavedMetric = & $NewPageMetric "Saved profiles" "0" "Groups you've saved on this PC"
+    $profilesCatalogMetric = & $NewPageMetric "Catalog apps" "$($ui["TotalApps"])" "Apps a profile can include"
+    [void]$profilesPage.Body.Children.Add((& $NewPageMetricRow @($profilesBuiltInMetric, $profilesSavedMetric, $profilesCatalogMetric)))
+    $profilesSection = & $NewPageSection "Profiles and groups" "Choose one from the group list on Explore to tick its apps before anything runs."
     $profilesTableHost = New-Object System.Windows.Controls.StackPanel
     $profilesTableHost.Tag = "ProfilesTableHost"
-    [void]$profilesSection.Children.Add($profilesTableHost)
-    [void]$profilesPage.Body.Children.Add((& $NewPageCard $profilesSection))
-    $profilesInfo = New-Object System.Windows.Controls.StackPanel
-    [void]$profilesInfo.Children.Add((& $NewPageText "Profile workflow" 13 "AccentText" "SemiBold"))
+    [void]$profilesSection.Body.Children.Add($profilesTableHost)
+    [void]$profilesPage.Body.Children.Add($profilesSection.Card)
+    $profilesInfo = & $NewPageSection "How profiles work" "" "AccentText"
     foreach ($step in @(
-        "1. Choose a starter or saved profile.",
-        "2. Review every package and source.",
-        "3. Add the approved set to the run queue."
+        "1. On Explore, pick a starter group or a saved profile from the group list and choose Apply group.",
+        "2. Check the ticked apps and their sources, and untick anything you don't want.",
+        "3. Choose Review & install. You'll see the full plan before anything changes."
     )) {
         $stepText = & $NewPageText $step 11.5 "SecondaryText"
         $stepText.Margin = [System.Windows.Thickness]::new(0, 8, 0, 0)
-        [void]$profilesInfo.Children.Add($stepText)
+        [void]$profilesInfo.Body.Children.Add($stepText)
     }
-    $profilesInfoCard = & $NewPageCard $profilesInfo ([System.Windows.Thickness]::new(0, 18, 0, 0))
-    [void]$profilesPage.Body.Children.Add($profilesInfoCard)
+    [void]$profilesPage.Body.Children.Add($profilesInfo.Card)
     $ui["PageControls"]["ProfilesTableHost"] = $profilesTableHost
     $ui["PageControls"]["ProfilesBuiltInValue"] = $profilesBuiltInMetric.Value
     $ui["PageControls"]["ProfilesSavedValue"] = $profilesSavedMetric.Value
     & $RegisterPage "Profiles" $profilesPage
 
     # Installed apps page
-    $installedPage = & $NewPageShell "Installed" "View and manage apps detected on this device."
-    $installedCatalogBtn = & $NewPageButton "Open catalog" "Return to the Explore page."
-    $installedUpdatesBtn = & $NewPageButton "Review updates" "Review installed apps with available updates."
+    $installedPage = & $NewPageShell "Installed" "Catalog apps Wingetter found on this PC."
+    $installedCatalogBtn = & $NewPageButton "Browse catalog" "Go back to the Explore page."
+    $installedUpdatesBtn = & $NewPageButton "Review updates" "See which installed apps have a newer version."
     $installedUninstallBtn = & $NewPageButton "Uninstall selected" "Review an uninstall plan for the ticked apps that are installed."
-    [void]$installedPage.Actions.Children.Add($installedCatalogBtn)
-    [void]$installedPage.Actions.Children.Add($installedUpdatesBtn)
-    [void]$installedPage.Actions.Children.Add($installedUninstallBtn)
-    $installedMetrics = New-Object System.Windows.Controls.Primitives.UniformGrid
-    $installedMetrics.Columns = 4
-    $installedMetrics.Rows = 1
-    $installedTotalMetric = & $NewPageMetric "Installed apps" "0" "Catalog matches on this device"
-    $installedUpdatesMetric = & $NewPageMetric "Updates available" "0" "Ready for a reviewed run"
-    $installedSourcesMetric = & $NewPageMetric "Sources" "0" "Observed package sources"
-    $installedSelectedMetric = & $NewPageMetric "Selected" "0" "Apps in the run queue"
-    foreach ($metric in @($installedTotalMetric, $installedUpdatesMetric, $installedSourcesMetric, $installedSelectedMetric)) {
-        [void]$installedMetrics.Children.Add($metric.Card)
-    }
-    [void]$installedPage.Body.Children.Add($installedMetrics)
-    $installedSection = New-Object System.Windows.Controls.StackPanel
-    $installedSection.Margin = [System.Windows.Thickness]::new(0, 18, 0, 0)
-    [void]$installedSection.Children.Add((& $NewPageText "Installed catalog matches" 14 "PrimaryText" "SemiBold"))
-    $installedSectionSubtitle = & $NewPageText "Only packages in the curated catalog appear here; source and version details remain visible for review." 11.5 "SecondaryText"
-    $installedSectionSubtitle.Margin = [System.Windows.Thickness]::new(0, 4, 0, 10)
-    [void]$installedSection.Children.Add($installedSectionSubtitle)
+    foreach ($installedAction in @($installedCatalogBtn, $installedUpdatesBtn, $installedUninstallBtn)) { [void]$installedPage.Actions.Children.Add($installedAction) }
+    $installedTotalMetric = & $NewPageMetric "Installed apps" "0" "Catalog apps found on this PC"
+    $installedUpdatesMetric = & $NewPageMetric "Updates available" "0" "Newer versions ready to review"
+    $installedSourcesMetric = & $NewPageMetric "Sources" "0" "Where they were installed from"
+    $installedSelectedMetric = & $NewPageMetric "Selected" "0" "Apps in the review queue"
+    [void]$installedPage.Body.Children.Add((& $NewPageMetricRow @($installedTotalMetric, $installedUpdatesMetric, $installedSourcesMetric, $installedSelectedMetric)))
+    $installedSection = & $NewPageSection "Installed catalog apps" "Only apps in the Wingetter catalog show up here. Hover a cut-off value to see all of it."
     $installedTableHost = New-Object System.Windows.Controls.StackPanel
-    [void]$installedSection.Children.Add($installedTableHost)
-    [void]$installedPage.Body.Children.Add((& $NewPageCard $installedSection))
+    [void]$installedSection.Body.Children.Add($installedTableHost)
+    [void]$installedPage.Body.Children.Add($installedSection.Card)
     $ui["PageControls"]["InstalledTableHost"] = $installedTableHost
     $ui["PageControls"]["InstalledTotalValue"] = $installedTotalMetric.Value
     $ui["PageControls"]["InstalledUpdatesValue"] = $installedUpdatesMetric.Value
@@ -6388,81 +6664,61 @@ function Show-WinGetInstallerGUI {
     & $RegisterPage "Installed" $installedPage
 
     # Updates page
-    $updatesPage = & $NewPageShell "Updates" "Review and update installed apps without losing operator control."
-    $updatesRunBtn = & $NewPageButton "Review updates" "Open the reviewed update run view."
-    $updatesPolicyBtn = & $NewPageButton "Change policy" "Edit scheduled update checks and deferrals."
-    [void]$updatesPage.Actions.Children.Add($updatesRunBtn)
-    [void]$updatesPage.Actions.Children.Add($updatesPolicyBtn)
-    $updatesMetrics = New-Object System.Windows.Controls.Primitives.UniformGrid
-    $updatesMetrics.Columns = 4
-    $updatesMetrics.Rows = 1
-    $updatesAvailableMetric = & $NewPageMetric "Updates available" "0" "Packages with a newer version"
-    $updatesCriticalMetric = & $NewPageMetric "Critical updates" "0" "Policy severity review"
-    $updatesCurrentMetric = & $NewPageMetric "Up to date" "0" "Installed catalog matches"
-    $updatesSelectedMetric = & $NewPageMetric "Selected" "0" "Apps in the run queue"
-    foreach ($metric in @($updatesAvailableMetric, $updatesCriticalMetric, $updatesCurrentMetric, $updatesSelectedMetric)) {
-        [void]$updatesMetrics.Children.Add($metric.Card)
-    }
-    [void]$updatesPage.Body.Children.Add($updatesMetrics)
-    $updatesSection = New-Object System.Windows.Controls.StackPanel
-    $updatesSection.Margin = [System.Windows.Thickness]::new(0, 18, 0, 0)
-    [void]$updatesSection.Children.Add((& $NewPageText "Update review" 14 "PrimaryText" "SemiBold"))
-    $updatesSectionSubtitle = & $NewPageText "Compare installed and available versions, then send only the approved rows to the reviewed run plan." 11.5 "SecondaryText"
-    $updatesSectionSubtitle.Margin = [System.Windows.Thickness]::new(0, 4, 0, 10)
-    [void]$updatesSection.Children.Add($updatesSectionSubtitle)
+    $updatesPage = & $NewPageShell "Updates" "Installed apps with a newer version. You pick which ones run."
+    $updatesRunBtn = & $NewPageButton "Review updates" "Open these apps on Explore, ticked, so you can untick any you want to skip."
+    $updatesPolicyBtn = & $NewPageButton "Update policy" "Set deferrals and maintenance windows for scheduled update checks."
+    foreach ($updatesAction in @($updatesRunBtn, $updatesPolicyBtn)) { [void]$updatesPage.Actions.Children.Add($updatesAction) }
+    $updatesAvailableMetric = & $NewPageMetric "Updates available" "0" "Apps with a newer version"
+    $updatesCurrentMetric = & $NewPageMetric "Up to date" "0" "Installed catalog apps on the latest version"
+    $updatesSelectedMetric = & $NewPageMetric "Selected" "0" "Apps in the review queue"
+    [void]$updatesPage.Body.Children.Add((& $NewPageMetricRow @($updatesAvailableMetric, $updatesCurrentMetric, $updatesSelectedMetric)))
+    $updatesSection = & $NewPageSection "Available updates" "Review updates ticks these apps on Explore. Nothing runs until you confirm the plan."
     $updatesTableHost = New-Object System.Windows.Controls.StackPanel
-    [void]$updatesSection.Children.Add($updatesTableHost)
-    [void]$updatesPage.Body.Children.Add((& $NewPageCard $updatesSection))
+    [void]$updatesSection.Body.Children.Add($updatesTableHost)
+    $updatesStatusText = & $NewPageText "" 11.5 "AccentText" "SemiBold"
+    $updatesStatusText.Margin = [System.Windows.Thickness]::new(0, 10, 0, 0)
+    $updatesStatusText.Visibility = [System.Windows.Visibility]::Collapsed
+    [void]$updatesSection.Body.Children.Add($updatesStatusText)
+    [void]$updatesPage.Body.Children.Add($updatesSection.Card)
     $ui["PageControls"]["UpdatesTableHost"] = $updatesTableHost
+    $ui["PageControls"]["UpdatesStatusText"] = $updatesStatusText
     $ui["PageControls"]["UpdatesAvailableValue"] = $updatesAvailableMetric.Value
-    $ui["PageControls"]["UpdatesCriticalValue"] = $updatesCriticalMetric.Value
     $ui["PageControls"]["UpdatesCurrentValue"] = $updatesCurrentMetric.Value
     $ui["PageControls"]["UpdatesSelectedValue"] = $updatesSelectedMetric.Value
     & $RegisterPage "Updates" $updatesPage
 
     # Trust and source policy page
-    $policyPage = & $NewPageShell "Policy" "Configure trusted sources and update review behavior."
-    $policySourceBtn = & $NewPageButton "Edit sources" "Edit the corporate source allowlist and private sources."
-    $policyUpdateBtn = & $NewPageButton "Update policy" "Edit scheduled update checks and deferrals."
-    [void]$policyPage.Actions.Children.Add($policySourceBtn)
-    [void]$policyPage.Actions.Children.Add($policyUpdateBtn)
-    $policyMetrics = New-Object System.Windows.Controls.Primitives.UniformGrid
-    $policyMetrics.Columns = 3
-    $policyMetrics.Rows = 1
-    $policyTrustedMetric = & $NewPageMetric "Trusted sources" "0" "Allowed by the active policy"
-    $policyPrivateMetric = & $NewPageMetric "Private sources" "0" "Managed or internal endpoints"
-    $policyEnforcedMetric = & $NewPageMetric "Enforcement" "Off" "Packages are checked before runs"
-    foreach ($metric in @($policyTrustedMetric, $policyPrivateMetric, $policyEnforcedMetric)) {
-        [void]$policyMetrics.Children.Add($metric.Card)
-    }
-    [void]$policyPage.Body.Children.Add($policyMetrics)
+    $policyPage = & $NewPageShell "Policy" "Choose which package sources you trust and when update checks may run."
+    $policySourceBtn = & $NewPageButton "Edit sources" "Edit the trusted source list and any private sources."
+    $policyUpdateBtn = & $NewPageButton "Update policy" "Set deferrals and maintenance windows for scheduled update checks."
+    foreach ($policyAction in @($policySourceBtn, $policyUpdateBtn)) { [void]$policyPage.Actions.Children.Add($policyAction) }
+    $policyTrustedMetric = & $NewPageMetric "Trusted sources" "0" "Allowed by your source policy"
+    $policyPrivateMetric = & $NewPageMetric "Private sources" "0" "Company or internal sources"
+    $policyEnforcedMetric = & $NewPageMetric "Enforcement" "Off" "When on, untrusted sources are refused"
+    [void]$policyPage.Body.Children.Add((& $NewPageMetricRow @($policyTrustedMetric, $policyPrivateMetric, $policyEnforcedMetric)))
     $policyGrid = New-Object System.Windows.Controls.Grid
-    $policyGrid.Margin = [System.Windows.Thickness]::new(0, 18, 0, 0)
+    $policyGrid.Margin = [System.Windows.Thickness]::new(0, 16, 0, 0)
     [void]$policyGrid.ColumnDefinitions.Add((New-Object System.Windows.Controls.ColumnDefinition))
     $policyGrid.ColumnDefinitions[0].Width = [System.Windows.GridLength]::new(1, [System.Windows.GridUnitType]::Star)
     $policySummaryColumn = New-Object System.Windows.Controls.ColumnDefinition
     $policySummaryColumn.Width = [System.Windows.GridLength]::new(0.42, [System.Windows.GridUnitType]::Star)
     [void]$policyGrid.ColumnDefinitions.Add($policySummaryColumn)
-    $policySourceSection = New-Object System.Windows.Controls.StackPanel
-    [void]$policySourceSection.Children.Add((& $NewPageText "Sources" 14 "PrimaryText" "SemiBold"))
-    $policySourceSubtitle = & $NewPageText "The source table mirrors the policy definitions used by preflight checks." 11.5 "SecondaryText"
-    $policySourceSubtitle.Margin = [System.Windows.Thickness]::new(0, 4, 0, 10)
-    [void]$policySourceSection.Children.Add($policySourceSubtitle)
+    $policySourceSection = & $NewPageSection "Sources" "The same list every run checks before it installs anything."
+    $policySourceSection.Card.Margin = [System.Windows.Thickness]::new(0, 0, 8, 0)
     $policySourceTableHost = New-Object System.Windows.Controls.StackPanel
-    [void]$policySourceSection.Children.Add($policySourceTableHost)
-    $policySourceCard = & $NewPageCard $policySourceSection ([System.Windows.Thickness]::new(0, 0, 12, 0))
-    [System.Windows.Controls.Grid]::SetColumn($policySourceCard, 0)
-    [void]$policyGrid.Children.Add($policySourceCard)
-    $policySummary = New-Object System.Windows.Controls.StackPanel
-    [void]$policySummary.Children.Add((& $NewPageText "Policy summary" 14 "AccentText" "SemiBold"))
-    $policySummaryText = & $NewPageText "Loading policy state..." 11.5 "SecondaryText"
+    [void]$policySourceSection.Body.Children.Add($policySourceTableHost)
+    [System.Windows.Controls.Grid]::SetColumn($policySourceSection.Card, 0)
+    [void]$policyGrid.Children.Add($policySourceSection.Card)
+    $policySummary = & $NewPageSection "Policy summary" "" "AccentText"
+    $policySummary.Card.Margin = [System.Windows.Thickness]::new(8, 0, 0, 0)
+    $policySummaryText = & $NewPageText "Loading policy state..." 11.5 "PrimaryText"
     $policySummaryText.Margin = [System.Windows.Thickness]::new(0, 10, 0, 10)
-    [void]$policySummary.Children.Add($policySummaryText)
-    $policySummaryNote = & $NewPageText "Use the action buttons above to make changes. Every package operation re-checks the active policy before it runs." 11 "SecondaryText"
-    [void]$policySummary.Children.Add($policySummaryNote)
-    $policySummaryCard = & $NewPageCard $policySummary ([System.Windows.Thickness]::new(0))
-    [System.Windows.Controls.Grid]::SetColumn($policySummaryCard, 1)
-    [void]$policyGrid.Children.Add($policySummaryCard)
+    $policySummaryText.LineHeight = 20
+    [void]$policySummary.Body.Children.Add($policySummaryText)
+    $policySummaryNote = & $NewPageText "Use the buttons above to make changes. Every install, update and uninstall checks the active policy again right before it runs." 11 "SecondaryText"
+    [void]$policySummary.Body.Children.Add($policySummaryNote)
+    [System.Windows.Controls.Grid]::SetColumn($policySummary.Card, 1)
+    [void]$policyGrid.Children.Add($policySummary.Card)
     [void]$policyPage.Body.Children.Add($policyGrid)
     $ui["PageControls"]["PolicySourceTableHost"] = $policySourceTableHost
     $ui["PageControls"]["PolicyTrustedValue"] = $policyTrustedMetric.Value
@@ -6472,128 +6728,147 @@ function Show-WinGetInstallerGUI {
     & $RegisterPage "Policy" $policyPage
 
     # Diagnostics page
-    $diagnosticsPage = & $NewPageShell "Diagnostics" "Troubleshoot WinGet and package management with local evidence."
-    $diagnosticsRunBtn = & $NewPageButton "Run health checks" "Refresh local client, source, and environment checks."
-    $diagnosticsExportBtn = & $NewPageButton "Export diagnostics" "Write a redacted diagnostics ZIP for support."
-    [void]$diagnosticsPage.Actions.Children.Add($diagnosticsRunBtn)
-    [void]$diagnosticsPage.Actions.Children.Add($diagnosticsExportBtn)
-    $diagnosticsHealth = New-Object System.Windows.Controls.Primitives.UniformGrid
-    $diagnosticsHealth.Columns = 5
-    $diagnosticsHealth.Rows = 1
-    $diagWinGetMetric = & $NewPageMetric "WinGet" "Ready" "Client readiness"
-    $diagSourceMetric = & $NewPageMetric "Sources" "Ready" "Configured sources"
-    $diagNetworkMetric = & $NewPageMetric "Network" "Local" "No remote upload"
-    $diagDiskMetric = & $NewPageMetric "Disk" "Ready" "Cache and logs"
-    $diagPermissionMetric = & $NewPageMetric "Permissions" "User" "Current Windows context"
-    foreach ($metric in @($diagWinGetMetric, $diagSourceMetric, $diagNetworkMetric, $diagDiskMetric, $diagPermissionMetric)) {
-        [void]$diagnosticsHealth.Children.Add($metric.Card)
-    }
-    [void]$diagnosticsPage.Body.Children.Add($diagnosticsHealth)
+    $diagnosticsPage = & $NewPageShell "Diagnostics" "Check WinGet, your sources and this PC when an install won't go through."
+    $diagnosticsRunBtn = & $NewPageButton "Run health checks" "Check WinGet, the configured sources, free disk space and permissions again."
+    $diagnosticsExportBtn = & $NewPageButton "Export diagnostics" "Save a redacted diagnostics ZIP you can send to support."
+    foreach ($diagnosticsAction in @($diagnosticsRunBtn, $diagnosticsExportBtn)) { [void]$diagnosticsPage.Actions.Children.Add($diagnosticsAction) }
+    $diagWinGetMetric = & $NewPageMetric "WinGet" "Checking" "Client readiness"
+    $diagSourceMetric = & $NewPageMetric "Sources" "Checking" "Configured sources"
+    $diagDiskMetric = & $NewPageMetric "Free disk space" "-" "On the Windows drive"
+    $diagPermissionMetric = & $NewPageMetric "Permissions" "-" "This Wingetter window"
+    [void]$diagnosticsPage.Body.Children.Add((& $NewPageMetricRow @($diagWinGetMetric, $diagSourceMetric, $diagDiskMetric, $diagPermissionMetric)))
+    $diagnosticsStatusText = & $NewPageText "Checked when this page opened." 11 "SecondaryText"
+    $diagnosticsStatusText.Margin = [System.Windows.Thickness]::new(0, 10, 0, 0)
+    [void]$diagnosticsPage.Body.Children.Add($diagnosticsStatusText)
     $diagnosticsGrid = New-Object System.Windows.Controls.Grid
-    $diagnosticsGrid.Margin = [System.Windows.Thickness]::new(0, 18, 0, 0)
+    $diagnosticsGrid.Margin = [System.Windows.Thickness]::new(0, 6, 0, 0)
     [void]$diagnosticsGrid.ColumnDefinitions.Add((New-Object System.Windows.Controls.ColumnDefinition))
     $diagnosticsGrid.ColumnDefinitions[0].Width = [System.Windows.GridLength]::new(1, [System.Windows.GridUnitType]::Star)
     $diagnosticsToolsColumn = New-Object System.Windows.Controls.ColumnDefinition
     $diagnosticsToolsColumn.Width = [System.Windows.GridLength]::new(0.42, [System.Windows.GridUnitType]::Star)
     [void]$diagnosticsGrid.ColumnDefinitions.Add($diagnosticsToolsColumn)
-    $diagnosticsRecent = New-Object System.Windows.Controls.StackPanel
-    [void]$diagnosticsRecent.Children.Add((& $NewPageText "Recent activity" 14 "PrimaryText" "SemiBold"))
-    $diagnosticsRecentSubtitle = & $NewPageText "Local activity and the latest run evidence are summarized here." 11.5 "SecondaryText"
-    $diagnosticsRecentSubtitle.Margin = [System.Windows.Thickness]::new(0, 4, 0, 10)
-    [void]$diagnosticsRecent.Children.Add($diagnosticsRecentSubtitle)
+    $diagnosticsRecent = & $NewPageSection "Recent activity" "The latest package run and the installed-app scan."
+    $diagnosticsRecent.Card.Margin = [System.Windows.Thickness]::new(0, 10, 8, 0)
     $diagnosticsActivityHost = New-Object System.Windows.Controls.StackPanel
-    [void]$diagnosticsRecent.Children.Add($diagnosticsActivityHost)
-    $diagnosticsRecentCard = & $NewPageCard $diagnosticsRecent ([System.Windows.Thickness]::new(0, 0, 12, 0))
-    [System.Windows.Controls.Grid]::SetColumn($diagnosticsRecentCard, 0)
-    [void]$diagnosticsGrid.Children.Add($diagnosticsRecentCard)
-    $diagnosticsTools = New-Object System.Windows.Controls.StackPanel
-    [void]$diagnosticsTools.Children.Add((& $NewPageText "Tools" 14 "AccentText" "SemiBold"))
-    foreach ($toolName in @("Open logs", "Export source report", "Reset WinGet cache")) {
-        $toolButton = & $NewPageButton $toolName
-        $toolButton.Margin = [System.Windows.Thickness]::new(0, 10, 0, 0)
-        [void]$diagnosticsTools.Children.Add($toolButton)
+    [void]$diagnosticsRecent.Body.Children.Add($diagnosticsActivityHost)
+    [System.Windows.Controls.Grid]::SetColumn($diagnosticsRecent.Card, 0)
+    [void]$diagnosticsGrid.Children.Add($diagnosticsRecent.Card)
+    $diagnosticsTools = & $NewPageSection "Tools" "Open the files support usually asks for." "AccentText"
+    $diagnosticsTools.Card.Margin = [System.Windows.Thickness]::new(8, 10, 0, 0)
+    $diagnosticsLogsBtn = & $NewPageButton "Open logs folder" "Open the folder with a log for every install, update and uninstall run."
+    $diagnosticsSourceReportBtn = & $NewPageButton "Export source report" "Save your source policy and the winget source commands, redacted."
+    $diagnosticsSettingsFolderBtn = & $NewPageButton "Open settings folder" "Open the folder that holds your settings, groups and policies."
+    foreach ($toolButton in @($diagnosticsLogsBtn, $diagnosticsSourceReportBtn, $diagnosticsSettingsFolderBtn)) {
+        $toolButton.Margin = [System.Windows.Thickness]::new(0, 8, 0, 0)
+        $toolButton.HorizontalAlignment = [System.Windows.HorizontalAlignment]::Stretch
+        [void]$diagnosticsTools.Body.Children.Add($toolButton)
     }
-    $diagnosticsToolsCard = & $NewPageCard $diagnosticsTools ([System.Windows.Thickness]::new(0))
-    [System.Windows.Controls.Grid]::SetColumn($diagnosticsToolsCard, 1)
-    [void]$diagnosticsGrid.Children.Add($diagnosticsToolsCard)
+    [System.Windows.Controls.Grid]::SetColumn($diagnosticsTools.Card, 1)
+    [void]$diagnosticsGrid.Children.Add($diagnosticsTools.Card)
     [void]$diagnosticsPage.Body.Children.Add($diagnosticsGrid)
     $ui["PageControls"]["DiagnosticsRunBtn"] = $diagnosticsRunBtn
     $ui["PageControls"]["DiagnosticsExportBtn"] = $diagnosticsExportBtn
     $ui["PageControls"]["DiagnosticsWinGetValue"] = $diagWinGetMetric.Value
     $ui["PageControls"]["DiagnosticsSourceValue"] = $diagSourceMetric.Value
+    $ui["PageControls"]["DiagnosticsDiskValue"] = $diagDiskMetric.Value
+    $ui["PageControls"]["DiagnosticsDiskCaption"] = $diagDiskMetric.Caption
+    $ui["PageControls"]["DiagnosticsPermissionValue"] = $diagPermissionMetric.Value
+    $ui["PageControls"]["DiagnosticsPermissionCaption"] = $diagPermissionMetric.Caption
+    $ui["PageControls"]["DiagnosticsStatusText"] = $diagnosticsStatusText
     $ui["PageControls"]["DiagnosticsActivityHost"] = $diagnosticsActivityHost
     & $RegisterPage "Diagnostics" $diagnosticsPage
 
     # Settings page
-    $settingsPage = & $NewPageShell "Settings" "Tune appearance, trust, and default run behavior for this workstation."
-    $settingsThemeBtn = & $NewPageButton "Switch theme" "Switch between the dark and light workspace themes."
-    [void]$settingsPage.Actions.Children.Add($settingsThemeBtn)
+    $settingsPage = & $NewPageShell "Settings" "Appearance, run defaults and privacy for this PC."
+    # A checkbox with a short explanation under it, lined up with the label text.
+    $NewSettingsOption = {
+        param([object]$Panel, [object]$Check, [string]$Help, [bool]$First = $false)
+        $Check.Margin = [System.Windows.Thickness]::new(0, $(if ($First) { 12 } else { 16 }), 0, 0)
+        [void]$Panel.Children.Add($Check)
+        $helpText = & $NewPageText $Help 11 "SecondaryText"
+        $helpText.Margin = [System.Windows.Thickness]::new(26, 3, 0, 0)
+        [void]$Panel.Children.Add($helpText)
+    }
     $settingsGrid = New-Object System.Windows.Controls.Grid
     [void]$settingsGrid.ColumnDefinitions.Add((New-Object System.Windows.Controls.ColumnDefinition))
     $settingsGrid.ColumnDefinitions[0].Width = [System.Windows.GridLength]::new(1, [System.Windows.GridUnitType]::Star)
     $settingsRightColumn = New-Object System.Windows.Controls.ColumnDefinition
     $settingsRightColumn.Width = [System.Windows.GridLength]::new(1, [System.Windows.GridUnitType]::Star)
     [void]$settingsGrid.ColumnDefinitions.Add($settingsRightColumn)
-    $appearanceStack = New-Object System.Windows.Controls.StackPanel
-    [void]$appearanceStack.Children.Add((& $NewPageText "Appearance" 14 "PrimaryText" "SemiBold"))
-    $settingsThemeText = & $NewPageText "Dark workspace" 12 "AccentText" "SemiBold"
-    $settingsThemeText.Margin = [System.Windows.Thickness]::new(0, 10, 0, 0)
-    [void]$appearanceStack.Children.Add($settingsThemeText)
-    $appearanceDescription = & $NewPageText "Use the theme toggle in the header or this page action. The same navigation and page surfaces are available in both themes." 11.5 "SecondaryText"
-    $appearanceDescription.Margin = [System.Windows.Thickness]::new(0, 6, 0, 0)
-    [void]$appearanceStack.Children.Add($appearanceDescription)
-    $appearanceCard = & $NewPageCard $appearanceStack ([System.Windows.Thickness]::new(0, 0, 12, 0))
-    [System.Windows.Controls.Grid]::SetColumn($appearanceCard, 0)
-    [void]$settingsGrid.Children.Add($appearanceCard)
-    $privacyStack = New-Object System.Windows.Controls.StackPanel
-    [void]$privacyStack.Children.Add((& $NewPageText "Trust and privacy" 14 "PrimaryText" "SemiBold"))
-    $settingsIconCheck = New-Object System.Windows.Controls.CheckBox
-    $settingsIconCheck.Content = "Fetch missing app icons from Google"
-    $settingsIconCheck.IsChecked = [bool]$DownloadIconsCheck.IsChecked
-    $settingsIconCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
-    $settingsCorporateCheck = New-Object System.Windows.Controls.CheckBox
-    $settingsCorporateCheck.Content = "Enforce trusted source policy"
-    $settingsCorporateCheck.IsChecked = [bool]$CorporateModeCheck.IsChecked
-    $settingsCorporateCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
+    $settingsLeft = New-Object System.Windows.Controls.StackPanel
+    $settingsLeft.Margin = [System.Windows.Thickness]::new(0, 0, 8, 0)
+    [System.Windows.Controls.Grid]::SetColumn($settingsLeft, 0)
+    [void]$settingsGrid.Children.Add($settingsLeft)
+    $settingsRight = New-Object System.Windows.Controls.StackPanel
+    $settingsRight.Margin = [System.Windows.Thickness]::new(8, 0, 0, 0)
+    [System.Windows.Controls.Grid]::SetColumn($settingsRight, 1)
+    [void]$settingsGrid.Children.Add($settingsRight)
+
+    $appearanceSection = & $NewPageSection "Appearance"
+    $appearanceSection.Card.Margin = [System.Windows.Thickness]::new(0)
+    $appearanceRow = New-Object System.Windows.Controls.Grid
+    $appearanceRow.Margin = [System.Windows.Thickness]::new(0, 10, 0, 0)
+    [void]$appearanceRow.ColumnDefinitions.Add((New-Object System.Windows.Controls.ColumnDefinition))
+    $appearanceRow.ColumnDefinitions[0].Width = [System.Windows.GridLength]::new(1, [System.Windows.GridUnitType]::Star)
+    $appearanceButtonColumn = New-Object System.Windows.Controls.ColumnDefinition
+    $appearanceButtonColumn.Width = [System.Windows.GridLength]::Auto
+    [void]$appearanceRow.ColumnDefinitions.Add($appearanceButtonColumn)
+    $appearanceText = New-Object System.Windows.Controls.StackPanel
+    $settingsThemeText = & $NewPageText "Dark theme" 12 "AccentText" "SemiBold"
+    [void]$appearanceText.Children.Add($settingsThemeText)
+    $appearanceDescription = & $NewPageText "The theme button in the header switches it too." 11 "SecondaryText"
+    $appearanceDescription.Margin = [System.Windows.Thickness]::new(0, 3, 0, 0)
+    [void]$appearanceText.Children.Add($appearanceDescription)
+    [void]$appearanceRow.Children.Add($appearanceText)
+    $settingsThemeBtn = & $NewPageButton "Switch theme" "Switch between the dark and light themes."
+    [System.Windows.Controls.Grid]::SetColumn($settingsThemeBtn, 1)
+    [void]$appearanceRow.Children.Add($settingsThemeBtn)
+    [void]$appearanceSection.Body.Children.Add($appearanceRow)
+    [void]$settingsLeft.Children.Add($appearanceSection.Card)
+
     $settingsSilentCheck = New-Object System.Windows.Controls.CheckBox
     $settingsSilentCheck.Content = "Install silently when supported"
     $settingsSilentCheck.IsChecked = [bool]$SilentCheck.IsChecked
-    $settingsSilentCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
     $settingsAgreementsCheck = New-Object System.Windows.Controls.CheckBox
     $settingsAgreementsCheck.Content = "Accept package and source agreements"
     $settingsAgreementsCheck.IsChecked = [bool]$AcceptCheck.IsChecked
-    $settingsAgreementsCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
     $settingsShortcutCheck = New-Object System.Windows.Controls.CheckBox
     $settingsShortcutCheck.Content = "Remove new desktop shortcuts"
     $settingsShortcutCheck.IsChecked = [bool]$RemoveShortcutsCheck.IsChecked
-    $settingsShortcutCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
     $settingsShortcutCheck.ToolTip = $RemoveShortcutsCheck.ToolTip
-    $settingsWatcherCheck = New-Object System.Windows.Controls.CheckBox
-    $settingsWatcherCheck.Content = "Check my apps for updates every day"
-    $settingsWatcherCheck.IsChecked = [bool]$ui["Settings"].UpdateWatcherEnabled
-    $settingsWatcherCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
-    $settingsWatcherCheck.ToolTip = "Adds a Windows scheduled task that runs at 9:00 AM, or at your next sign-in if the PC was off. It lists which catalog apps have updates, shows a notification, and saves the result under %APPDATA%\Wingetter\logs\update-checks. It never installs anything and skips metered networks. Turning this off removes the task."
+    $runDefaultsSection = & $NewPageSection "Run defaults" "Used for every install and update run. The same switches sit beside the review queue."
+    & $NewSettingsOption $runDefaultsSection.Body $settingsSilentCheck "Runs installers without their setup windows when the package allows it." $true
+    & $NewSettingsOption $runDefaultsSection.Body $settingsAgreementsCheck "Accepts package and source license terms so a run doesn't stop to ask."
+    & $NewSettingsOption $runDefaultsSection.Body $settingsShortcutCheck "After a run, deletes desktop shortcuts the run created. Shortcuts you already had stay."
+    [void]$settingsLeft.Children.Add($runDefaultsSection.Card)
+
+    $settingsIconCheck = New-Object System.Windows.Controls.CheckBox
+    $settingsIconCheck.Content = "Fetch missing app icons from Google"
+    $settingsIconCheck.IsChecked = [bool]$DownloadIconsCheck.IsChecked
     $settingsUpdateCheck = New-Object System.Windows.Controls.CheckBox
     $settingsUpdateCheck.Content = "Tell me when a newer Wingetter is out"
     $settingsUpdateCheck.IsChecked = [bool]$ui["Settings"].CheckForUpdates
-    $settingsUpdateCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
     $settingsUpdateCheck.ToolTip = "Once a day at startup, Wingetter reads one small file from its GitHub repository and compares versions. Nothing is downloaded or installed."
-    foreach ($check in @($settingsIconCheck, $settingsUpdateCheck, $settingsWatcherCheck, $settingsCorporateCheck, $settingsSilentCheck, $settingsAgreementsCheck, $settingsShortcutCheck)) {
-        [void]$privacyStack.Children.Add($check)
-    }
-    $settingsStatusText = & $NewPageText "Changes are saved to the local Wingetter settings file." 10.5 "SecondaryText"
-    $settingsStatusText.Margin = [System.Windows.Thickness]::new(0, 14, 0, 0)
-    [void]$privacyStack.Children.Add($settingsStatusText)
-    $privacyCard = & $NewPageCard $privacyStack ([System.Windows.Thickness]::new(0))
-    [System.Windows.Controls.Grid]::SetColumn($privacyCard, 1)
-    [void]$settingsGrid.Children.Add($privacyCard)
+    $settingsWatcherCheck = New-Object System.Windows.Controls.CheckBox
+    $settingsWatcherCheck.Content = "Check my apps for updates every day"
+    $settingsWatcherCheck.IsChecked = [bool]$ui["Settings"].UpdateWatcherEnabled
+    $settingsWatcherCheck.ToolTip = "Adds a Windows scheduled task that runs at 9:00 AM, or at your next sign-in if the PC was off. It lists which catalog apps have updates, shows a notification, and saves the result under %APPDATA%\Wingetter\logs\update-checks. It never installs anything and skips metered networks. Turning this off removes the task."
+    $settingsCorporateCheck = New-Object System.Windows.Controls.CheckBox
+    $settingsCorporateCheck.Content = "Enforce trusted source policy"
+    $settingsCorporateCheck.IsChecked = [bool]$CorporateModeCheck.IsChecked
+    $privacySection = & $NewPageSection "Privacy and updates"
+    $privacySection.Card.Margin = [System.Windows.Thickness]::new(0)
+    & $NewSettingsOption $privacySection.Body $settingsIconCheck "Most icons ship with Wingetter. This asks Google's favicon service for the few that don't." $true
+    & $NewSettingsOption $privacySection.Body $settingsUpdateCheck "Once a day at startup, reads one small version file from GitHub. Nothing is downloaded or installed."
+    & $NewSettingsOption $privacySection.Body $settingsWatcherCheck "A scheduled task checks your catalog apps at 9:00 AM and shows a notification. It never installs anything."
+    & $NewSettingsOption $privacySection.Body $settingsCorporateCheck "Refuses any package whose source isn't on your trusted source list."
+    $settingsStatusText = & $NewPageText "Changes are saved to this PC's Wingetter settings as you make them." 11 "SecondaryText"
+    $settingsStatusText.Margin = [System.Windows.Thickness]::new(0, 16, 0, 0)
+    [void]$privacySection.Body.Children.Add($settingsStatusText)
+    [void]$settingsRight.Children.Add($privacySection.Card)
     [void]$settingsPage.Body.Children.Add($settingsGrid)
-    $settingsInfo = New-Object System.Windows.Controls.StackPanel
-    $settingsInfo.Margin = [System.Windows.Thickness]::new(0, 18, 0, 0)
-    [void]$settingsInfo.Children.Add((& $NewPageText "Local state" 14 "PrimaryText" "SemiBold"))
-    [void]$settingsInfo.Children.Add((& $NewPageText "Settings, policies, logs, caches, and reports remain on this workstation unless you explicitly export a file or diagnostics bundle." 11.5 "SecondaryText"))
-    $settingsInfo.Children[1].Margin = [System.Windows.Thickness]::new(0, 5, 0, 0)
-    [void]$settingsPage.Body.Children.Add((& $NewPageCard $settingsInfo))
+    $settingsInfo = & $NewPageSection "Local state" "Settings, policies, logs, caches and reports stay on this PC unless you export a file or a diagnostics bundle."
+    [void]$settingsPage.Body.Children.Add($settingsInfo.Card)
     $ui["PageControls"]["SettingsThemeBtn"] = $settingsThemeBtn
     $ui["PageControls"]["SettingsThemeText"] = $settingsThemeText
     $ui["PageControls"]["SettingsIconCheck"] = $settingsIconCheck
@@ -6606,51 +6881,59 @@ function Show-WinGetInstallerGUI {
     & $RegisterPage "Settings" $settingsPage
 
     # About page
-    $aboutPage = & $NewPageShell "About" "A reviewed, local-first cockpit for curated Windows setup."
+    $aboutPage = & $NewPageShell "About" "What Wingetter is and how it treats your PC."
     $aboutContent = New-Object System.Windows.Controls.StackPanel
-    $aboutBrand = New-Object System.Windows.Controls.StackPanel
+    $aboutBrandRow = New-Object System.Windows.Controls.Grid
+    [void]$aboutBrandRow.ColumnDefinitions.Add((New-Object System.Windows.Controls.ColumnDefinition))
+    $aboutBrandRow.ColumnDefinitions[0].Width = [System.Windows.GridLength]::Auto
+    $aboutTextColumn = New-Object System.Windows.Controls.ColumnDefinition
+    $aboutTextColumn.Width = [System.Windows.GridLength]::new(1, [System.Windows.GridUnitType]::Star)
+    [void]$aboutBrandRow.ColumnDefinitions.Add($aboutTextColumn)
     $aboutMark = New-Object System.Windows.Controls.Border
-    $aboutMark.Width = 58; $aboutMark.Height = 58; $aboutMark.CornerRadius = [System.Windows.CornerRadius]::new(14)
-    & $SetPageResource $aboutMark ([System.Windows.Controls.Border]::BackgroundProperty) "AccentText"
-    $aboutMarkText = & $NewPageText "W" 30 "PrimaryText" "Bold"
+    $aboutMark.Width = 56; $aboutMark.Height = 56; $aboutMark.CornerRadius = [System.Windows.CornerRadius]::new(12)
+    $aboutMark.VerticalAlignment = [System.Windows.VerticalAlignment]::Top
+    & $SetPageResource $aboutMark ([System.Windows.Controls.Border]::BackgroundProperty) "AccentGreenBg"
+    $aboutMarkText = & $NewPageText "W" 28 "" "Bold"
     $aboutMarkText.Foreground = [System.Windows.Media.Brushes]::White
     $aboutMarkText.HorizontalAlignment = [System.Windows.HorizontalAlignment]::Center
     $aboutMarkText.VerticalAlignment = [System.Windows.VerticalAlignment]::Center
     $aboutMark.Child = $aboutMarkText
-    [void]$aboutBrand.Children.Add($aboutMark)
+    [void]$aboutBrandRow.Children.Add($aboutMark)
+    $aboutBrand = New-Object System.Windows.Controls.StackPanel
+    $aboutBrand.Margin = [System.Windows.Thickness]::new(16, 0, 0, 0)
+    [System.Windows.Controls.Grid]::SetColumn($aboutBrand, 1)
     $aboutTitle = & $NewPageText "Wingetter" 24 "PrimaryText" "SemiBold"
-    $aboutTitle.Margin = [System.Windows.Thickness]::new(0, 14, 0, 0)
     [void]$aboutBrand.Children.Add($aboutTitle)
-    [void]$aboutBrand.Children.Add((& $NewPageText "Version v$Script:WingetterVersion" 12 "AccentText" "SemiBold"))
+    $aboutVersion = & $NewPageText "Version $Script:WingetterVersion" 12 "AccentText" "SemiBold"
+    $aboutVersion.Margin = [System.Windows.Thickness]::new(0, 2, 0, 0)
+    [void]$aboutBrand.Children.Add($aboutVersion)
     $aboutCatalogChecked = & $NewPageText (Get-WingetterCatalogCheckedText) 11.5 "SecondaryText"
     $aboutCatalogChecked.Margin = [System.Windows.Thickness]::new(0, 4, 0, 0)
     [void]$aboutBrand.Children.Add($aboutCatalogChecked)
     $ui["PageControls"]["AboutCatalogCheckedText"] = $aboutCatalogChecked
-    $aboutDescription = & $NewPageText "Curated WinGet discovery, reviewed install and update plans, reusable profiles, source policy, offline cache, diagnostics, and exportable local evidence." 12 "SecondaryText"
+    $aboutDescription = & $NewPageText "Wingetter installs and updates Windows apps from a curated WinGet catalog. You see the plan before anything runs, and what it records stays on this PC." 12 "SecondaryText"
     $aboutDescription.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
     [void]$aboutBrand.Children.Add($aboutDescription)
-    [void]$aboutContent.Children.Add((& $NewPageCard $aboutBrand))
-    $aboutMetrics = New-Object System.Windows.Controls.Primitives.UniformGrid
-    $aboutMetrics.Columns = 3; $aboutMetrics.Rows = 1
-    $aboutCatalogMetric = & $NewPageMetric "Catalog" "$($ui["TotalApps"])" "Curated applications"
-    $aboutCategoryMetric = & $NewPageMetric "Categories" "$($Script:SoftwareDatabase.Keys.Count)" "Browseable collections"
-    $aboutGroupMetric = & $NewPageMetric "Starter groups" "$($ui["BuiltInGroups"].Count)" "Reusable package sets"
-    foreach ($metric in @($aboutCatalogMetric, $aboutCategoryMetric, $aboutGroupMetric)) { [void]$aboutMetrics.Children.Add($metric.Card) }
-    $aboutMetrics.Margin = [System.Windows.Thickness]::new(0, 18, 0, 0)
+    [void]$aboutBrandRow.Children.Add($aboutBrand)
+    [void]$aboutContent.Children.Add((& $NewPageCard $aboutBrandRow))
+    $aboutCatalogMetric = & $NewPageMetric "Catalog" "$($ui["TotalApps"])" "Curated apps"
+    $aboutCategoryMetric = & $NewPageMetric "Categories" "$($Script:SoftwareDatabase.Keys.Count)" "Ways to browse them"
+    $aboutGroupMetric = & $NewPageMetric "Starter groups" "$($ui["BuiltInGroups"].Count)" "Ready-made app sets"
+    $aboutMetrics = & $NewPageMetricRow @($aboutCatalogMetric, $aboutCategoryMetric, $aboutGroupMetric)
+    $aboutMetrics.Margin = [System.Windows.Thickness]::new(-5, 16, -5, 0)
     [void]$aboutContent.Children.Add($aboutMetrics)
-    $aboutTrust = New-Object System.Windows.Controls.StackPanel
-    $aboutTrust.Margin = [System.Windows.Thickness]::new(0, 18, 0, 0)
-    [void]$aboutTrust.Children.Add((& $NewPageText "Design principles" 14 "PrimaryText" "SemiBold"))
+    $aboutTrust = & $NewPageSection "How it works"
     foreach ($principle in @(
-        "Review before write: package operations are planned and visible before execution.",
-        "Local by default: settings, logs, caches, and reports stay on the workstation.",
-        "Evidence first: source policy, diagnostics, hashes, and export formats stay inspectable."
+        "Nothing runs until you've seen the plan. Installs, updates and uninstalls each open a review first.",
+        "Settings, logs, caches and reports stay on this PC. There's no telemetry.",
+        "The update notice and icon downloads are optional, and both are listed in Settings.",
+        "Source policies, profile hashes and exports are plain files you can open and check."
     )) {
         $principleText = & $NewPageText $principle 11.5 "SecondaryText"
         $principleText.Margin = [System.Windows.Thickness]::new(0, 8, 0, 0)
-        [void]$aboutTrust.Children.Add($principleText)
+        [void]$aboutTrust.Body.Children.Add($principleText)
     }
-    [void]$aboutContent.Children.Add((& $NewPageCard $aboutTrust))
+    [void]$aboutContent.Children.Add($aboutTrust.Card)
     [void]$aboutPage.Body.Children.Add($aboutContent)
     & $RegisterPage "About" $aboutPage
     $InvokeWorkspaceButton = {
@@ -6664,7 +6947,7 @@ function Show-WinGetInstallerGUI {
         # Profiles table
         $profileRows = New-Object System.Collections.ArrayList
         foreach ($groupName in @($ui["BuiltInGroups"].Keys)) {
-            [void]$profileRows.Add(@($groupName, "Starter group", "$(@($ui["BuiltInGroups"][$groupName]).Count) apps", "Ready"))
+            [void]$profileRows.Add(@($groupName, "Starter group", "$(@($ui["BuiltInGroups"][$groupName]).Count) apps"))
         }
         $savedGroups = $null
         try { $savedGroups = Get-SavedGroups } catch { $savedGroups = $null }
@@ -6674,12 +6957,12 @@ function Show-WinGetInstallerGUI {
                 $savedCount++
                 $savedEntries = @()
                 try { $savedEntries = @(Get-WingetterGroupRecordPackageIds -GroupRecord $property.Value) } catch {}
-                [void]$profileRows.Add(@([string]$property.Name, "Saved profile", "$($savedEntries.Count) apps", "Local"))
+                [void]$profileRows.Add(@([string]$property.Name, "Saved on this PC", "$($savedEntries.Count) apps"))
             }
         }
         $profilesTableHost = $ui["PageControls"]["ProfilesTableHost"]
         $profilesTableHost.Children.Clear()
-        [void]$profilesTableHost.Children.Add((& $NewPageTable @("Profile name", "Type", "Packages", "State") $profileRows.ToArray()))
+        [void]$profilesTableHost.Children.Add((& $NewPageTable @("Profile", "Type", "Apps") $profileRows.ToArray() "No profiles yet. Tick some apps on Explore and choose Save group."))
         $ui["PageControls"]["ProfilesBuiltInValue"].Text = "$($ui["BuiltInGroups"].Count)"
         $ui["PageControls"]["ProfilesSavedValue"].Text = "$savedCount"
 
@@ -6694,18 +6977,24 @@ function Show-WinGetInstallerGUI {
         }
         $updateRows = foreach ($record in $updateRecords) {
             $name = if ($record.Name) { [string]$record.Name } else { [string]$record.PackageId }
-            @($name, [string]$record.InstalledVersion, [string]$record.AvailableVersion, [string]$record.Source, "Review")
+            @($name, [string]$record.InstalledVersion, [string]$record.AvailableVersion, [string]$record.Source)
         }
+        $scanStateText = [string]$ui["InstalledScanState"]
+        $installedEmptyText = switch ($scanStateText) {
+            "Running" { "Looking for installed catalog apps. This list fills in when the scan finishes."; break }
+            "Failed" { "The installed-app scan didn't finish. Run health checks on the Diagnostics page to see why."; break }
+            default { "No catalog apps were found on this PC." }
+        }
+        $updatesEmptyText = if ($installedRecords.Count -eq 0) { $installedEmptyText } else { "Every catalog app on this PC is up to date." }
         $ui["PageControls"]["InstalledTableHost"].Children.Clear()
-        [void]$ui["PageControls"]["InstalledTableHost"].Children.Add((& $NewPageTable @("Name", "Package ID", "Installed", "Source", "Status") $installedRows))
+        [void]$ui["PageControls"]["InstalledTableHost"].Children.Add((& $NewPageTable @("Name", "Package ID", "Installed", "Source", "Status") $installedRows $installedEmptyText))
         $ui["PageControls"]["UpdatesTableHost"].Children.Clear()
-        [void]$ui["PageControls"]["UpdatesTableHost"].Children.Add((& $NewPageTable @("Name", "Installed", "New version", "Source", "Action") $updateRows))
+        [void]$ui["PageControls"]["UpdatesTableHost"].Children.Add((& $NewPageTable @("Name", "Installed", "Available", "Source") $updateRows $updatesEmptyText))
         $ui["PageControls"]["InstalledTotalValue"].Text = "$($installedRecords.Count)"
         $ui["PageControls"]["InstalledUpdatesValue"].Text = "$($updateRecords.Count)"
         $ui["PageControls"]["InstalledSourcesValue"].Text = "$($sourceNames.Count)"
         $ui["PageControls"]["InstalledSelectedValue"].Text = "$($SelectedCount.Text)"
         $ui["PageControls"]["UpdatesAvailableValue"].Text = "$($updateRecords.Count)"
-        $ui["PageControls"]["UpdatesCriticalValue"].Text = "0"
         $ui["PageControls"]["UpdatesCurrentValue"].Text = "$([math]::Max(0, $installedRecords.Count - $updateRecords.Count))"
         $ui["PageControls"]["UpdatesSelectedValue"].Text = "$($SelectedCount.Text)"
 
@@ -6723,7 +7012,7 @@ function Show-WinGetInstallerGUI {
             $state = if ($enabledValue -eq $false) { "Disabled" } else { "Enabled" }
             @([string]$source.Name, $sourceType, $trust, $state)
         }
-        [void]$ui["PageControls"]["PolicySourceTableHost"].Children.Add((& $NewPageTable @("Source name", "Type", "Trust", "State") $policyRows))
+        [void]$ui["PageControls"]["PolicySourceTableHost"].Children.Add((& $NewPageTable @("Source", "Type", "Trust", "State") $policyRows "No sources are listed in the policy yet. Choose Edit sources to add one."))
         $ui["PageControls"]["PolicyTrustedValue"].Text = "$($sourceDefinitions.Count)"
         $ui["PageControls"]["PolicyPrivateValue"].Text = "$privateCount"
         $ui["PageControls"]["PolicyEnforcedValue"].Text = if ([bool]$ui["SourcePolicy"].CorporateMode) { "On" } else { "Off" }
@@ -6731,20 +7020,37 @@ function Show-WinGetInstallerGUI {
             $updatePolicy = Get-WingetterUpdatePolicy
             $ui["PageControls"]["PolicySummaryText"].Text = "Enforcement: $($ui["PageControls"]["PolicyEnforcedValue"].Text)`nMax deferrals: $($updatePolicy.MaxDeferrals)`nMaintenance windows: $(@($updatePolicy.MaintenanceWindows).Count)"
         } catch {
-            $ui["PageControls"]["PolicySummaryText"].Text = "Policy state is unavailable until the local policy file can be read."
+            $ui["PageControls"]["PolicySummaryText"].Text = "The update policy file couldn't be read: $($_.Exception.Message)"
         }
 
         # Diagnostics activity
         $ui["PageControls"]["DiagnosticsActivityHost"].Children.Clear()
         $activityRows = @()
         if ($ui["LastRunReport"]) {
-            $activityRows += @(@("Last package run", "Completed", [string]$ui["LastRunReport"].Path))
+            $activityRows += @(@("Last package run", "Finished", [string]$ui["LastRunReport"].Path))
         } else {
-            $activityRows += @(@("Workspace startup", "Ready", "No package run recorded yet"))
+            $activityRows += @(@("Package runs", "None yet", "Your next run's results show up here"))
         }
-        $scanState = if ($installedRecords.Count -gt 0) { "Completed" } else { "Waiting" }
-        $activityRows += @(@("Installed scan", $scanState, "$($installedRecords.Count) catalog matches"))
+        $scanState = switch ($scanStateText) { "Running" { "Running"; break } "Failed" { "Failed"; break } default { "Done" } }
+        $activityRows += @(@("Installed-app scan", $scanState, "$($installedRecords.Count) catalog apps found"))
         [void]$ui["PageControls"]["DiagnosticsActivityHost"].Children.Add((& $NewPageTable @("Activity", "State", "Detail") $activityRows))
+        try {
+            $systemDrive = [System.IO.DriveInfo]::new([string]$env:SystemDrive)
+            $freeGb = [math]::Floor($systemDrive.AvailableFreeSpace / 1GB)
+            $ui["PageControls"]["DiagnosticsDiskValue"].Text = "$freeGb GB"
+            $ui["PageControls"]["DiagnosticsDiskCaption"].Text = if ($freeGb -lt 10) { "Low on $($env:SystemDrive). Large installers may fail." } else { "Free on $($env:SystemDrive)" }
+        } catch {
+            $ui["PageControls"]["DiagnosticsDiskValue"].Text = "Unknown"
+            $ui["PageControls"]["DiagnosticsDiskCaption"].Text = "Couldn't read $($env:SystemDrive): $($_.Exception.Message)"
+        }
+        $currentPrincipal = [System.Security.Principal.WindowsPrincipal]::new([System.Security.Principal.WindowsIdentity]::GetCurrent())
+        if ($currentPrincipal.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            $ui["PageControls"]["DiagnosticsPermissionValue"].Text = "Administrator"
+            $ui["PageControls"]["DiagnosticsPermissionCaption"].Text = "Running elevated"
+        } else {
+            $ui["PageControls"]["DiagnosticsPermissionValue"].Text = "Standard"
+            $ui["PageControls"]["DiagnosticsPermissionCaption"].Text = "Machine-wide installers ask for approval"
+        }
         $readinessText = [string]$WinGetStatus.Text
         if ([string]::IsNullOrWhiteSpace($readinessText)) { $readinessText = "Checking" }
         $ui["PageControls"]["DiagnosticsWinGetValue"].Text = $readinessText
@@ -6759,18 +7065,23 @@ function Show-WinGetInstallerGUI {
             $ui["ActivePage"] = "Explore"
             $ui["PageControls"].Remove("QueueCount")
             $ui["PageControls"].Remove("QueueRunBtn")
-            & $ApplyTheme
+            & $UpdateNavState
             return
         }
         $UtilityPageContent.Children.Clear()
         [void]$UtilityPageContent.Children.Add($ui["PageViews"][$Name])
         $UtilityPageHost.Visibility = [System.Windows.Visibility]::Visible
+        if (-not $SmokeTest -and [System.Windows.SystemParameters]::ClientAreaAnimation) {
+            $pageFade = [System.Windows.Media.Animation.DoubleAnimation]::new(0.0, 1.0, [System.Windows.Duration]::new([TimeSpan]::FromMilliseconds(160)))
+            $pageFade.EasingFunction = [System.Windows.Media.Animation.CubicEase]@{ EasingMode = [System.Windows.Media.Animation.EasingMode]::EaseOut }
+            $UtilityPageContent.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $pageFade)
+        }
         $ui["ActivePage"] = $Name
         $page = $ui["PageControls"][$Name]
         $ui["PageControls"]["QueueCount"] = $page.QueueCount
         $ui["PageControls"]["QueueRunBtn"] = $page.QueueRunBtn
         & $RefreshWorkspacePages
-        & $ApplyTheme
+        & $UpdateNavState
         & $UpdateSelectedCount
     }
     $NavExploreBtn.Tag = "Explore"
@@ -6805,7 +7116,14 @@ function Show-WinGetInstallerGUI {
     }.GetNewClosure())
     $updatesPolicyBtn.Add_Click({ & $InvokeWorkspaceButton $UpdatePolicyBtn }.GetNewClosure())
     $updatesRunBtn.Add_Click({
-        if ($ui["InstalledIds"].Count -eq 0) { return }
+        $updatesStatus = $ui["PageControls"]["UpdatesStatusText"]
+        $pendingUpdates = @($ui["InstalledIds"].Values | Where-Object { [bool]$_.IsUpdateAvailable }).Count
+        if ($pendingUpdates -eq 0) {
+            $updatesStatus.Text = if ($ui["InstalledIds"].Count -eq 0) { "There's nothing to review until the installed-app scan finds catalog apps." } else { "There are no updates to review right now." }
+            $updatesStatus.Visibility = [System.Windows.Visibility]::Visible
+            return
+        }
+        $updatesStatus.Visibility = [System.Windows.Visibility]::Collapsed
         & $ShowWorkspacePage "Explore"
         $ui["UpdateOnlyMode"] = $true
         $ui["ActivePage"] = "Updates"
@@ -6818,14 +7136,34 @@ function Show-WinGetInstallerGUI {
     $diagnosticsRunBtn.Add_Click({
         try {
             $readiness = Get-WinGetClientReadiness
+            & $RefreshWorkspacePages
             if ($readiness -and $readiness.Summary) { $ui["PageControls"]["DiagnosticsWinGetValue"].Text = [string]$readiness.Summary }
-            $ui["PageControls"]["SettingsStatusText"].Text = "Health checks refreshed at $((Get-Date).ToString('HH:mm'))."
+            $ui["PageControls"]["DiagnosticsStatusText"].Text = "Checked again at $((Get-Date).ToString('h:mm tt'))."
         } catch {
-            $ui["PageControls"]["SettingsStatusText"].Text = "Health checks could not complete: $($_.Exception.Message)"
+            $ui["PageControls"]["DiagnosticsStatusText"].Text = "The health checks couldn't finish: $($_.Exception.Message)"
         }
-        & $RefreshWorkspacePages
     }.GetNewClosure())
-    $settingsThemeBtn.Add_Click({ & $InvokeWorkspaceButton $ModeBtn; $ui["PageControls"]["SettingsThemeText"].Text = if ($ui["IsDark"]) { "Dark workspace" } else { "Light workspace" } }.GetNewClosure())
+    $settingsThemeBtn.Add_Click({ & $InvokeWorkspaceButton $ModeBtn }.GetNewClosure())
+    $diagnosticsLogsBtn.Add_Click({
+        try {
+            $logsPath = Join-Path (Get-WingetterAppDataPath) "logs"
+            if (!(Test-Path -LiteralPath $logsPath)) { New-Item -ItemType Directory -Path $logsPath -Force | Out-Null }
+            Start-Process -FilePath "explorer.exe" -ArgumentList "`"$logsPath`""
+            $ui["PageControls"]["DiagnosticsStatusText"].Text = "Opened $logsPath"
+        } catch {
+            $ui["PageControls"]["DiagnosticsStatusText"].Text = "Couldn't open the logs folder: $($_.Exception.Message)"
+        }
+    }.GetNewClosure())
+    $diagnosticsSourceReportBtn.Add_Click({ & $InvokeWorkspaceButton $ExportSourcesBtn }.GetNewClosure())
+    $diagnosticsSettingsFolderBtn.Add_Click({
+        try {
+            $settingsFolder = Get-WingetterAppDataPath
+            Start-Process -FilePath "explorer.exe" -ArgumentList "`"$settingsFolder`""
+            $ui["PageControls"]["DiagnosticsStatusText"].Text = "Opened $settingsFolder"
+        } catch {
+            $ui["PageControls"]["DiagnosticsStatusText"].Text = "Couldn't open the settings folder: $($_.Exception.Message)"
+        }
+    }.GetNewClosure())
     $settingsIconCheck.Add_Click({ $DownloadIconsCheck.IsChecked = $settingsIconCheck.IsChecked; & $InvokeWorkspaceButton $DownloadIconsCheck }.GetNewClosure())
     $settingsUpdateCheck.Add_Click({
         try {
@@ -6897,7 +7235,11 @@ function Show-WinGetInstallerGUI {
             return
         }
         if ($ui["InstalledIds"].Count -eq 0) {
-            [System.Windows.MessageBox]::Show("Wingetter has not detected any installed apps from its catalog yet. Please wait for the background scan to finish and try again.", "Updates Not Ready", "OK", "Information")
+            $ProgressText.Text = if ([string]$ui["InstalledScanState"] -eq "Running") {
+                "Still looking for installed catalog apps. Try again when the scan finishes."
+            } else {
+                "No installed catalog apps were found, so there's nothing to update yet."
+            }
             return
         }
         & $EnterUpdateView
@@ -7325,6 +7667,26 @@ function Show-WinGetInstallerGUI {
         Test-WingetterUiSmokeBaseline -Ui $ui -Window $Window -Controls $ui["SmokeControls"]
         Save-WingetterUiSmokeScreenshot -Ui $ui -Window $Window -Name "02-light-main.png" -Element $Window
 
+        # The same workspace pages in the light theme.
+        foreach ($pageCapture in @(
+            @{ Button = $NavInstalledBtn; Name = "21-light-installed-page.png" },
+            @{ Button = $NavUpdatesBtn; Name = "22-light-updates-page.png" },
+            @{ Button = $NavProfilesBtn; Name = "23-light-profiles-page.png" },
+            @{ Button = $NavPolicyBtn; Name = "24-light-policy-page.png" },
+            @{ Button = $NavDiagnosticsBtn; Name = "25-light-diagnostics-page.png" },
+            @{ Button = $NavSettingsBtn; Name = "26-light-settings-page.png" },
+            @{ Button = $NavAboutBtn; Name = "27-light-about-page.png" }
+        )) {
+            Invoke-WingetterUiSmokeButtonClick -Ui $ui -Button $pageCapture.Button
+            [void]$Window.Dispatcher.Invoke([System.Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+            $Window.UpdateLayout()
+            Save-WingetterUiSmokeScreenshot -Ui $ui -Window $Window -Name $pageCapture.Name -Element $Window
+        }
+        Invoke-WingetterUiSmokeButtonClick -Ui $ui -Button $NavExploreBtn
+        [void]$Window.Dispatcher.Invoke([System.Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+        $Window.UpdateLayout()
+
+
         $SearchBox.Text = "__wingetter_no_smoke_match__"
         [void]$Window.Dispatcher.Invoke([System.Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
         $Window.UpdateLayout()
@@ -7719,8 +8081,8 @@ function Show-WinGetInstallerGUI {
         if ([string]$ui["SmokeUninstallSummary"] -notlike "1 runnable, 1 skipped, *") {
             Add-WingetterUiSmokeFailure -Ui $ui -Message "The uninstall plan should have 1 runnable and 1 skipped row; it showed '$($ui["SmokeUninstallSummary"])'."
         }
-        if ([string]$ui["SmokeUninstallTexts"] -notmatch 'Ready to uninstall\.' -or [string]$ui["SmokeUninstallTexts"] -notmatch 'NOT_INSTALLED') {
-            Add-WingetterUiSmokeFailure -Ui $ui -Message "The uninstall plan should mark Chrome ready to uninstall and Brave NOT_INSTALLED."
+        if ([string]$ui["SmokeUninstallTexts"] -notmatch 'Will uninstall' -or [string]$ui["SmokeUninstallTexts"] -notmatch 'Not installed') {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "The uninstall plan should mark Chrome 'Will uninstall' and Brave 'Not installed'."
         }
         if ([bool]$ui["OperationRunning"]) {
             Add-WingetterUiSmokeFailure -Ui $ui -Message "Cancelling the uninstall review still started a run."

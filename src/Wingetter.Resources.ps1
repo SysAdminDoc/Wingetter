@@ -13,11 +13,11 @@ $Script:WingetterStrings = @{
     SearchA11yName       = "Search apps by name, package ID, category, group, source, or state"
     ClearSearchA11y      = "Clear search filter"
 
-    InstallSelected      = "Install Selected"
-    UpdateSelected       = "Update Selected"
-    SelectVisible        = "Select Visible"
-    ClearVisible         = "Clear Visible"
-    BackToBrowse         = "Back to Browse"
+    InstallSelected      = "Install selected"
+    UpdateSelected       = "Update selected"
+    SelectVisible        = "Select visible"
+    ClearVisible         = "Clear visible"
+    BackToBrowse         = "Back to browse"
 
     ProgressDefault      = "Choose apps to install or load a saved group to get started."
     ProgressRepairStart  = "Repairing WinGet/App Installer..."
@@ -34,23 +34,22 @@ $Script:WingetterStrings = @{
     ProgressApplied      = "Applied '{0}' and selected {1} of {2} apps."
     ProgressSaved        = "Saved '{0}' with {1} selected apps."
     ProgressDeleted      = "Deleted '{0}'."
-    ProgressDeleteCancel = "Delete cancelled."
 
     EmptySearchTitle     = "No apps match your search"
     EmptySearchText      = "Try a different keyword, category name, package ID, source, or state."
     EmptyUpdateTitle     = "No installed apps with updates"
     EmptyUpdateText      = "All detected apps appear to be current. Re-scan or go back to browse."
 
-    DialogSaveTitle      = "Save Package Group"
-    DialogPlanTitle      = "Preflight run plan"
-    DialogGalleryTitle   = "Profile Gallery"
-    DialogPolicyTitle    = "Scheduled Update Policy"
-    DialogSourceTitle    = "Corporate Source Policy"
+    DialogSaveTitle      = "Save package group"
+    DialogPlanTitle      = "Review the run plan"
+    DialogGalleryTitle   = "Profile gallery"
+    DialogPolicyTitle    = "Scheduled update policy"
+    DialogSourceTitle    = "Corporate source policy"
 
     ToastComplete        = "Wingetter Complete"
     ToastUpdateCheck     = "Wingetter Update Check"
 
-    TipShiftClick        = "Tip: Shift+Click selects a range."
+    BrowseHint           = "Click an app for its source and installer details. Shift+click ticks a range."
     UpdateReviewHint     = "Review mode shows only apps already detected on this PC."
 }
 

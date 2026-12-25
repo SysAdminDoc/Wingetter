@@ -54,10 +54,28 @@ function Save-GroupToFile {
 }
 
 function Remove-GroupFromFile {
+    # Returns the removed record so the caller can offer an undo.
     param([string]$Name)
     $groups = Get-SavedGroups
     $ht = @{}
-    foreach ($prop in $groups.PSObject.Properties) { if ($prop.Name -ne $Name) { $ht[$prop.Name] = $prop.Value } }
+    $removed = $null
+    foreach ($prop in $groups.PSObject.Properties) {
+        if ($prop.Name -ne $Name) { $ht[$prop.Name] = $prop.Value } else { $removed = $prop.Value }
+    }
+    Save-WingetterGroupsFile -Groups $ht
+    return $removed
+}
+
+function Restore-GroupToFile {
+    # Puts a record returned by Remove-GroupFromFile back exactly as it was.
+    param(
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][object]$Record
+    )
+    $groups = Get-SavedGroups
+    $ht = @{}
+    foreach ($prop in $groups.PSObject.Properties) { $ht[$prop.Name] = $prop.Value }
+    $ht[$Name] = $Record
     Save-WingetterGroupsFile -Groups $ht
 }
 

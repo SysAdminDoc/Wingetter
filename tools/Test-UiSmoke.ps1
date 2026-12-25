@@ -169,7 +169,14 @@ if ($failures.Count -eq 0) {
                 "17-skip-package.png",
                 "18-update-notice.png",
                 "19-compare-profile.png",
-                "20-uninstall-plan.png"
+                "20-uninstall-plan.png",
+                "21-light-installed-page.png",
+                "22-light-updates-page.png",
+                "23-light-profiles-page.png",
+                "24-light-policy-page.png",
+                "25-light-diagnostics-page.png",
+                "26-light-settings-page.png",
+                "27-light-about-page.png"
             )) {
                 $expectedPath = Join-Path $OutputPath $requiredName
                 if ($screenshots -notcontains $expectedPath) {

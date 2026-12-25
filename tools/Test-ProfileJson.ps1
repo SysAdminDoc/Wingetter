@@ -596,6 +596,25 @@ $vlcDrift = $drifts | Where-Object { $_.PackageId -eq "VideoLAN.VLC" }
 if ($chromeDrift.Drift -ne "VersionChanged") { Add-Failure "Chrome should show VersionChanged drift." }
 if ($vlcDrift.Drift -ne "Missing") { Add-Failure "VLC should show Missing drift." }
 
+# Deleting a saved group hands back its record, and restoring it puts the group back unchanged.
+$previousGroupsFile = $Script:GroupsFile
+$Script:GroupsFile = Join-Path $env:TEMP ("wingetter-groups-undo-" + [System.Guid]::NewGuid().ToString("N") + ".json")
+try {
+    Save-GroupToFile -Name "Keep" -PackageIds @("Google.Chrome")
+    Save-GroupToFile -Name "Undo Me" -PackageIds @("VideoLAN.VLC", "7zip.7zip")
+    $removedRecord = Remove-GroupFromFile -Name "Undo Me"
+    if (@(Get-SavedGroups).PSObject.Properties.Name -contains "Undo Me") { Add-Failure "Remove-GroupFromFile left the group in the file." }
+    if ($null -eq $removedRecord) { Add-Failure "Remove-GroupFromFile didn't return the removed record." }
+    Restore-GroupToFile -Name "Undo Me" -Record $removedRecord
+    $restoredGroups = Get-SavedGroups
+    $restoredIds = @(Get-WingetterGroupRecordPackageIds -GroupRecord $restoredGroups."Undo Me")
+    if (($restoredIds -join ",") -ne "VideoLAN.VLC,7zip.7zip") { Add-Failure "Restored group has '$($restoredIds -join ",")' instead of VideoLAN.VLC,7zip.7zip." }
+    if (@(Get-WingetterGroupRecordPackageIds -GroupRecord $restoredGroups."Keep") -notcontains "Google.Chrome") { Add-Failure "Restoring a group changed another saved group." }
+} finally {
+    Remove-Item -LiteralPath $Script:GroupsFile -Force -ErrorAction SilentlyContinue
+    $Script:GroupsFile = $previousGroupsFile
+}
+
 if ($failures.Count -gt 0) {
     Write-Host "Profile JSON validation failed:" -ForegroundColor Red
     foreach ($failure in $failures) {
