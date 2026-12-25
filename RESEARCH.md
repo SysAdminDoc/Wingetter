@@ -157,18 +157,14 @@ Top opportunities, in priority order:
   - `Get-WingetterSelfUpdateStatus` (`src\Wingetter.App.ps1`), called only by the diagnostics bundle
 
   Wire each one in or delete it. Unused code with passing tests reads as shipped features.
-- **Size:** `src\Wingetter.Ui.ps1` is 7,134 lines. New work should keep logic in the modules with thin WPF handlers.
-- **Catalog list:** rows are `Border`/`Grid` children of a plain `StackPanel` per category. Microsoft Learn says virtualization is lost when "item containers are added directly to the ItemsControl", which bears on the first-key search item.
-- **Settings:** `New-WingetterDefaultSettings` keeps the icon mode, the icon cache age, the window bounds and the update sort. The run options (`SilentCheck`, `AcceptCheck`, `IncludePinnedCheck`) reset on every launch.
-- **Accessibility:** the XAML has 20 `AutomationProperties.Name` attributes, generated rows get names in code, and `tools\Test-VisualAccessibility.ps1` enforces them. There is no live region, so a screen reader isn't told when the status or progress text changes. WPF has supported `AutomationProperties.LiveSetting` since .NET Framework 4.7.1. Nothing reads `SystemParameters.HighContrast`, and the XAML sets 61 colors as literals.
-- **Tests:** `tools\Invoke-Validation.ps1` runs 20 checks, the catalog ID check among them. Gaps:
+- **Size:** `src\Wingetter.Ui.ps1` is 7,780 lines. New work should keep logic in the modules with thin WPF handlers.
+- **Catalog list:** rows are `Border`/`Grid` children of a plain `StackPanel` per category. Microsoft Learn says virtualization is lost when "item containers are added directly to the ItemsControl". Search keeps the panels and moves only the rows that are out of rank order, which brought the first key of a broad search from 1,823 ms to 248 ms in the UI smoke.
+- **Settings:** `New-WingetterDefaultSettings` keeps the icon download choice, the icon cache age, the window bounds, the update sort and the run options (`RunSilent`, `RunAcceptAgreements`, `RunIncludePinned`, `RemoveNewDesktopShortcuts`).
+- **Accessibility:** the XAML has 20 `AutomationProperties.Name` attributes, generated rows get names in code, and `tools\Test-VisualAccessibility.ps1` enforces them. Status and progress text changes are announced through `AutomationProperties.LiveSetting`. Nothing reads `SystemParameters.HighContrast`, and the XAML sets 61 colors as literals.
+- **Tests:** `tools\Invoke-Validation.ps1` runs 21 checks, the catalog ID check and a PowerShell 7 run of the UI smoke among them. Gaps:
   - no test passes an exported import file to winget or its schema
-  - nothing runs under PowerShell 7
   - the self-update status is never exercised against the real manifest
-- **Docs and repo:**
-  - README "Contributing" still describes `@{ Name; WingetId; Icon = "${f}domain" }` entries. The catalog is JSON.
-  - `work\` holds 52 tracked files, about 10 MB of design mockups and old smoke screenshots. Nothing in `README.md`, `src\` or `tools\` refers to them, and the UI smoke writes to the temp folder.
-- **i18n:** `src\Wingetter.Ui.ps1` has 6 `Get-WingetterString` calls, so translation stays impractical until strings are extracted. Parsed winget calls ask for English output on 1.30 and later.
+- **i18n:** `src\Wingetter.Ui.ps1` has 8 `Get-WingetterString` calls, so translation stays impractical until strings are extracted. Parsed winget calls ask for English output on 1.30 and later.
 - **Deliberately not planned:**
   - A plugin API. The catalog JSON, groups and the profile gallery are the extension points.
   - Mobile. This is a Windows desktop tool.
