@@ -1204,6 +1204,162 @@ function Register-WingetterLiveRegion {
     return $true
 }
 
+# Builds the "Compare with this PC" window for a compliance report and returns
+# it without showing it, so the UI smoke can check it. After it closes,
+# Window.Tag is "SelectMissing" when the user asked for the missing apps.
+function New-WingetterComplianceWindow {
+    param(
+        [object]$Report,
+        [System.Windows.Window]$Owner = $null,
+        [bool]$IsDark = $true,
+        [string]$ScanNote = ""
+    )
+
+    $bc = [System.Windows.Media.BrushConverter]::new()
+    $winBg     = if ($IsDark) { "#080b14" } else { "#f1f4fa" }
+    $titleFg   = if ($IsDark) { "#f1f4fb" } else { "#17243a" }
+    $subtleFg  = if ($IsDark) { "#aebbd0" } else { "#50637a" }
+    $warnFg    = if ($IsDark) { "#ffbf69" } else { "#8a5a12" }
+    $scrollBg  = if ($IsDark) { "#0e1526" } else { "#ffffff" }
+    $headFg    = if ($IsDark) { "#9db5ff" } else { "#314aa8" }
+    $nameFg    = if ($IsDark) { "#f1f4fb" } else { "#17243a" }
+    $btnRunBg  = if ($IsDark) { "#4c63d2" } else { "#3f57c5" }
+    $btnCloseBg = if ($IsDark) { "#151f35" } else { "#f5f7fc" }
+    $btnCloseFg = if ($IsDark) { "#e4eaf6" } else { "#22364d" }
+    $btnCloseBd = if ($IsDark) { "#52688b" } else { "#8fa0b8" }
+
+    $window = New-Object System.Windows.Window
+    $window.Title = "Compare with this PC"
+    $window.Width = 760
+    $window.Height = 560
+    $window.MinWidth = 620
+    $window.MinHeight = 400
+    $window.WindowStartupLocation = [System.Windows.WindowStartupLocation]::CenterScreen
+    $window.Background = $bc.ConvertFromString($winBg)
+    if ($Owner) {
+        $window.Owner = $Owner
+        $window.WindowStartupLocation = [System.Windows.WindowStartupLocation]::CenterOwner
+    }
+
+    $root = New-Object System.Windows.Controls.DockPanel
+    $root.Margin = [System.Windows.Thickness]::new(18)
+    $window.Content = $root
+
+    $header = New-Object System.Windows.Controls.StackPanel
+    $header.Margin = [System.Windows.Thickness]::new(0, 0, 0, 12)
+    [System.Windows.Controls.DockPanel]::SetDock($header, [System.Windows.Controls.Dock]::Top)
+    [void]$root.Children.Add($header)
+
+    $title = New-Object System.Windows.Controls.TextBlock
+    $title.Text = "'$($Report.ProfileName)' on this PC"
+    $title.FontSize = 20
+    $title.FontWeight = [System.Windows.FontWeights]::SemiBold
+    $title.TextWrapping = [System.Windows.TextWrapping]::Wrap
+    $title.Foreground = $bc.ConvertFromString($titleFg)
+    [void]$header.Children.Add($title)
+
+    $summaryText = New-Object System.Windows.Controls.TextBlock
+    $summaryText.Margin = [System.Windows.Thickness]::new(0, 6, 0, 0)
+    $summaryText.FontSize = 12
+    $summaryText.TextWrapping = [System.Windows.TextWrapping]::Wrap
+    $summaryText.Foreground = $bc.ConvertFromString($subtleFg)
+    $summaryText.Text = Get-WingetterComplianceSummaryText -Report $Report
+    $summaryText.Name = "ComplianceSummaryText"
+    [void]$header.Children.Add($summaryText)
+
+    if (![string]::IsNullOrWhiteSpace($ScanNote)) {
+        $noteText = New-Object System.Windows.Controls.TextBlock
+        $noteText.Margin = [System.Windows.Thickness]::new(0, 6, 0, 0)
+        $noteText.FontSize = 12
+        $noteText.TextWrapping = [System.Windows.TextWrapping]::Wrap
+        $noteText.Foreground = $bc.ConvertFromString($warnFg)
+        $noteText.Text = $ScanNote
+        [void]$header.Children.Add($noteText)
+    }
+
+    $missingCount = [int]$Report.Summary.Missing
+    $buttonBar = New-Object System.Windows.Controls.StackPanel
+    $buttonBar.Orientation = [System.Windows.Controls.Orientation]::Horizontal
+    $buttonBar.HorizontalAlignment = [System.Windows.HorizontalAlignment]::Right
+    $buttonBar.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
+    [System.Windows.Controls.DockPanel]::SetDock($buttonBar, [System.Windows.Controls.Dock]::Bottom)
+    [void]$root.Children.Add($buttonBar)
+
+    $selectButton = New-Object System.Windows.Controls.Button
+    $selectButton.Content = "Select missing ($missingCount)"
+    $selectButton.Name = "ComplianceSelectMissingBtn"
+    $selectButton.ToolTip = "Tick only the missing apps in the catalog. Nothing runs until you review and install."
+    $selectButton.Padding = [System.Windows.Thickness]::new(16, 8, 16, 8)
+    $selectButton.Margin = [System.Windows.Thickness]::new(0, 0, 8, 0)
+    $selectButton.IsDefault = ($missingCount -gt 0)
+    $selectButton.IsEnabled = ($missingCount -gt 0)
+    $selectButton.Background = $bc.ConvertFromString($btnRunBg)
+    $selectButton.Foreground = [System.Windows.Media.Brushes]::White
+    $selectButton.BorderThickness = [System.Windows.Thickness]::new(0)
+    $selectButton.Cursor = [System.Windows.Input.Cursors]::Hand
+    [void]$buttonBar.Children.Add($selectButton)
+
+    $closeButton = New-Object System.Windows.Controls.Button
+    $closeButton.Content = "Close"
+    $closeButton.Padding = [System.Windows.Thickness]::new(16, 8, 16, 8)
+    $closeButton.IsCancel = $true
+    $closeButton.Background = $bc.ConvertFromString($btnCloseBg)
+    $closeButton.Foreground = $bc.ConvertFromString($btnCloseFg)
+    $closeButton.BorderBrush = $bc.ConvertFromString($btnCloseBd)
+    $closeButton.BorderThickness = [System.Windows.Thickness]::new(1)
+    $closeButton.Cursor = [System.Windows.Input.Cursors]::Hand
+    [void]$buttonBar.Children.Add($closeButton)
+
+    $scroll = New-Object System.Windows.Controls.ScrollViewer
+    $scroll.VerticalScrollBarVisibility = [System.Windows.Controls.ScrollBarVisibility]::Auto
+    $scroll.Background = $bc.ConvertFromString($scrollBg)
+    $scroll.Padding = [System.Windows.Thickness]::new(12, 8, 12, 8)
+    [void]$root.Children.Add($scroll)
+    $list = New-Object System.Windows.Controls.StackPanel
+    $scroll.Content = $list
+
+    # Missing first, since that's the question this window answers.
+    foreach ($section in @(
+        @("Missing", "Missing"),
+        @("UpdateAvailable", "Update available"),
+        @("Pinned", "Pinned, update waiting"),
+        @("SourceBlocked", "Blocked by source policy"),
+        @("Unresolved", "Unresolved"),
+        @("Current", "Current")
+    )) {
+        $rows = @($Report.Packages | Where-Object { [string]$_.State -eq $section[0] })
+        if ($rows.Count -eq 0) { continue }
+        $sectionHead = New-Object System.Windows.Controls.TextBlock
+        $sectionHead.Text = "$($section[1]) ($($rows.Count))"
+        $sectionHead.FontSize = 13
+        $sectionHead.FontWeight = [System.Windows.FontWeights]::SemiBold
+        $sectionHead.Foreground = $bc.ConvertFromString($headFg)
+        $sectionHead.Margin = [System.Windows.Thickness]::new(0, 8, 0, 4)
+        [void]$list.Children.Add($sectionHead)
+        foreach ($row in $rows) {
+            $versionText = if ($row.InstalledVersion -and $row.AvailableVersion) { "  $($row.InstalledVersion) to $($row.AvailableVersion)" } elseif ($row.InstalledVersion) { "  $($row.InstalledVersion)" } else { "" }
+            $rowText = New-Object System.Windows.Controls.TextBlock
+            $rowText.Text = "$($row.Name)  ($($row.PackageId))$versionText"
+            $rowText.FontSize = 12
+            $rowText.TextWrapping = [System.Windows.TextWrapping]::Wrap
+            $rowText.Foreground = $bc.ConvertFromString($nameFg)
+            $rowText.Margin = [System.Windows.Thickness]::new(12, 2, 0, 2)
+            [void]$list.Children.Add($rowText)
+        }
+    }
+
+    $selectButton.Add_Click({
+        $window.Tag = "SelectMissing"
+        $window.Close()
+    }.GetNewClosure())
+
+    [PSCustomObject]@{
+        Window       = $window
+        SummaryText  = $summaryText
+        SelectButton = $selectButton
+    }
+}
+
 function Show-WingetterRunPlanDialog {
     param(
         [object]$RunPlan,
@@ -1767,6 +1923,7 @@ function Show-WinGetInstallerGUI {
         SmokeTest     = [bool]$SmokeTest
         SmokeOutputPath = $SmokeOutputPath
         SmokeFailures = [System.Collections.Generic.List[string]]::new()
+        InstalledScanState = "Running"
         SmokeScreenshots = [System.Collections.Generic.List[string]]::new()
         SmokeStep = "not started"
         Elements      = @{
@@ -2248,6 +2405,7 @@ function Show-WinGetInstallerGUI {
                         <Button x:Name="DeselectAllBtn" Style="{StaticResource ToolBtn}" Content="Clear Visible" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand"/>
                         <ComboBox x:Name="GroupCombo" Width="220" FontSize="11.5" Margin="0,0,8,0" VerticalAlignment="Center" AutomationProperties.Name="Saved package groups"/>
                         <Button x:Name="LoadGroupBtn" Style="{StaticResource ToolBtn}" Content="Apply Group" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand"/>
+                        <Button x:Name="CompareGroupBtn" Style="{StaticResource ToolBtn}" Content="Compare with this PC" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" ToolTip="Show which apps in the chosen group are missing, current or waiting for an update here"/>
                         <Button x:Name="SaveGroupBtn" Style="{StaticResource ToolBtn}" Content="Save Group" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand"/>
                         <Button x:Name="DeleteGroupBtn" Style="{StaticResource ToolBtn}" Content="Delete" Margin="0,0,12,0" FontSize="11.5" Cursor="Hand" ToolTip="Delete the selected saved group"/>
                         <Border x:Name="Divider1" Background="{DynamicResource DividerBrush}" Width="1" Margin="0,2,12,2"/>
@@ -2570,6 +2728,7 @@ function Show-WinGetInstallerGUI {
     $InstallWinGetBtn = $Window.FindName("InstallWinGetBtn")
     $GroupCombo       = $Window.FindName("GroupCombo")
     $LoadGroupBtn     = $Window.FindName("LoadGroupBtn")
+    $CompareGroupBtn  = $Window.FindName("CompareGroupBtn")
     $SaveGroupBtn     = $Window.FindName("SaveGroupBtn")
     $DeleteGroupBtn   = $Window.FindName("DeleteGroupBtn")
     $SilentCheck      = $Window.FindName("SilentCheck")
@@ -2780,7 +2939,7 @@ function Show-WinGetInstallerGUI {
     $CorporateModeCheck.IsChecked = [bool]$ui["SourcePolicy"].CorporateMode
     $PrivateIconModeCheck.IsChecked = [bool]$ui["PrivateIconMode"]
 
-    foreach ($btn in @($SelectAllBtn, $DeselectAllBtn, $CopyCommandBtn, $ExportBtn, $ExportSourcesBtn, $EditSourcePolicyBtn, $DiagnosticsBtn, $UpdatePolicyBtn, $DownloadCacheBtn, $ImportBtn, $GalleryBtn, $InstallWinGetBtn, $ExportReportBtn, $RetryFailedBtn, $CancelBtn, $SkipPackageBtn,$LoadGroupBtn, $SaveGroupBtn, $DeleteGroupBtn, $ClearSelectionBtn, $PackageDetailsCloseBtn, $ui["PinPackageBtn"], $ui["PinBlockingBtn"], $ui["PinInstalledBtn"], $ui["RemovePinBtn"])) {
+    foreach ($btn in @($SelectAllBtn, $DeselectAllBtn, $CopyCommandBtn, $ExportBtn, $ExportSourcesBtn, $EditSourcePolicyBtn, $DiagnosticsBtn, $UpdatePolicyBtn, $DownloadCacheBtn, $ImportBtn, $GalleryBtn, $InstallWinGetBtn, $ExportReportBtn, $RetryFailedBtn, $CancelBtn, $SkipPackageBtn, $LoadGroupBtn, $CompareGroupBtn, $SaveGroupBtn, $DeleteGroupBtn, $ClearSelectionBtn, $PackageDetailsCloseBtn, $ui["PinPackageBtn"], $ui["PinBlockingBtn"], $ui["PinInstalledBtn"], $ui["RemovePinBtn"])) {
         [void]$ui["Elements"]["SecButtons"].Add($btn)
     }
     foreach ($chk in @($SilentCheck, $AcceptCheck, $IncludePinnedCheck, $PrivateIconModeCheck, $CorporateModeCheck)) {
@@ -2813,6 +2972,7 @@ function Show-WinGetInstallerGUI {
         $hasGroup = ($null -ne $selected) -and ($null -ne $selected.Tag)
         $isUserGroup = $hasGroup -and ($selected.Tag["Type"] -eq "user")
         $LoadGroupBtn.IsEnabled = $hasGroup
+        $CompareGroupBtn.IsEnabled = $hasGroup
         $DeleteGroupBtn.IsEnabled = $isUserGroup
     }
     $UpdateCardLayout = {
@@ -4343,22 +4503,83 @@ function Show-WinGetInstallerGUI {
         return $loaded
     }
 
-    $LoadGroupBtn.Add_Click({
+    # The package entries of the group chosen in the combo box, or $null.
+    $GetChosenGroupEntries = {
+        $selected = $GroupCombo.SelectedItem
+        if ($null -eq $selected -or $null -eq $selected.Tag) { return $null }
+        $gName = $selected.Tag["Name"]
+        $entries = if ($selected.Tag["Type"] -eq "builtin") {
+            ConvertTo-WingetterGroupPackageEntries -PackageIds ([string[]]$ui["BuiltInGroups"][$gName])
+        } else {
+            $saved = Get-SavedGroups
+            Get-WingetterGroupRecordPackageEntries -GroupRecord $saved.$gName
+        }
+        [PSCustomObject]@{ Name = [string]$gName; Entries = @($entries) }
+    }
+
+    # Compares a package list with the installed scan already in memory. It runs
+    # no winget command and changes nothing; "Select missing" only ticks rows.
+    $ShowGroupComparison = {
+        param([string]$GroupName, [object[]]$Entries)
+
+        $catalogNames = @{}
+        foreach ($category in @($Script:SoftwareDatabase.Keys)) {
+            foreach ($app in @($Script:SoftwareDatabase[$category])) { $catalogNames[[string]$app.WingetId] = [string]$app.Name }
+        }
+        $desired = foreach ($entry in @($Entries)) {
+            $id = [string]$entry.PackageIdentifier
+            $entryName = [string](Get-WingetterObjectPropertyValue -InputObject $entry -PropertyName "Name")
+            [PSCustomObject]@{
+                WingetId   = $id
+                Name       = if ($entryName) { $entryName } elseif ($catalogNames.ContainsKey($id)) { $catalogNames[$id] } else { $id }
+                SourceName = [string](Get-WingetterObjectPropertyValue -InputObject $entry -PropertyName "SourceName")
+            }
+        }
+        $pinStatuses = @{}
+        foreach ($pinId in @($ui["PinnedIds"].Keys)) {
+            $pinStatuses[[string]$pinId] = [PSCustomObject]@{ IsPinned = $true; PinType = [string]$ui["PinnedIds"][$pinId] }
+        }
+        $report = New-WingetterComplianceReport -ProfileName $GroupName -DesiredPackages @($desired) -InstalledRecords $ui["InstalledIds"] -PinStatusesById $pinStatuses -SourcePolicy $ui["SourcePolicy"]
+        $scanNote = switch ([string]$ui["InstalledScanState"]) {
+            "Done" { "" }
+            "Failed" { "The installed-app scan failed, so apps that are installed may show as missing." }
+            default { "The installed-app scan hasn't finished yet, so apps that are installed may show as missing." }
+        }
+        $parts = New-WingetterComplianceWindow -Report $report -Owner $Window -IsDark $ui["IsDark"] -ScanNote $scanNote
+        [void]$parts.Window.ShowDialog()
+        if ([string]$parts.Window.Tag -eq "SelectMissing") {
+            $missingIds = @{}
+            foreach ($row in @($report.Packages | Where-Object { [string]$_.State -eq "Missing" })) { $missingIds[[string]$row.PackageId] = $true }
+            $missingEntries = @($Entries | Where-Object { $missingIds.ContainsKey([string]$_.PackageIdentifier) })
+            $loaded = & $ApplyPackageList $missingEntries
+            $ProgressText.Text = "Selected the $loaded missing apps from '$GroupName'. Review and install when you're ready."
+        } else {
+            $ProgressText.Text = "Compared '$GroupName' with this PC: $(Get-WingetterComplianceSummaryText -Report $report)"
+        }
+    }
+
+    $CompareGroupBtn.Add_Click({
         try {
-            $selected = $GroupCombo.SelectedItem
-            if ($null -eq $selected -or $null -eq $selected.Tag) {
+            $chosen = & $GetChosenGroupEntries
+            if ($null -eq $chosen) {
                 $ProgressText.Text = "Choose a starter group or saved group first."
                 return
             }
-            $gName = $selected.Tag["Name"]
-            $gType = $selected.Tag["Type"]
+            & $ShowGroupComparison $chosen.Name $chosen.Entries
+        } catch {
+            $ProgressText.Text = "Compare failed: $($_.Exception.Message)"
+        }
+    }.GetNewClosure())
 
-            if ($gType -eq "builtin") {
-                $entries = ConvertTo-WingetterGroupPackageEntries -PackageIds ([string[]]$ui["BuiltInGroups"][$gName])
-            } else {
-                $saved = Get-SavedGroups
-                $entries = Get-WingetterGroupRecordPackageEntries -GroupRecord $saved.$gName
+    $LoadGroupBtn.Add_Click({
+        try {
+            $chosen = & $GetChosenGroupEntries
+            if ($null -eq $chosen) {
+                $ProgressText.Text = "Choose a starter group or saved group first."
+                return
             }
+            $gName = $chosen.Name
+            $entries = $chosen.Entries
 
             $loaded = & $ApplyPackageList $entries
             $ProgressText.Text = "Applied '$gName' and selected $loaded of $(@($entries).Count) apps."
@@ -5002,7 +5223,7 @@ function Show-WinGetInstallerGUI {
         foreach ($ctl in @($InstallBtn, $DownloadCacheBtn, $UpdateAllBtn, $InstallWinGetBtn, $IncludePinnedCheck, $CorporateModeCheck)) {
             if ($null -ne $ctl) { $ctl.IsEnabled = -not $anyRunning }
         }
-        foreach ($ctl in @($CopyCommandBtn, $ExportBtn, $ExportSourcesBtn, $EditSourcePolicyBtn, $DiagnosticsBtn, $UpdatePolicyBtn, $ExportReportBtn, $ImportBtn, $GalleryBtn, $LoadGroupBtn, $SaveGroupBtn, $DeleteGroupBtn, $GroupCombo, $SearchBox, $ClearSearchBtn, $SelectAllBtn, $DeselectAllBtn)) {
+        foreach ($ctl in @($CopyCommandBtn, $ExportBtn, $ExportSourcesBtn, $EditSourcePolicyBtn, $DiagnosticsBtn, $UpdatePolicyBtn, $ExportReportBtn, $ImportBtn, $GalleryBtn, $LoadGroupBtn, $CompareGroupBtn, $SaveGroupBtn, $DeleteGroupBtn, $GroupCombo, $SearchBox, $ClearSearchBtn, $SelectAllBtn, $DeselectAllBtn)) {
             if ($null -ne $ctl) { $ctl.IsEnabled = -not $pkgRunning }
         }
         foreach ($cb in @($ui["AllCheckboxes"].Values)) {
@@ -5370,6 +5591,7 @@ function Show-WinGetInstallerGUI {
         # Hide irrelevant toolbar buttons (groups, export, import, copy)
         $GroupCombo.Visibility = [System.Windows.Visibility]::Collapsed
         $LoadGroupBtn.Visibility = [System.Windows.Visibility]::Collapsed
+        $CompareGroupBtn.Visibility = [System.Windows.Visibility]::Collapsed
         $SaveGroupBtn.Visibility = [System.Windows.Visibility]::Collapsed
         $DeleteGroupBtn.Visibility = [System.Windows.Visibility]::Collapsed
         $ExportBtn.Visibility = [System.Windows.Visibility]::Collapsed
@@ -5464,6 +5686,7 @@ function Show-WinGetInstallerGUI {
         # Restore toolbar buttons
         $GroupCombo.Visibility = [System.Windows.Visibility]::Visible
         $LoadGroupBtn.Visibility = [System.Windows.Visibility]::Visible
+        $CompareGroupBtn.Visibility = [System.Windows.Visibility]::Visible
         $SaveGroupBtn.Visibility = [System.Windows.Visibility]::Visible
         $DeleteGroupBtn.Visibility = [System.Windows.Visibility]::Visible
         $ExportBtn.Visibility = [System.Windows.Visibility]::Visible
@@ -6794,6 +7017,7 @@ function Show-WinGetInstallerGUI {
                 $installedPs.Dispose(); $installedRunspace.Close()
                 $count = $ui["InstalledIds"].Count
                 $baselineText = "Choose apps to install or load a saved group to get started."
+                $ui["InstalledScanState"] = if ([bool]$item.Failed) { "Failed" } else { "Done" }
                 if ([bool]$item.Failed) {
                     # A failed scan must not look like a PC with nothing installed.
                     $LogPanelBorder.Visibility = [System.Windows.Visibility]::Visible
@@ -7319,6 +7543,66 @@ function Show-WinGetInstallerGUI {
         & $ShowUpdateNotice (Get-WingetterUpdateNotice -SelfUpdateStatus ([PSCustomObject]@{ Status = "Current"; RemoteVersion = "v$Script:WingetterVersion" }))
         if ($UpdateNoticeText.Visibility -ne [System.Windows.Visibility]::Collapsed) {
             Add-WingetterUiSmokeFailure -Ui $ui -Message "The update notice stayed on screen for a copy that is current."
+        }
+
+        # Compare with this PC: a fixture group against a fixture installed
+        # list. A queued action reads the dialog's counts, takes a screenshot
+        # and clicks Select missing, the way the gallery step drives its window.
+        $smokeSavedInstalled = $ui["InstalledIds"]
+        $smokeSavedPins = $ui["PinnedIds"]
+        $smokeSavedPolicy = $ui["SourcePolicy"]
+        $ui["InstalledIds"] = @{
+            "Google.Chrome"   = [PSCustomObject]@{ PackageId = "Google.Chrome"; InstalledVersion = "1.0"; AvailableVersion = ""; IsUpdateAvailable = $false; Source = "winget" }
+            "Mozilla.Firefox" = [PSCustomObject]@{ PackageId = "Mozilla.Firefox"; InstalledVersion = "1.0"; AvailableVersion = "2.0"; IsUpdateAvailable = $true; Source = "winget" }
+        }
+        $ui["PinnedIds"] = @{}
+        $ui["SourcePolicy"] = New-WingetterDefaultSourcePolicy
+        $ui["SmokeCompareSummary"] = ""
+        $ui["SmokeCompareAttempts"] = 0
+        $Script:WingetterUiSmokeCompareAction = [System.Action]{
+            $smokeUi = $Script:WingetterUiSmokeState
+            if (-not $smokeUi) { return }
+            $smokeUi["SmokeCompareAttempts"] = [int]$smokeUi["SmokeCompareAttempts"] + 1
+            $compareWindows = @($smokeUi["Window"].OwnedWindows | Where-Object { $_.Title -eq "Compare with this PC" })
+            if ($compareWindows.Count -gt 0) {
+                $compareWindow = $compareWindows[0]
+                $compareWindow.UpdateLayout()
+                $compareSummary = [System.Windows.LogicalTreeHelper]::FindLogicalNode($compareWindow, "ComplianceSummaryText")
+                $smokeUi["SmokeCompareSummary"] = if ($compareSummary) { [string]$compareSummary.Text } else { "" }
+                Save-WingetterUiSmokeScreenshot -Ui $smokeUi -Window $smokeUi["Window"] -Name "19-compare-profile.png" -Element $compareWindow
+                $compareSelect = [System.Windows.LogicalTreeHelper]::FindLogicalNode($compareWindow, "ComplianceSelectMissingBtn")
+                if ($compareSelect) {
+                    $compareSelect.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))
+                } else {
+                    $compareWindow.Close()
+                }
+            } elseif ([int]$smokeUi["SmokeCompareAttempts"] -lt 20) {
+                [void]$smokeUi["Window"].Dispatcher.BeginInvoke($Script:WingetterUiSmokeCompareAction, [System.Windows.Threading.DispatcherPriority]::Background)
+            }
+        }
+        [void]$Window.Dispatcher.BeginInvoke($Script:WingetterUiSmokeCompareAction, [System.Windows.Threading.DispatcherPriority]::Background)
+        $smokeCompareEntries = @(ConvertTo-WingetterGroupPackageEntries -PackageIds @("Google.Chrome", "Mozilla.Firefox", "Brave.Brave", "VideoLAN.VLC"))
+        try {
+            & $ShowGroupComparison "Smoke compare" $smokeCompareEntries
+        } finally {
+            $ui["InstalledIds"] = $smokeSavedInstalled
+            $ui["PinnedIds"] = $smokeSavedPins
+            $ui["SourcePolicy"] = $smokeSavedPolicy
+        }
+        $smokeExpectedSummary = "2 missing, 1 current, 1 with update, 0 pinned, 0 blocked by source policy, 0 unresolved."
+        if ([string]$ui["SmokeCompareSummary"] -ne $smokeExpectedSummary) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Compare with this PC showed '$($ui["SmokeCompareSummary"])'; expected '$smokeExpectedSummary'."
+        }
+        $smokeTicked = @($ui["AllCheckboxes"].Keys | Where-Object { [bool]$ui["AllCheckboxes"][$_].IsChecked } | Sort-Object)
+        if (($smokeTicked -join ",") -ne "Brave.Brave,VideoLAN.VLC") {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Select missing should tick Brave.Brave and VideoLAN.VLC only; ticked: $($smokeTicked -join ', ')."
+        }
+        $ui["SelectionBatchDepth"]++
+        try {
+            foreach ($smokeCheckbox in @($ui["AllCheckboxes"].Values)) { $smokeCheckbox.IsChecked = $false }
+        } finally {
+            $ui["SelectionBatchDepth"]--
+            $null = & $UpdateSelectedCount
         }
 
         [void]$Window.Close()

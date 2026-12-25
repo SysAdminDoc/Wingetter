@@ -65,6 +65,7 @@ Wingetter ships **710 applications** across **39 categories**.
 ### Profiles, import and export
 
 - Save a selection as a named group and load it again later.
+- **Compare with this PC** checks a starter or saved group against the installed-app scan and lists what's missing, current, waiting for an update, pinned or blocked by source policy. **Select missing** ticks only the missing apps, ready for review. The comparison runs no winget command and changes nothing.
 - The Profile Gallery lists the public profiles checked into this repo. It verifies their SHA256 hashes, shows every package ID and source for review, and imports only as a selection.
 - Export a selection as a standalone PS1 installer script, a reusable Wingetter group profile, a file for `winget import`, or a declarative `.winget` configuration file.
 - Import official WinGet export or import JSON, Wingetter group JSON, or a plain array of package IDs.

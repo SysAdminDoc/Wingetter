@@ -26,17 +26,6 @@ The evidence for each item is in RESEARCH.md.
   Complexity: M
   Depends on: the elevation item above.
 
-- [ ] P2 — Compare this PC with a saved profile
-  Why: after a rebuild, or on a second PC, the question is "what from my list is missing here?". The function that answers it exists and has no button.
-  Evidence: `New-WingetterComplianceReport` (`src\Wingetter.Groups.ps1`) returns Missing, Current, UpdateAvailable, Pinned, SourceBlocked and Unresolved counts for a package list, and Grep finds no caller outside its tests. Homebrew's `brew bundle check` does the same job, and Endstate verifies a machine against a manifest.
-  Touches: `src\Wingetter.Ui.ps1` (groups and profiles menu, a result dialog), `src\Wingetter.Groups.ps1`, `tools\Test-UiSmoke.ps1`, README.
-  Acceptance:
-  - With a group or profile chosen, "Compare with this PC" shows the six counts and the packages in each state, using the installed scan already in memory.
-  - "Select missing" ticks only the missing packages in the catalog, ready for the review dialog.
-  - The comparison makes no winget call of its own and changes nothing on the PC.
-  - The UI smoke opens the dialog with a fixture profile and checks the counts.
-  Complexity: M
-
 ### P3
 
 - [ ] P3 — Optional: remove desktop shortcuts that a run created

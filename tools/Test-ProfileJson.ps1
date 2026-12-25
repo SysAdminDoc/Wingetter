@@ -551,6 +551,11 @@ if ($compReport.Summary.Pinned -ne 1) { Add-Failure "Compliance report should ha
 if ($compReport.Summary.Current -ne 1) { Add-Failure "Compliance report should have 1 current (got $($compReport.Summary.Current))." }
 if ($compReport.Summary.Missing -ne 1) { Add-Failure "Compliance report should have 1 missing (got $($compReport.Summary.Missing))." }
 if ($compReport.Summary.SourceBlocked -ne 1) { Add-Failure "Compliance report should have 1 source-blocked (got $($compReport.Summary.SourceBlocked))." }
+# The compare dialog's one-line summary names all six counts.
+$compSummaryText = Get-WingetterComplianceSummaryText -Report $compReport
+if ($compSummaryText -ne "1 missing, 1 current, 0 with updates, 1 pinned, 1 blocked by source policy, 0 unresolved.") {
+    Add-Failure "Compliance summary text should list the six counts, got '$compSummaryText'."
+}
 
 $lockfileReport = [PSCustomObject]@{
     schema = "Wingetter.MigrationReport.v1"

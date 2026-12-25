@@ -823,6 +823,19 @@ function New-WingetterComplianceReport {
     }
 }
 
+# One line with the six counts of a compliance report, for the compare dialog.
+function Get-WingetterComplianceSummaryText {
+    param([object]$Report)
+
+    $summary = Get-WingetterObjectPropertyValue -InputObject $Report -PropertyName "Summary"
+    $count = {
+        param([string]$Name)
+        [int](Get-WingetterObjectPropertyValue -InputObject $summary -PropertyName $Name)
+    }
+    $updateWord = if ((& $count "UpdateAvailable") -eq 1) { "update" } else { "updates" }
+    "$(& $count "Missing") missing, $(& $count "Current") current, $(& $count "UpdateAvailable") with $updateWord, $(& $count "Pinned") pinned, $(& $count "SourceBlocked") blocked by source policy, $(& $count "Unresolved") unresolved."
+}
+
 function Export-WingetterRunLockfile {
     param(
         [object]$Report,

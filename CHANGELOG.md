@@ -29,6 +29,7 @@ All notable changes to Wingetter will be documented in this file.
 - Added: A package that has run for 20 minutes gets a "Skip this package" button under Stop run, and the log says how long it has been going. Skipping ends that one winget process and the run moves on. The package is recorded as SKIPPED, so Retry failed picks it up later. Nothing is ended unless you click.
 - Fixed: A diagnostics bundle from `Wingetter.exe` now shows the real version. The exe has no `Wingetter.ps1` or release manifest next to it, so the bundle left the version blank and reported an update as available. The version now comes from the running code and the bundle hash from the exe itself.
 - Added: The header shows "Wingetter <version> is available" with a link to the release page when a newer release is out. The check is one small request to this repository, made at most once a day at startup and off the UI thread. It downloads and installs nothing. "Tell me when a newer Wingetter is out" on the Settings page switches it off, and a failed check shows nothing.
+- Added: "Compare with this PC" next to Apply Group shows which apps in a group are missing here, which are current, and which are waiting for an update, pinned or blocked by source policy. "Select missing" ticks just the missing ones for review. It works from the installed-app scan Wingetter already ran, so it calls no winget command and changes nothing.
 
 ## [v6.3.0] - 2026-12-07
 
