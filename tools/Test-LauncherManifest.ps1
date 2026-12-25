@@ -115,6 +115,21 @@ if ($failures.Count -eq 0) {
                 Add-Failure "Launcher catalog hash is stale. Expected (from disk) $actualCatalogHash, embedded $($catalogHashMatch.Groups['hash'].Value). Re-run tools\Sync-LauncherManifest.ps1."
             }
         }
+
+        # Downloads come from the launcher's own release tag, so the ref has to
+        # be the tag named by the .VERSION header.
+        $versionMatch = [regex]::Match($launcherText, '(?m)^\s*\.VERSION\s*\r?\n\s*v?(?<version>\d+\.\d+\.\d+)')
+        $sourceRefMatch = [regex]::Match($launcherText, "(?m)^\`$Script:WingetterSourceRef\s*=\s*'(?<ref>[^']*)'")
+        if (-not $versionMatch.Success) {
+            Add-Failure "Launcher has no .VERSION header."
+        } elseif (-not $sourceRefMatch.Success) {
+            Add-Failure "Launcher does not declare `$Script:WingetterSourceRef."
+        } elseif ($sourceRefMatch.Groups['ref'].Value -ne "v$($versionMatch.Groups['version'].Value)") {
+            Add-Failure "Launcher source ref '$($sourceRefMatch.Groups['ref'].Value)' does not match the .VERSION header (v$($versionMatch.Groups['version'].Value)). Re-run tools\Sync-LauncherManifest.ps1."
+        }
+        if ($launcherText -match 'SysAdminDoc/Wingetter/main/(src|catalog)') {
+            Add-Failure "Launcher has a download URL fixed to 'main'. Module and catalog URLs must be built from `$Script:WingetterSourceRef."
+        }
     }
 
     # Exercise the verifier directly: extract the embedded hashtable + the
@@ -180,6 +195,85 @@ if ($failures.Count -eq 0) {
                     }
                     if (-not $catalogNegativeOk) {
                         Add-Failure "Test-WingetterCatalogHash accepted a tampered file - the catalog hash-pin defense is broken."
+                    }
+                }
+
+                # Download order: the release tag first, then `main`. A stand-in
+                # Invoke-WebRequest serves local files per URL, so the launcher's
+                # own download function runs without touching the network.
+                $saveFunctionBlock = [regex]::Match($launcherText, '(?ms)function Save-WingetterSourceFile\s*\{.*?\n\}').Value
+                $sourceRefBlock = [regex]::Match($launcherText, "(?m)^\`$Script:WingetterSourceRef\s*=\s*'[^']*'").Value
+                $sourceBaseBlock = [regex]::Match($launcherText, '(?m)^\$Script:WingetterSourceBaseUrl\s*=\s*"[^"]*"').Value
+                if ([string]::IsNullOrWhiteSpace($saveFunctionBlock) -or [string]::IsNullOrWhiteSpace($sourceRefBlock) -or [string]::IsNullOrWhiteSpace($sourceBaseBlock)) {
+                    Add-Failure "Could not extract the launcher's download function and source ref for the download-order probe."
+                } else {
+                    . ([scriptblock]::Create($sourceRefBlock + "`n" + $sourceBaseBlock + "`n" + $saveFunctionBlock))
+
+                    $servedFiles = @{}
+                    $requestedUrls = New-Object System.Collections.Generic.List[string]
+                    function Invoke-WebRequest {
+                        [CmdletBinding()]
+                        param([string]$Uri, [switch]$UseBasicParsing, [string]$OutFile)
+                        $script:requestedUrls.Add($Uri)
+                        if (-not $script:servedFiles.ContainsKey($Uri)) { throw "No stand-in file for $Uri." }
+                        Copy-Item -LiteralPath $script:servedFiles[$Uri] -Destination $OutFile -Force
+                    }
+
+                    $probeDir = Join-Path ([System.IO.Path]::GetTempPath()) ("wingetter-download-probe-" + [System.Guid]::NewGuid().ToString("N"))
+                    New-Item -ItemType Directory -Path $probeDir -Force | Out-Null
+                    try {
+                        $probeModule = "Wingetter.Common.ps1"
+                        $realModule = Join-Path $SourceDir $probeModule
+                        $realHash = Get-WingetterFileSha256 -Path $realModule
+                        $changedModule = Join-Path $probeDir "changed.ps1"
+                        ("# A different revision of the module." + ("`n# filler" * 20)) | Set-Content -Path $changedModule -Encoding UTF8
+                        $tagUrl = "$Script:WingetterSourceBaseUrl/$Script:WingetterSourceRef/src/$probeModule"
+                        $mainUrl = "$Script:WingetterSourceBaseUrl/main/src/$probeModule"
+
+                        # A released launcher after `main` has moved on: the tag still has its module.
+                        $servedFiles[$tagUrl] = $realModule
+                        $servedFiles[$mainUrl] = $changedModule
+                        $releasedTarget = Join-Path $probeDir "released.ps1"
+                        try {
+                            Save-WingetterSourceFile -RelativePath "src/$probeModule" -Target $releasedTarget -ModuleFileName $probeModule
+                        } catch {
+                            Add-Failure "A released launcher could not load its module from the release tag after main changed: $($_.Exception.Message)"
+                        }
+                        if ((Test-Path $releasedTarget) -and (Get-WingetterFileSha256 -Path $releasedTarget) -ne $realHash) {
+                            Add-Failure "The download-order probe saved a module that does not match the launcher's hash."
+                        }
+                        if ($requestedUrls -contains $mainUrl) {
+                            Add-Failure "The launcher asked main for a module its release tag already had."
+                        }
+
+                        # A launcher from `main` between releases: the tag has the older module, main has the current one.
+                        $requestedUrls.Clear()
+                        $servedFiles[$tagUrl] = $changedModule
+                        $servedFiles[$mainUrl] = $realModule
+                        $devTarget = Join-Path $probeDir "dev.ps1"
+                        try {
+                            Save-WingetterSourceFile -RelativePath "src/$probeModule" -Target $devTarget -ModuleFileName $probeModule
+                        } catch {
+                            Add-Failure "A launcher from main could not fall back to main's module: $($_.Exception.Message)"
+                        }
+                        if (!(Test-Path $devTarget) -or (Get-WingetterFileSha256 -Path $devTarget) -ne $realHash) {
+                            Add-Failure "The main fallback did not save the module that matches the launcher's hash."
+                        }
+
+                        # Neither place has a matching module: nothing may be saved.
+                        $servedFiles[$mainUrl] = $changedModule
+                        $rejectedTarget = Join-Path $probeDir "rejected.ps1"
+                        $rejected = $false
+                        try {
+                            Save-WingetterSourceFile -RelativePath "src/$probeModule" -Target $rejectedTarget -ModuleFileName $probeModule
+                        } catch {
+                            $rejected = $true
+                        }
+                        if (-not $rejected -or (Test-Path $rejectedTarget)) {
+                            Add-Failure "The launcher kept a module that matched neither the release tag's nor main's expected hash."
+                        }
+                    } finally {
+                        Remove-Item -Path $probeDir -Recurse -Force -ErrorAction SilentlyContinue
                     }
                 }
             }

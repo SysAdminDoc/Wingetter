@@ -35,4 +35,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Test-ReleaseArtifact
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Invoke-Validation.ps1
 ```
 
+## Publishing
+
+`Wingetter.ps1` downloads its modules and the catalog from the tag named by its `.VERSION` header (`v6.3.0` for version 6.3.0) and checks them against the hashes it carries. Two things follow for a release:
+
+- Tag the commit that holds both the launcher and the modules it hashes. Run `tools\Sync-LauncherManifest.ps1` after the version bump so the hashes and the source ref are current, and commit before tagging.
+- Attach `Wingetter.ps1` to the GitHub release next to `Wingetter.exe`. That copy is the one that keeps working when `main` moves on.
+
 `tools\Build-WingetterExe.ps1` rebuilds from the current modular source. It concatenates the `src\` modules into a bundled launcher, parser-checks it, and hands it to PS2EXE. The build embeds the bundled launcher's SHA256 in the EXE version metadata and signs with a local code-signing certificate when one is available. Without a certificate, keep the unsigned state explicit in `release\manifest.json` and rely on the checked SHA256, size, bundled-source hash, and Authenticode status.

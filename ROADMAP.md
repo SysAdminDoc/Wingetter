@@ -16,19 +16,6 @@ Research pass of 2026-12-24. The evidence is in RESEARCH.md.
 
 ### P1
 
-- [ ] P1 — Download launcher modules and the catalog from the launcher's own release tag, not `main`
-  Why: `Get-WingetterModuleDirectory` in `Wingetter.ps1` always fetches `raw.githubusercontent.com/SysAdminDoc/Wingetter/main/src/*` but checks the downloads against hashes frozen into that copy of the launcher. Any saved `Wingetter.ps1` stops starting ("SHA256 mismatch … after 3 attempts") at the first `src\` commit after it was downloaded.
-  Evidence:
-  - The `$baseUrl` and `$catalogUrl` literals in `Wingetter.ps1`.
-  - Raw URLs accept tags: `https://raw.githubusercontent.com/SysAdminDoc/Wingetter/v6.3.0/Wingetter.ps1` returned HTTP 200 on 2026-12-24.
-  - The v6.3.0 release has only `Wingetter.exe` as an asset, and the README links `blob/main/Wingetter.ps1`.
-  Touches: `Wingetter.ps1` (URL built from the `.VERSION` header or a synced ref constant), `tools\Sync-LauncherManifest.ps1`, `tools\Test-LauncherManifest.ps1`, README Quick Launch, `release\README.md`, the release checklist (attach `Wingetter.ps1`).
-  Acceptance:
-  - A launcher saved from a release keeps starting after `main`'s modules change. Test this by serving a modified module at the `main` path and the release module at the tag path.
-  - `Test-LauncherManifest.ps1` fails when the URL ref and the `.VERSION` header disagree.
-  - README Quick Launch links `releases/latest/download/Wingetter.ps1`.
-  Complexity: M
-
 - [ ] P1 — Send all icon downloads through one hardened download helper
   Why: the startup icon loader skips the URL scheme check that the documented helper has, and neither of them caps the response size. The helper it bypasses is unused (flaw class: missing input validation on outbound fetches).
   Evidence: the `$iconScript` runspace block in `Show-WinGetInstallerGUI` (`src\Wingetter.Ui.ps1`) calls `WebRequest.Create` directly. `Save-WingetterIconDownload` has the https check but also reads the body to the end, and its only caller `Get-AppIcon` is never called. The v6.2.0 CHANGELOG says icon downloads are HTTPS-only. `tools\Test-Catalog.ps1` accepts any `^https?://` `iconUrl`.

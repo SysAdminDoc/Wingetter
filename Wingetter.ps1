@@ -65,6 +65,17 @@ $Script:WingetterModuleHashes = @{
 $Script:WingetterCatalogHash = '92002B4A4D17E4062779FA3975401FF293C96837385C51FBD437A0B221EFBD37'
 # END WingetterCatalogHash
 
+# The release tag this launcher belongs to. Modules and the catalog are fetched
+# from that tag first, so a saved copy of a released launcher keeps starting
+# after `main` moves on. A launcher taken from `main` between releases carries
+# newer hashes than the tag's files, so each download then falls back to `main`.
+# Either way a file is only used when it matches the SHA256 values above.
+# `tools\Sync-LauncherManifest.ps1` sets the tag from the .VERSION header.
+# BEGIN WingetterSourceRef
+$Script:WingetterSourceRef = 'v6.3.0'
+# END WingetterSourceRef
+$Script:WingetterSourceBaseUrl = "https://raw.githubusercontent.com/SysAdminDoc/Wingetter"
+
 function Get-WingetterFileSha256 {
     param([string]$Path)
 
@@ -112,6 +123,60 @@ function Test-WingetterCatalogHash {
     }
 }
 
+function Save-WingetterSourceFile {
+    # Downloads one repository file to $Target, trying the launcher's release
+    # tag and then `main`. The file is staged, checked and only then renamed
+    # into place, so a partial or tampered download never sits at $Target.
+    # Pass -ModuleFileName for a module; without it the file is the catalog.
+    param(
+        [string]$RelativePath,
+        [string]$Target,
+        [string]$ModuleFileName = ""
+    )
+
+    $stagePath = "$Target.partial"
+    $problems = @()
+    foreach ($ref in @($Script:WingetterSourceRef, "main")) {
+        $url = "$Script:WingetterSourceBaseUrl/$ref/$RelativePath"
+        $lastError = $null
+        for ($attempt = 1; $attempt -le 3; $attempt++) {
+            $tryNextRef = $false
+            try {
+                if (Test-Path $stagePath) { Remove-Item -Path $stagePath -Force -ErrorAction SilentlyContinue }
+                Invoke-WebRequest -Uri $url -UseBasicParsing -OutFile $stagePath -ErrorAction Stop
+                # From here on a failure means this ref holds a different file,
+                # which a retry will not change.
+                $tryNextRef = $true
+                if (![string]::IsNullOrWhiteSpace($ModuleFileName)) {
+                    $info = Get-Item -Path $stagePath -ErrorAction Stop
+                    if ($info.Length -lt 100) {
+                        throw "Module '$ModuleFileName' downloaded as $($info.Length) bytes, which is too small to be the real source."
+                    }
+                    $head = (Get-Content -Path $stagePath -TotalCount 5 -ErrorAction Stop) -join "`n"
+                    if ($head -notmatch '^\s*#') {
+                        throw "Module '$ModuleFileName' did not begin with a comment header; the download may be corrupted or redirected."
+                    }
+                    Test-WingetterModuleHash -Path $stagePath -FileName $ModuleFileName
+                } else {
+                    Test-WingetterCatalogHash -Path $stagePath
+                }
+                Move-Item -Path $stagePath -Destination $Target -Force -ErrorAction Stop
+                return
+            } catch {
+                $lastError = $_
+                if (Test-Path $stagePath) { Remove-Item -Path $stagePath -Force -ErrorAction SilentlyContinue }
+                $statusCode = 0
+                try { $statusCode = [int]$_.Exception.Response.StatusCode } catch {}
+                # A tag that does not exist yet answers 404; that is final too.
+                if ($tryNextRef -or $statusCode -eq 404) { break }
+                Start-Sleep -Seconds ([math]::Min(5, $attempt))
+            }
+        }
+        $problems += "$url gave: $($lastError.Exception.Message)"
+    }
+    throw "Could not download Wingetter file '$RelativePath'. $($problems -join ' ')"
+}
+
 function Test-WingetterModuleDirectory {
     param([string]$Path)
     if ([string]::IsNullOrWhiteSpace($Path) -or !(Test-Path $Path)) { return $false }
@@ -135,7 +200,6 @@ function Get-WingetterModuleDirectory {
         }
     }
 
-    $baseUrl = "https://raw.githubusercontent.com/SysAdminDoc/Wingetter/main/src"
     # Use a per-process subdirectory so two concurrent launches don't race on
     # the same destination paths. Older runs are cleaned up on a best-effort
     # basis if the parent grows beyond a small number of stale subdirs.
@@ -155,67 +219,12 @@ function Get-WingetterModuleDirectory {
     } catch {}
 
     foreach ($file in $Script:WingetterModuleFiles) {
-        # Download to a temp file first, sanity-check the contents, then
-        # rename into place. Failed downloads/parses re-try up to 3 times so a
-        # transient network blip does not leave a partial PS1 sitting in
-        # %TEMP% that would be dot-sourced and silently broken.
-        $target = Join-Path $downloadRoot $file
-        $url = "$baseUrl/$file"
-        $stagePath = "$target.partial"
-        $success = $false
-        $lastError = $null
-        for ($attempt = 1; $attempt -le 3 -and -not $success; $attempt++) {
-            try {
-                if (Test-Path $stagePath) { Remove-Item -Path $stagePath -Force -ErrorAction SilentlyContinue }
-                Invoke-WebRequest -Uri $url -UseBasicParsing -OutFile $stagePath -ErrorAction Stop
-                $info = Get-Item -Path $stagePath -ErrorAction Stop
-                if ($info.Length -lt 100) {
-                    throw "Module '$file' downloaded as $($info.Length) bytes, which is too small to be the real source."
-                }
-                $head = (Get-Content -Path $stagePath -TotalCount 5 -ErrorAction Stop) -join "`n"
-                if ($head -notmatch '^\s*#') {
-                    throw "Module '$file' did not begin with a comment header; the download may be corrupted or redirected."
-                }
-                # Hash-pin the staged file against the launcher's embedded
-                # manifest BEFORE renaming it into place, so a tampered or
-                # wrong-source module never lands at $target.
-                Test-WingetterModuleHash -Path $stagePath -FileName $file
-                Move-Item -Path $stagePath -Destination $target -Force -ErrorAction Stop
-                $success = $true
-            } catch {
-                $lastError = $_
-                if (Test-Path $stagePath) { Remove-Item -Path $stagePath -Force -ErrorAction SilentlyContinue }
-                Start-Sleep -Seconds ([math]::Min(5, $attempt))
-            }
-        }
-        if (-not $success) {
-            throw "Could not download Wingetter module '$file' from $url after 3 attempts. Last error: $($lastError.Exception.Message)"
-        }
+        Save-WingetterSourceFile -RelativePath "src/$file" -Target (Join-Path $downloadRoot $file) -ModuleFileName $file
     }
 
     $catalogDirectory = Join-Path (Split-Path -Parent $downloadRoot) "catalog"
     New-Item -ItemType Directory -Path $catalogDirectory -Force | Out-Null
-    $catalogTarget = Join-Path $catalogDirectory "winget.json"
-    $catalogStagePath = "$catalogTarget.partial"
-    $catalogUrl = "https://raw.githubusercontent.com/SysAdminDoc/Wingetter/main/catalog/winget.json"
-    $catalogSuccess = $false
-    $catalogLastError = $null
-    for ($attempt = 1; $attempt -le 3 -and -not $catalogSuccess; $attempt++) {
-        try {
-            if (Test-Path $catalogStagePath) { Remove-Item -Path $catalogStagePath -Force -ErrorAction SilentlyContinue }
-            Invoke-WebRequest -Uri $catalogUrl -UseBasicParsing -OutFile $catalogStagePath -ErrorAction Stop
-            Test-WingetterCatalogHash -Path $catalogStagePath
-            Move-Item -Path $catalogStagePath -Destination $catalogTarget -Force -ErrorAction Stop
-            $catalogSuccess = $true
-        } catch {
-            $catalogLastError = $_
-            if (Test-Path $catalogStagePath) { Remove-Item -Path $catalogStagePath -Force -ErrorAction SilentlyContinue }
-            Start-Sleep -Seconds ([math]::Min(5, $attempt))
-        }
-    }
-    if (-not $catalogSuccess) {
-        throw "Could not download the Wingetter catalog from $catalogUrl after 3 attempts. Last error: $($catalogLastError.Exception.Message)"
-    }
+    Save-WingetterSourceFile -RelativePath "catalog/winget.json" -Target (Join-Path $catalogDirectory "winget.json")
 
     $Script:WingetterRoot = (Split-Path -Parent $downloadRoot)
     return $downloadRoot

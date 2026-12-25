@@ -96,6 +96,16 @@ if (-not $catalogBlockMatch.Success) {
 }
 $updated = $updated.Substring(0, $catalogBlockMatch.Index) + $catalogReplacement + $updated.Substring($catalogBlockMatch.Index + $catalogBlockMatch.Length)
 
+# The launcher downloads from the release tag named by its .VERSION header.
+$versionMatch = [regex]::Match($updated, '(?m)^\s*\.VERSION\s*\r?\n\s*v?(?<version>\d+\.\d+\.\d+)')
+$sourceRefMatch = [regex]::Match($updated, "(?m)^\`$Script:WingetterSourceRef\s*=\s*'[^']*'")
+if (-not $versionMatch.Success -or -not $sourceRefMatch.Success) {
+    Write-Host "Could not locate the .VERSION header or `$Script:WingetterSourceRef in launcher." -ForegroundColor Red
+    exit 1
+}
+$sourceRefLine = "`$Script:WingetterSourceRef = 'v$($versionMatch.Groups['version'].Value)'"
+$updated = $updated.Substring(0, $sourceRefMatch.Index) + $sourceRefLine + $updated.Substring($sourceRefMatch.Index + $sourceRefMatch.Length)
+
 if ($updated -eq $launcherText) {
     Write-Host "Launcher hashtable is already current."
     exit 0
@@ -103,4 +113,4 @@ if ($updated -eq $launcherText) {
 
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText((Resolve-Path -LiteralPath $LauncherPath).Path, $updated, $utf8NoBom)
-Write-Host "Updated $LauncherPath with refreshed module hashes for $($moduleFiles.Count) module(s)."
+Write-Host "Updated $LauncherPath with refreshed module hashes for $($moduleFiles.Count) module(s) and source ref v$($versionMatch.Groups['version'].Value)."
