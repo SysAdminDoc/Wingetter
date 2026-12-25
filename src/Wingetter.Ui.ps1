@@ -476,6 +476,7 @@ function Start-WingetterOperationWorker {
         [string[]]$ImportWarnings = @(),
         [string]$RunLogDir = "",
         [object]$RunPlan = $null,
+        [bool]$RemoveNewShortcuts = $false,
         [string]$ModuleDirectory = (Get-WingetterUiModuleDirectory)
     )
 
@@ -507,6 +508,7 @@ function Start-WingetterOperationWorker {
             [string[]]$importWarnings,
             [string]$runLogDir,
             $runPlan,
+            [bool]$removeNewShortcuts,
             [string]$moduleDirectory
         )
 
@@ -601,6 +603,17 @@ function Start-WingetterOperationWorker {
                 "upgrade" { "Updating" }
                 default { "Installing" }
             }
+            $shortcutFolders = @()
+            $shortcutSnapshot = $null
+            $shortcutSinceUtc = [datetime]::UtcNow
+            if ($removeNewShortcuts -and $operation -ne "uninstall") {
+                try {
+                    $shortcutFolders = Get-WingetterDesktopFolders
+                    $shortcutSnapshot = Get-WingetterDesktopShortcutSnapshot -Folders $shortcutFolders
+                } catch {
+                    Send-WingetterOperationMessage @{ Type = "Log"; AppName = "Desktop shortcuts"; Status = "ERROR"; Detail = "Couldn't list the desktop shortcuts, so none will be removed: $($_.Exception.Message)" }
+                }
+            }
 
             foreach ($app in @($selectedPackages)) {
                 if ([bool]$cancelToken["Cancelled"]) {
@@ -674,6 +687,16 @@ function Start-WingetterOperationWorker {
                 if ([bool]$cancelToken["Cancelled"]) { break }
             }
 
+            if ($null -ne $shortcutSnapshot) {
+                try {
+                    foreach ($shortcut in @(Remove-WingetterNewDesktopShortcuts -Snapshot $shortcutSnapshot -Folders $shortcutFolders -SinceUtc $shortcutSinceUtc)) {
+                        Send-WingetterOperationMessage @{ Type = "Log"; AppName = "Desktop shortcut $($shortcut.Name)"; Status = [string]$shortcut.Status; Detail = [string]$shortcut.Detail }
+                    }
+                } catch {
+                    Send-WingetterOperationMessage @{ Type = "Log"; AppName = "Desktop shortcuts"; Status = "ERROR"; Detail = "Couldn't check for new desktop shortcuts: $($_.Exception.Message)" }
+                }
+            }
+
             $installedRecords = @()
             $installedById = @{}
             try {
@@ -741,6 +764,7 @@ function Start-WingetterOperationWorker {
     [void]$ps.AddArgument($ImportWarnings)
     [void]$ps.AddArgument($RunLogDir)
     [void]$ps.AddArgument($RunPlan)
+    [void]$ps.AddArgument($RemoveNewShortcuts)
     [void]$ps.AddArgument($ModuleDirectory)
 
     [PSCustomObject]@{
@@ -2605,7 +2629,8 @@ function Show-WinGetInstallerGUI {
                             <StackPanel>
                                 <CheckBox x:Name="SilentCheck" Content="Install silently when supported" IsChecked="True" FontSize="12" Margin="0,0,0,12"/>
                                 <CheckBox x:Name="AcceptCheck" Content="Accept package and source agreements" IsChecked="True" FontSize="12" Margin="0,0,0,12"/>
-                                <CheckBox x:Name="IncludePinnedCheck" Content="Include pinned updates" IsChecked="False" FontSize="12" Visibility="Collapsed" ToolTip="Applies --include-pinned to update runs. Blocking pins still cannot be overridden."/>
+                                <CheckBox x:Name="RemoveShortcutsCheck" Content="Remove new desktop shortcuts after the run" IsChecked="False" FontSize="12" ToolTip="After an install or update run, deletes desktop shortcuts that appeared during the run and point at an app the run wrote. Shortcuts you already had are never touched, and each removal is listed in the log."/>
+                                <CheckBox x:Name="IncludePinnedCheck" Content="Include pinned updates" IsChecked="False" FontSize="12" Margin="0,12,0,0" Visibility="Collapsed" ToolTip="Applies --include-pinned to update runs. Blocking pins still cannot be overridden."/>
                             </StackPanel>
                         </Border>
 
@@ -2739,6 +2764,7 @@ function Show-WinGetInstallerGUI {
     $DeleteGroupBtn   = $Window.FindName("DeleteGroupBtn")
     $SilentCheck      = $Window.FindName("SilentCheck")
     $AcceptCheck      = $Window.FindName("AcceptCheck")
+    $RemoveShortcutsCheck = $Window.FindName("RemoveShortcutsCheck")
     $IncludePinnedCheck = $Window.FindName("IncludePinnedCheck")
     $PrivateIconModeCheck = $Window.FindName("PrivateIconModeCheck")
     $CorporateModeCheck = $Window.FindName("CorporateModeCheck")
@@ -2944,11 +2970,12 @@ function Show-WinGetInstallerGUI {
     $UpdateSortCombo.SelectedIndex = if ($sortIdx -ge 0) { $sortIdx } else { 0 }
     $CorporateModeCheck.IsChecked = [bool]$ui["SourcePolicy"].CorporateMode
     $PrivateIconModeCheck.IsChecked = [bool]$ui["PrivateIconMode"]
+    $RemoveShortcutsCheck.IsChecked = [bool]$ui["Settings"].RemoveNewDesktopShortcuts
 
     foreach ($btn in @($SelectAllBtn, $DeselectAllBtn, $CopyCommandBtn, $ExportBtn, $ExportSourcesBtn, $EditSourcePolicyBtn, $DiagnosticsBtn, $UpdatePolicyBtn, $DownloadCacheBtn, $ImportBtn, $GalleryBtn, $InstallWinGetBtn, $ExportReportBtn, $RetryFailedBtn, $CancelBtn, $SkipPackageBtn, $LoadGroupBtn, $CompareGroupBtn, $SaveGroupBtn, $DeleteGroupBtn, $ClearSelectionBtn, $PackageDetailsCloseBtn, $ui["PinPackageBtn"], $ui["PinBlockingBtn"], $ui["PinInstalledBtn"], $ui["RemovePinBtn"])) {
         [void]$ui["Elements"]["SecButtons"].Add($btn)
     }
-    foreach ($chk in @($SilentCheck, $AcceptCheck, $IncludePinnedCheck, $PrivateIconModeCheck, $CorporateModeCheck)) {
+    foreach ($chk in @($SilentCheck, $AcceptCheck, $RemoveShortcutsCheck, $IncludePinnedCheck, $PrivateIconModeCheck, $CorporateModeCheck)) {
         [void]$ui["Elements"]["FooterChecks"].Add($chk)
     }
 
@@ -4438,6 +4465,16 @@ function Show-WinGetInstallerGUI {
         }
     }.GetNewClosure())
 
+    $RemoveShortcutsCheck.Add_Click({
+        try {
+            $ui["Settings"] = Set-WingetterRunOption -Name "RemoveNewDesktopShortcuts" -Enabled ([bool]$RemoveShortcutsCheck.IsChecked)
+            $settingsShortcutCheck = $ui["PageControls"]["SettingsShortcutCheck"]
+            if ($settingsShortcutCheck) { $settingsShortcutCheck.IsChecked = [bool]$RemoveShortcutsCheck.IsChecked }
+        } catch {
+            $ProgressText.Text = "Could not save the desktop shortcut option: $($_.Exception.Message)"
+        }
+    }.GetNewClosure())
+
     $CorporateModeCheck.Add_Click({
         try {
             $ui["SourcePolicy"] = Set-WingetterSourcePolicyCorporateMode -Policy $ui["SourcePolicy"] -Enabled ([bool]$CorporateModeCheck.IsChecked)
@@ -5559,6 +5596,7 @@ function Show-WinGetInstallerGUI {
                 -Silent ([bool]$SilentCheck.IsChecked) `
                 -AcceptAgreements ([bool]$AcceptCheck.IsChecked) `
                 -IncludePinned ([bool]$IncludePinnedCheck.IsChecked) `
+                -RemoveNewShortcuts ([bool]$RemoveShortcutsCheck.IsChecked) `
                 -ProfileName $profileName `
                 -ImportWarnings $ui["LastImportWarnings"] `
                 -RunLogDir $runLogDir `
@@ -6297,12 +6335,17 @@ function Show-WinGetInstallerGUI {
     $settingsAgreementsCheck.Content = "Accept package and source agreements"
     $settingsAgreementsCheck.IsChecked = [bool]$AcceptCheck.IsChecked
     $settingsAgreementsCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
+    $settingsShortcutCheck = New-Object System.Windows.Controls.CheckBox
+    $settingsShortcutCheck.Content = "Remove new desktop shortcuts after the run"
+    $settingsShortcutCheck.IsChecked = [bool]$RemoveShortcutsCheck.IsChecked
+    $settingsShortcutCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
+    $settingsShortcutCheck.ToolTip = $RemoveShortcutsCheck.ToolTip
     $settingsUpdateCheck = New-Object System.Windows.Controls.CheckBox
     $settingsUpdateCheck.Content = "Tell me when a newer Wingetter is out"
     $settingsUpdateCheck.IsChecked = [bool]$ui["Settings"].CheckForUpdates
     $settingsUpdateCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
     $settingsUpdateCheck.ToolTip = "Once a day at startup, Wingetter reads one small file from its GitHub repository and compares versions. Nothing is downloaded or installed."
-    foreach ($check in @($settingsIconCheck, $settingsUpdateCheck, $settingsCorporateCheck, $settingsSilentCheck, $settingsAgreementsCheck)) {
+    foreach ($check in @($settingsIconCheck, $settingsUpdateCheck, $settingsCorporateCheck, $settingsSilentCheck, $settingsAgreementsCheck, $settingsShortcutCheck)) {
         [void]$privacyStack.Children.Add($check)
     }
     $settingsStatusText = & $NewPageText "Changes are saved to the local Wingetter settings file." 10.5 "SecondaryText"
@@ -6324,6 +6367,7 @@ function Show-WinGetInstallerGUI {
     $ui["PageControls"]["SettingsCorporateCheck"] = $settingsCorporateCheck
     $ui["PageControls"]["SettingsSilentCheck"] = $settingsSilentCheck
     $ui["PageControls"]["SettingsAgreementsCheck"] = $settingsAgreementsCheck
+    $ui["PageControls"]["SettingsShortcutCheck"] = $settingsShortcutCheck
     $ui["PageControls"]["SettingsStatusText"] = $settingsStatusText
     & $RegisterPage "Settings" $settingsPage
 
@@ -6556,6 +6600,7 @@ function Show-WinGetInstallerGUI {
     $settingsCorporateCheck.Add_Click({ $CorporateModeCheck.IsChecked = $settingsCorporateCheck.IsChecked; & $InvokeWorkspaceButton $CorporateModeCheck; & $RefreshWorkspacePages }.GetNewClosure())
     $settingsSilentCheck.Add_Click({ $SilentCheck.IsChecked = $settingsSilentCheck.IsChecked }.GetNewClosure())
     $settingsAgreementsCheck.Add_Click({ $AcceptCheck.IsChecked = $settingsAgreementsCheck.IsChecked }.GetNewClosure())
+    $settingsShortcutCheck.Add_Click({ $RemoveShortcutsCheck.IsChecked = $settingsShortcutCheck.IsChecked; & $InvokeWorkspaceButton $RemoveShortcutsCheck }.GetNewClosure())
     foreach ($pageName in @("Profiles", "Installed", "Updates", "Policy", "Diagnostics", "Settings", "About")) {
         $page = $ui["PageControls"][$pageName]
         $page.QueueRunBtn.Add_Click({

@@ -54,6 +54,7 @@ function New-WingetterDefaultSettings {
         UpdateSortBy    = "Name"
         CheckForUpdates = $true
         LastUpdateCheckUtc = ""
+        RemoveNewDesktopShortcuts = $false
         UpdatedAtUtc    = (Get-Date).ToUniversalTime().ToString("o")
     }
 }
@@ -84,6 +85,19 @@ function Set-WingetterCheckForUpdates {
 
     $settings = Get-WingetterSettings -Path $Path
     $settings.CheckForUpdates = [bool]$Enabled
+    Save-WingetterSettings -Settings $settings -Path $Path
+}
+
+function Set-WingetterRunOption {
+    param(
+        [ValidateSet("RemoveNewDesktopShortcuts")]
+        [string]$Name,
+        [bool]$Enabled,
+        [string]$Path = (Get-WingetterSettingsPath)
+    )
+
+    $settings = Get-WingetterSettings -Path $Path
+    $settings.$Name = [bool]$Enabled
     Save-WingetterSettings -Settings $settings -Path $Path
 }
 
@@ -190,6 +204,7 @@ function Get-WingetterSettings {
     $settings.Schema = "Wingetter.Settings.v1"
     $settings.PrivateIconMode = [bool]$settings.PrivateIconMode
     $settings.CheckForUpdates = [bool]$settings.CheckForUpdates
+    $settings.RemoveNewDesktopShortcuts = [bool]$settings.RemoveNewDesktopShortcuts
     # PowerShell 7 reads an ISO date in JSON back as a DateTime.
     if ($settings.LastUpdateCheckUtc -is [datetime]) {
         $settings.LastUpdateCheckUtc = $settings.LastUpdateCheckUtc.ToUniversalTime().ToString("o")
@@ -218,6 +233,7 @@ function Save-WingetterSettings {
     $settingsToSave.Schema = "Wingetter.Settings.v1"
     $settingsToSave.PrivateIconMode = [bool]$settingsToSave.PrivateIconMode
     $settingsToSave.CheckForUpdates = [bool]$settingsToSave.CheckForUpdates
+    $settingsToSave.RemoveNewDesktopShortcuts = [bool]$settingsToSave.RemoveNewDesktopShortcuts
     $settingsToSave.UpdatedAtUtc = (Get-Date).ToUniversalTime().ToString("o")
 
     $json = ($settingsToSave | ConvertTo-Json -Depth 6) + [Environment]::NewLine

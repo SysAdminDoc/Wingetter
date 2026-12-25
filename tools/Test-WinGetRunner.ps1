@@ -927,6 +927,68 @@ Google Chrome Google.Chrome 124.0   Blocking
     }
 }
 
+if (Get-Command Remove-WingetterNewDesktopShortcuts -ErrorAction SilentlyContinue) {
+    # A temp folder stands in for the desktop. An old app folder is stamped in
+    # 2020 so only the app "installed" after the snapshot counts as touched.
+    $shortcutRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("wingetter-shortcuts-" + [guid]::NewGuid().ToString("N"))
+    $desk = Join-Path $shortcutRoot "Desktop"
+    $oldApp = Join-Path $shortcutRoot "OldApp"
+    $newApp = Join-Path $shortcutRoot "NewApp"
+    $shell = New-Object -ComObject WScript.Shell
+    try {
+        foreach ($dir in @($desk, $oldApp)) { [void](New-Item -ItemType Directory -Path $dir -Force) }
+        $oldExe = Join-Path $oldApp "old.exe"
+        Set-Content -LiteralPath $oldExe -Value "old" -Encoding ASCII
+        $longAgo = [datetime]::new(2020, 1, 1, 0, 0, 0, [DateTimeKind]::Utc)
+        [System.IO.File]::SetCreationTimeUtc($oldExe, $longAgo); [System.IO.File]::SetLastWriteTimeUtc($oldExe, $longAgo)
+        [System.IO.Directory]::SetCreationTimeUtc($oldApp, $longAgo); [System.IO.Directory]::SetLastWriteTimeUtc($oldApp, $longAgo)
+        $makeLink = {
+            param([string]$LinkPath, [string]$Target)
+            $link = $shell.CreateShortcut($LinkPath)
+            $link.TargetPath = $Target
+            $link.Save()
+        }
+        & $makeLink (Join-Path $desk "Had before.lnk") $oldExe
+        $snapshot = Get-WingetterDesktopShortcutSnapshot -Folders @($desk)
+        $since = [datetime]::UtcNow
+
+        [void](New-Item -ItemType Directory -Path $newApp -Force)
+        $newExe = Join-Path $newApp "new.exe"
+        Set-Content -LiteralPath $newExe -Value "new" -Encoding ASCII
+        & $makeLink (Join-Path $desk "New App.lnk") $newExe
+        & $makeLink (Join-Path $desk "Unrelated.lnk") $oldExe
+        $results = @(Remove-WingetterNewDesktopShortcuts -Snapshot $snapshot -Folders @($desk) -SinceUtc $since -AdminFolders @())
+        $byName = @{}
+        foreach ($row in $results) { $byName[[string]$row.Name] = $row }
+
+        if (!$byName.ContainsKey("New App") -or $byName["New App"].Status -ne "REMOVED" -or (Test-Path -LiteralPath (Join-Path $desk "New App.lnk"))) {
+            Add-Failure "A new shortcut to an app written during the run should be removed."
+        }
+        if (!$byName.ContainsKey("Unrelated") -or $byName["Unrelated"].Status -ne "KEPT" -or !(Test-Path -LiteralPath (Join-Path $desk "Unrelated.lnk"))) {
+            Add-Failure "A new shortcut to a folder the run didn't touch should be kept."
+        }
+        if ($byName.ContainsKey("Had before") -or !(Test-Path -LiteralPath (Join-Path $desk "Had before.lnk"))) {
+            Add-Failure "A shortcut that was on the desktop before the run must not be touched."
+        }
+
+        # A shortcut Windows won't let us delete is reported, not fatal. The
+        # read-only flag stands in for the shared desktop's admin-only ACL.
+        $lockedLink = Join-Path $desk "Locked.lnk"
+        & $makeLink $lockedLink $newExe
+        Set-ItemProperty -LiteralPath $lockedLink -Name IsReadOnly -Value $true
+        $locked = @(Remove-WingetterNewDesktopShortcuts -Snapshot $snapshot -Folders @($desk) -SinceUtc $since -AdminFolders @($desk) | Where-Object { $_.Name -eq "Locked" })
+        if ($locked.Count -ne 1 -or $locked[0].Status -ne "SKIPPED" -or $locked[0].Detail -notlike "*needs administrator rights*" -or !(Test-Path -LiteralPath $lockedLink)) {
+            Add-Failure "A shortcut on the shared desktop that can't be deleted should be logged as skipped for administrator rights."
+        }
+    } finally {
+        [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($shell)
+        Set-ItemProperty -LiteralPath (Join-Path $desk "Locked.lnk") -Name IsReadOnly -Value $false -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $shortcutRoot -Recurse -Force -ErrorAction SilentlyContinue
+    }
+} else {
+    Add-Failure "Remove-WingetterNewDesktopShortcuts is missing."
+}
+
 if ($failures.Count -gt 0) {
     Write-Host "WinGet runner validation failed:" -ForegroundColor Red
     foreach ($failure in $failures) {

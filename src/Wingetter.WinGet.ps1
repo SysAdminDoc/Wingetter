@@ -1924,3 +1924,105 @@ function Get-WinGetPackageDetails {
         ExitCode         = $capture.ExitCode
     }
 }
+
+# Installers and upgrades often put a shortcut back on the desktop, and winget
+# has no switch to stop it. With the run option on, the worker lists the .lnk
+# files on both desktops before the run and removes, afterwards, only the new
+# ones that point at something the run wrote.
+function Get-WingetterDesktopFolders {
+    $folders = [System.Collections.Generic.List[string]]::new()
+    foreach ($special in @("DesktopDirectory", "CommonDesktopDirectory")) {
+        $path = [Environment]::GetFolderPath($special)
+        if (![string]::IsNullOrWhiteSpace($path) -and (Test-Path -LiteralPath $path -PathType Container) -and !$folders.Contains($path)) {
+            $folders.Add($path)
+        }
+    }
+    return [string[]]$folders.ToArray()
+}
+
+function Get-WingetterDesktopShortcutSnapshot {
+    param([string[]]$Folders)
+
+    $snapshot = @{}
+    foreach ($folder in @($Folders)) {
+        if ([string]::IsNullOrWhiteSpace($folder) -or !(Test-Path -LiteralPath $folder -PathType Container)) { continue }
+        foreach ($file in @(Get-ChildItem -LiteralPath $folder -Filter "*.lnk" -File -Force -ErrorAction SilentlyContinue)) {
+            $snapshot[$file.FullName.ToLowerInvariant()] = $true
+        }
+    }
+    return $snapshot
+}
+
+function Get-WingetterShortcutTargetPath {
+    param([string]$ShortcutPath)
+
+    $shell = $null
+    try {
+        $shell = New-Object -ComObject WScript.Shell
+        return [Environment]::ExpandEnvironmentVariables([string]$shell.CreateShortcut($ShortcutPath).TargetPath)
+    } catch {
+        return ""
+    } finally {
+        if ($null -ne $shell) { [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($shell) }
+    }
+}
+
+function Test-WingetterPathWrittenSince {
+    # True when the target file, or the folder it sits in, was created or
+    # written at or after the time given. A new install creates the folder; an
+    # upgrade rewrites the files.
+    param(
+        [string]$TargetPath,
+        [datetime]$SinceUtc
+    )
+
+    if ([string]::IsNullOrWhiteSpace($TargetPath)) { return $false }
+    $folder = $null
+    if (Test-Path -LiteralPath $TargetPath -PathType Leaf) {
+        $file = Get-Item -LiteralPath $TargetPath -Force -ErrorAction SilentlyContinue
+        if ($file -and ($file.LastWriteTimeUtc -ge $SinceUtc -or $file.CreationTimeUtc -ge $SinceUtc)) { return $true }
+        $folder = Split-Path -Parent $TargetPath
+    } elseif (Test-Path -LiteralPath $TargetPath -PathType Container) {
+        $folder = $TargetPath
+    } else {
+        return $false
+    }
+    $folderItem = Get-Item -LiteralPath $folder -Force -ErrorAction SilentlyContinue
+    return [bool]($folderItem -and ($folderItem.LastWriteTimeUtc -ge $SinceUtc -or $folderItem.CreationTimeUtc -ge $SinceUtc))
+}
+
+function Remove-WingetterNewDesktopShortcuts {
+    param(
+        [hashtable]$Snapshot,
+        [string[]]$Folders,
+        [datetime]$SinceUtc,
+        [string[]]$AdminFolders = @([Environment]::GetFolderPath("CommonDesktopDirectory"))
+    )
+
+    $results = [System.Collections.ArrayList]::new()
+    if ($null -eq $Snapshot) { return @() }
+    foreach ($folder in @($Folders)) {
+        if ([string]::IsNullOrWhiteSpace($folder) -or !(Test-Path -LiteralPath $folder -PathType Container)) { continue }
+        $needsAdmin = @($AdminFolders | Where-Object { ![string]::IsNullOrWhiteSpace($_) -and $_.TrimEnd('\') -ieq $folder.TrimEnd('\') }).Count -gt 0
+        foreach ($file in @(Get-ChildItem -LiteralPath $folder -Filter "*.lnk" -File -Force -ErrorAction SilentlyContinue)) {
+            if ($Snapshot.ContainsKey($file.FullName.ToLowerInvariant())) { continue }
+            $target = Get-WingetterShortcutTargetPath -ShortcutPath $file.FullName
+            $name = [System.IO.Path]::GetFileNameWithoutExtension($file.Name)
+            if (!(Test-WingetterPathWrittenSince -TargetPath $target -SinceUtc $SinceUtc)) {
+                $why = if ([string]::IsNullOrWhiteSpace($target)) { "Kept: Wingetter couldn't read where it points." } else { "Kept: it points to $target, which this run didn't change." }
+                [void]$results.Add([PSCustomObject]@{ Name = $name; Path = $file.FullName; Target = $target; Status = "KEPT"; Detail = $why })
+                continue
+            }
+            try {
+                [System.IO.File]::Delete($file.FullName)
+                [void]$results.Add([PSCustomObject]@{ Name = $name; Path = $file.FullName; Target = $target; Status = "REMOVED"; Detail = "Removed the new desktop shortcut to $target." })
+            } catch [System.UnauthorizedAccessException] {
+                $why = if ($needsAdmin) { "Not removed: deleting a shortcut on the shared desktop needs administrator rights." } else { "Not removed: Windows refused access to $($file.FullName)." }
+                [void]$results.Add([PSCustomObject]@{ Name = $name; Path = $file.FullName; Target = $target; Status = "SKIPPED"; Detail = $why })
+            } catch {
+                [void]$results.Add([PSCustomObject]@{ Name = $name; Path = $file.FullName; Target = $target; Status = "SKIPPED"; Detail = "Not removed: $($_.Exception.Message)" })
+            }
+        }
+    }
+    return @($results.ToArray())
+}

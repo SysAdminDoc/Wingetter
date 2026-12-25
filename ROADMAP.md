@@ -15,17 +15,6 @@ The evidence for each item is in RESEARCH.md.
 
 ### P3
 
-- [ ] P3 — Optional: remove desktop shortcuts that a run created
-  Why: installers and upgrades put shortcuts back on the desktop, and users have asked winget for an off switch for years. winget itself has no such option.
-  Evidence: winget-cli #1545 "Disable adding a shortcut on the desktop for upgrades" (146 reactions, closed as not planned) and #6068 (2026-02-25). Nintune offers to "stop desktop shortcuts from being created", but only for its Ninite-backed apps; its page says its WinGet apps "don't have all the great features of Ninite apps". Grep for `.lnk`, "shortcut" and `DesktopDirectory` in `src\` finds nothing.
-  Touches: `src\Wingetter.Ui.ps1` (run options), `src\Wingetter.WinGet.ps1` or a small new helper, `src\Wingetter.Common.ps1` (setting), `tools\Test-WinGetRunner.ps1`.
-  Acceptance:
-  - With "Remove new desktop shortcuts after the run" checked (off by default), the worker snapshots `.lnk` files in the user and public Desktop folders before the run.
-  - After the run it deletes only shortcuts that are new and point into a folder the run touched, and logs each removal.
-  - Public Desktop removals that need elevation are logged as skipped.
-  - A test with a temp desktop folder covers it.
-  Complexity: M
-
 - [ ] P3 — Register the check-only update watcher from Settings, for the exe and raw-script launches
   Why: the README advertises an optional scheduled update check, but `Register-WingetterUpdateWatcherTask` is only reachable through `tools\Register-UpdateWatcher.ps1` in a repo checkout. The release exe and the downloaded launcher have no `tools\` folder.
   Evidence: `Register-WingetterUpdateWatcherTask` and `New-WingetterUpdateWatcherTaskActionArguments` (`src\Wingetter.UpdateWatcher.ps1`) build a `powershell.exe -File <ScriptPath>` action. Nothing in `src\Wingetter.Ui.ps1` calls them. WAU and Patch My PC Home Updater make the schedule a main feature.
