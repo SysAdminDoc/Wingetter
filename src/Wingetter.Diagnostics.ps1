@@ -196,6 +196,7 @@ function Get-WingetterDiagnosticsCatalogInfo {
         Elevation           = [string](Get-WingetterElevationState).State
         CatalogCategories   = [int]$categories
         CatalogApps         = [int]$apps
+        CatalogIdsChecked   = if (Get-Command Get-WingetterCatalogInfo -ErrorAction SilentlyContinue) { [string](Get-WingetterCatalogInfo).IdsCheckedUtc } else { "" }
         RootPath            = $root
     }
 }

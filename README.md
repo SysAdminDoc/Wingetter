@@ -53,6 +53,7 @@ Wingetter ships **710 applications** across **39 categories**.
 - A preflight plan comes before every run. Review what will run and skip packages that are current, pinned, blocked or unresolved. The JSON plan is saved with the run logs.
 - Update mode switches from installing to upgrading the apps you already have. When winget says an update worked but the old version is still listed afterwards, the log flags it instead of showing a plain success.
 - To uninstall, tick the apps and click **Uninstall selected** on the Installed page. You get the same review plan first, and any ticked app that isn't installed is skipped.
+- When winget has no package for a catalog app, its log row has a **Report this entry** link. It opens a new GitHub issue in your browser with the app, its ID and your versions filled in, and nothing is sent until you submit it. The About page shows the date the catalog was last checked against winget.
 - Installed apps are detected in the background. The scan prefers `Microsoft.WinGet.Client`, falls back to `winget list`, and caches the versions it finds under `%APPDATA%\Wingetter`.
 - WinGet pin controls let you see pin state, add standard, blocking or installed-version pins, remove pins, and opt into updating pinned packages.
 - Silent install and accepting agreements are checkboxes, for hands-free deployment. These run options, including Include pinned updates, stay the way you left them for the next launch.
@@ -226,7 +227,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Invoke-Validation.ps
 
 `catalog/winget.json` is the single source of truth for the app catalog, and `catalog/groups.json` is the source for the built-in groups. Local runs load the catalog JSON directly, and packaged runs embed a base64 snapshot generated from the same file. `Sync-EmbeddedCatalog.ps1` refreshes only the built-in group fallback and verifies that the catalog module uses the canonical JSON loader. `Test-Catalog.ps1` checks that the launcher and modules parse, that versions agree, that package IDs are unique, and that built-in group references, catalog loading, the README counts and the changelog format are all in order.
 
-`Test-CatalogIds.ps1` compares every package ID in the catalog, the built-in groups and the gallery profiles with the winget community source index. An ID that has left winget fails the check, and so does one that only differs in letter case, since winget's exact match is case-sensitive. The index is a 4 MB download from winget's CDN that's kept for 24 hours. With no network the check reports SKIPPED, and the validation summary says so instead of counting it as a pass.
+`Test-CatalogIds.ps1` compares every package ID in the catalog, the built-in groups and the gallery profiles with the winget community source index. An ID that has left winget fails the check, and so does one that only differs in letter case, since winget's exact match is case-sensitive. The index is a 4 MB download from winget's CDN that's kept for 24 hours. With no network the check reports SKIPPED, and the validation summary says so instead of counting it as a pass. Run it with `-RecordCheckDate` before a release to write today's date into the catalog as `idsCheckedUtc`, then run `Sync-EmbeddedCatalog.ps1` and `Sync-LauncherManifest.ps1`, since the catalog's hash is pinned.
 
 ## Contributing
 

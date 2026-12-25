@@ -15,15 +15,6 @@ The evidence for each item is in RESEARCH.md.
 
 ### P3
 
-- [ ] P3 — Add "Report this entry" to a not-found result and show the catalog's check date
-  Why: catalog IDs go stale as publishers rename packages. 136 had gone by 2026-12-24, and the people who hit a dead one first are users.
-  Evidence: OpenWin shows its catalog check date and "links to a pre-filled issue report for broken packages". winutil fixed OpenCode's renamed ID only after it broke (PR #5270). Wingetter's results already identify `0x8A150014` as "WinGet has no package with this ID", and `catalog/winget.json` has no check date field.
-  Touches: `src\Wingetter.Ui.ps1` (result row action, About text), `src\Wingetter.Catalog.ps1`, `tools\Test-CatalogIds.ps1` (writes the date), `catalog/winget.json`, `src\Wingetter.Diagnostics.ps1`.
-  Acceptance:
-  - A NOT FOUND result has a "Report this entry" action that opens the browser on a new-issue page with the title, package ID, catalog version and WinGet version filled in. Nothing is sent until the user submits the form.
-  - `Test-CatalogIds.ps1` records the date of its last passing run in `catalog/winget.json`, and the app shows "Catalog checked against winget on <date>" in its About text and diagnostics.
-  Complexity: S
-
 - [ ] P3 — Run the UI smoke under PowerShell 7 and record what breaks
   Why: Microsoft deprecated Windows PowerShell 5.1 on 2026-11-17. Windows 11 26H2 and Server 2025 are the last versions with it on by default, the next has it as a Feature on Demand, and a later one drops it. Nobody knows yet whether Wingetter's window runs under PowerShell 7.
   Evidence: KB5137172. `Wingetter.ps1` says `#Requires -Version 5.1` and has no edition check, the update watcher's task runs `powershell.exe`, and PS2EXE's README says it "can only compile Powershell 5.1 compatible scripts".

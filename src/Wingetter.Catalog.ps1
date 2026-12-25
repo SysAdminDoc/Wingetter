@@ -46,7 +46,15 @@ function ConvertFrom-WingetterCatalogJsonText {
             }
         }
 
-        if ($database.Keys.Count -gt 0) { return $database }
+        if ($database.Keys.Count -gt 0) {
+            $checkedProperty = $catalog.PSObject.Properties["idsCheckedUtc"]
+            $versionProperty = $catalog.PSObject.Properties["version"]
+            $Script:WingetterCatalogInfo = [PSCustomObject]@{
+                Version       = if ($versionProperty) { [string]$versionProperty.Value } else { "" }
+                IdsCheckedUtc = if ($checkedProperty) { [string]$checkedProperty.Value } else { "" }
+            }
+            return $database
+        }
     } catch {
         Write-Warning "Could not load catalog from '$SourceLabel': $($_.Exception.Message)."
     }
@@ -65,6 +73,47 @@ function ConvertFrom-WingetterCatalogJson {
         Write-Warning "Could not read catalog from '$Path': $($_.Exception.Message)."
         return $null
     }
+}
+
+function Get-WingetterCatalogInfo {
+    $info = Get-Variable -Name WingetterCatalogInfo -Scope Script -ValueOnly -ErrorAction SilentlyContinue
+    if ($null -eq $info) { return [PSCustomObject]@{ Version = ""; IdsCheckedUtc = "" } }
+    return $info
+}
+
+# tools\Test-CatalogIds.ps1 -RecordCheckDate writes idsCheckedUtc into the
+# catalog after a passing run against the winget source index.
+function Get-WingetterCatalogCheckedText {
+    param([object]$CatalogInfo = (Get-WingetterCatalogInfo))
+
+    $checked = [string](Get-WingetterObjectPropertyValue -InputObject $CatalogInfo -PropertyName "IdsCheckedUtc")
+    if ([string]::IsNullOrWhiteSpace($checked)) { return "The catalog hasn't been checked against winget yet." }
+    return "Catalog checked against winget on $checked."
+}
+
+# A catalog app that winget says doesn't exist gets a "Report this entry" link.
+# It opens a new GitHub issue with the details filled in, and nothing is sent
+# until the person submits the form.
+function New-WingetterCatalogReportUrl {
+    param(
+        [string]$PackageId,
+        [string]$PackageName = "",
+        [string]$CatalogVersion = "",
+        [string]$WinGetVersion = ""
+    )
+
+    $title = "Catalog entry not found: $PackageId"
+    $body = @(
+        "Wingetter's catalog lists this app, but WinGet says it has no package with this ID.",
+        "",
+        "- App: $PackageName",
+        "- Package ID: $PackageId",
+        "- Catalog version: $CatalogVersion",
+        "- WinGet version: $WinGetVersion",
+        "",
+        "If you know the app's new ID, or that it left winget, add it here."
+    ) -join "`n"
+    return "https://github.com/SysAdminDoc/Wingetter/issues/new?title=$([uri]::EscapeDataString($title))&body=$([uri]::EscapeDataString($body))"
 }
 
 function Get-WingetterEmbeddedCatalogJson {

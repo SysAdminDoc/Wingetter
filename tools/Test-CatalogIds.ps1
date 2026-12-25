@@ -18,13 +18,18 @@ be downloaded and no fresh copy is cached, or when winsqlite3.dll is missing.
 
 .PARAMETER SourceIndexPath
 A source2.msix or an index.db to check against instead of downloading one.
+
+.PARAMETER RecordCheckDate
+After a passing run, write today's UTC date into catalog\winget.json as
+idsCheckedUtc. The app shows it in About and in diagnostics.
 #>
 param(
     [string]$RepoRoot = (Join-Path $PSScriptRoot ".."),
     [string]$SourceIndexPath = "",
     [string]$IndexUrl = "https://cdn.winget.microsoft.com/cache/source2.msix",
     [string]$CacheDirectory = (Join-Path ([System.IO.Path]::GetTempPath()) "wingetter-source-index"),
-    [int]$MaxCacheAgeHours = 24
+    [int]$MaxCacheAgeHours = 24,
+    [switch]$RecordCheckDate
 )
 
 Set-StrictMode -Version Latest
@@ -253,3 +258,26 @@ if ($failures.Count -gt 0) {
 }
 
 Write-Host "Catalog ID validation passed: $($checked.Count) package IDs found among the $($indexIds.Count) in the winget source index ($indexNote)."
+
+# The app shows this date in About and in diagnostics. It's only written when
+# asked, because the catalog's hash is pinned in Wingetter.ps1 and the embedded
+# copy: run tools\Sync-EmbeddedCatalog.ps1 and tools\Sync-LauncherManifest.ps1
+# after recording it.
+if ($RecordCheckDate) {
+    $catalogFile = Join-Path (Resolve-Path $RepoRoot).Path "catalog\winget.json"
+    $catalogText = [System.IO.File]::ReadAllText($catalogFile)
+    $today = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd")
+    $checkedLine = [regex]::new('"idsCheckedUtc":\s*"[^"]*"')
+    if ($checkedLine.IsMatch($catalogText)) {
+        $catalogText = $checkedLine.Replace($catalogText, ('"idsCheckedUtc":  "' + $today + '"'), 1)
+    } else {
+        $versionLine = [regex]::new('(?m)^(?<indent>\s*)"version":\s*"[^"]*",\r?\n')
+        $versionMatch = $versionLine.Match($catalogText)
+        if (!$versionMatch.Success) { throw "Could not find the version line in $catalogFile to record the check date after." }
+        $newLine = if ($versionMatch.Value.EndsWith("`r`n")) { "`r`n" } else { "`n" }
+        $insert = $versionMatch.Groups["indent"].Value + '"idsCheckedUtc":  "' + $today + '",' + $newLine
+        $catalogText = $catalogText.Insert($versionMatch.Index + $versionMatch.Length, $insert)
+    }
+    [System.IO.File]::WriteAllText($catalogFile, $catalogText, [System.Text.UTF8Encoding]::new($false))
+    Write-Host "Recorded idsCheckedUtc $today in $catalogFile."
+}

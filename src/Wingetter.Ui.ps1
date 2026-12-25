@@ -708,7 +708,8 @@ function Start-WingetterOperationWorker {
                     }
                     default {
                         $fail++
-                        Send-WingetterOperationMessage @{ Type = "Log"; AppName = [string]$app.Name; Status = "FAILED"; Detail = [string]$result.Detail }
+                        $failedClass = if ($result.PSObject.Properties["ExitCodeClass"]) { [string]$result.ExitCodeClass } else { "" }
+                        Send-WingetterOperationMessage @{ Type = "Log"; AppName = [string]$app.Name; Status = "FAILED"; Detail = [string]$result.Detail; PackageId = [string]$app.WingetId; ExitCodeClass = $failedClass }
                     }
                 }
                 if ([bool]$cancelToken["Cancelled"]) { break }
@@ -4348,6 +4349,7 @@ function Show-WinGetInstallerGUI {
     }
     $checkWinGet = {
         $status = Test-WingetterPackageSource -SourceAdapter $ui["PackageSource"]
+        $ui["WinGetVersion"] = [string](Get-WingetterObjectPropertyValue -InputObject $status -PropertyName "Version")
         $readiness = & $GetWinGetReadiness $status
         if ($readiness) {
             $WinGetStatus.ToolTip = ($readiness.Detail -join "`n")
@@ -5239,7 +5241,7 @@ function Show-WinGetInstallerGUI {
 
     # Helper: add log entry to log panel
     $AddLogEntry = {
-        param([string]$AppName, [string]$Status, [string]$Color = "", [string]$Detail = "")
+        param([string]$AppName, [string]$Status, [string]$Color = "", [string]$Detail = "", [string]$ReportPackageId = "")
         [void]$Color
         $statusKind = Get-WingetterLogStatusKind -Status $Status
         $statusBg = if ($ui["IsDark"]) {
@@ -5280,6 +5282,24 @@ function Show-WinGetInstallerGUI {
         $theme = if ($ui["IsDark"]) { $ui["Themes"]["Dark"] } else { $ui["Themes"]["Light"] }
         $nameText.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString($theme["LogText"])
         [System.Windows.Controls.Grid]::SetColumn($nameText, 0)
+        if (![string]::IsNullOrWhiteSpace($ReportPackageId)) {
+            $reportUrl = New-WingetterCatalogReportUrl -PackageId $ReportPackageId -PackageName $AppName -CatalogVersion ([string](Get-WingetterCatalogInfo).Version) -WinGetVersion ([string]$ui["WinGetVersion"])
+            $reportLink = New-Object System.Windows.Documents.Hyperlink
+            [void]$reportLink.Inlines.Add("Report this entry")
+            $reportLink.Tag = $reportUrl
+            $reportLink.ToolTip = "Opens a new GitHub issue in your browser with this app's details filled in. Nothing is sent until you submit it."
+            $reportLink.SetResourceReference([System.Windows.Documents.TextElement]::ForegroundProperty, "AccentText")
+            $reportLink.Add_Click({
+                param($linkSender, $linkArgs)
+                [void]$linkArgs
+                $target = [string]$linkSender.Tag
+                if ($target -like "https://github.com/SysAdminDoc/Wingetter/issues/new?*") {
+                    try { Start-Process $target } catch { $ProgressText.Text = "Couldn't open the browser: $($_.Exception.Message)" }
+                }
+            }.GetNewClosure())
+            [void]$nameText.Inlines.Add([System.Windows.Documents.LineBreak]::new())
+            [void]$nameText.Inlines.Add($reportLink)
+        }
         $statusBadge = New-Object System.Windows.Controls.Border
         $statusBadge.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString($theme["LogEntryBg"])
         $statusBadge.CornerRadius = [System.Windows.CornerRadius]::new(8)
@@ -5487,7 +5507,8 @@ function Show-WinGetInstallerGUI {
                         & $SetSkipPackageOffer $false
                     }
                     "Log" {
-                        & $AddLogEntry ([string]$message.AppName) ([string]$message.Status) ([string]$message.Color) ([string]$message.Detail)
+                        $reportId = if ($message.PSObject.Properties["ExitCodeClass"] -and [string]$message.ExitCodeClass -eq "NotFound") { [string]$message.PackageId } else { "" }
+                        & $AddLogEntry ([string]$message.AppName) ([string]$message.Status) ([string]$message.Color) ([string]$message.Detail) $reportId
                         & $SetSkipPackageOffer $false
                     }
                     "LongRunning" {
@@ -6451,6 +6472,10 @@ function Show-WinGetInstallerGUI {
     $aboutTitle.Margin = [System.Windows.Thickness]::new(0, 14, 0, 0)
     [void]$aboutBrand.Children.Add($aboutTitle)
     [void]$aboutBrand.Children.Add((& $NewPageText "Version v$Script:WingetterVersion" 12 "AccentText" "SemiBold"))
+    $aboutCatalogChecked = & $NewPageText (Get-WingetterCatalogCheckedText) 11.5 "SecondaryText"
+    $aboutCatalogChecked.Margin = [System.Windows.Thickness]::new(0, 4, 0, 0)
+    [void]$aboutBrand.Children.Add($aboutCatalogChecked)
+    $ui["PageControls"]["AboutCatalogCheckedText"] = $aboutCatalogChecked
     $aboutDescription = & $NewPageText "Curated WinGet discovery, reviewed install and update plans, reusable profiles, source policy, offline cache, diagnostics, and exportable local evidence." 12 "SecondaryText"
     $aboutDescription.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
     [void]$aboutBrand.Children.Add($aboutDescription)
@@ -7905,6 +7930,19 @@ function Show-WinGetInstallerGUI {
         $smokeLogFoldersAfter = @(Get-ChildItem -LiteralPath $smokeLogRoot -Directory -ErrorAction SilentlyContinue).Count
         if ($smokeLogFoldersAfter -ne $smokeLogFoldersBefore) {
             Add-WingetterUiSmokeFailure -Ui $ui -Message "Cancelling the review left a run log folder behind ($smokeLogFoldersBefore before, $smokeLogFoldersAfter after)."
+        }
+
+        # A package winget doesn't know gets a "Report this entry" link, and
+        # About shows when the catalog was last checked against winget.
+        & $AddLogEntry "Gone App" "FAILED" "" "WinGet has no package with this ID." "Gone.App"
+        $smokeReportRow = $LogEntriesPanel.Children[$LogEntriesPanel.Children.Count - 1]
+        $smokeReportLinks = @($smokeReportRow.Child.Children[0].Inlines | Where-Object { $_ -is [System.Windows.Documents.Hyperlink] })
+        if ($smokeReportLinks.Count -ne 1 -or [string]$smokeReportLinks[0].Tag -notlike "https://github.com/SysAdminDoc/Wingetter/issues/new?title=Catalog%20entry%20not%20found%3A%20Gone.App&body=*") {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "A NOT FOUND log row should carry one 'Report this entry' link to a new issue."
+        }
+        $LogEntriesPanel.Children.Remove($smokeReportRow)
+        if ([string]$ui["PageControls"]["AboutCatalogCheckedText"].Text -notlike "Catalog checked against winget on *") {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "About should say when the catalog was checked; it says '$($ui["PageControls"]["AboutCatalogCheckedText"].Text)'."
         }
 
         [void]$Window.Close()

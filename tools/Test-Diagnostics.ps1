@@ -229,6 +229,21 @@ if (!(Test-Path -LiteralPath $appModulePath)) {
     }
 }
 
+# The catalog's check date reaches About and diagnostics, and a NOT FOUND row's
+# report link opens a prefilled new-issue page on this repository only.
+$catalogChecked = [string](Get-WingetterCatalogInfo).IdsCheckedUtc
+if ($catalogChecked -notmatch '^\d{4}-\d{2}-\d{2}$' -or (Get-WingetterCatalogCheckedText) -ne "Catalog checked against winget on $catalogChecked." -or [string](Get-WingetterDiagnosticsCatalogInfo).CatalogIdsChecked -ne $catalogChecked) {
+    Add-Failure "The catalog check date '$catalogChecked' didn't reach the About text and diagnostics."
+}
+if ((Get-WingetterCatalogCheckedText -CatalogInfo ([PSCustomObject]@{ Version = "v1"; IdsCheckedUtc = "" })) -ne "The catalog hasn't been checked against winget yet.") {
+    Add-Failure "A catalog without a check date should say it hasn't been checked."
+}
+$reportUrl = New-WingetterCatalogReportUrl -PackageId "Gone.App" -PackageName "Gone App" -CatalogVersion "v6.3.0" -WinGetVersion "v1.30.320"
+$reportBody = [uri]::UnescapeDataString(($reportUrl -split '&body=', 2)[1])
+if ($reportUrl -notlike "https://github.com/SysAdminDoc/Wingetter/issues/new?title=Catalog%20entry%20not%20found%3A%20Gone.App&body=*" -or $reportBody -notmatch '- Package ID: Gone\.App' -or $reportBody -notmatch '- Catalog version: v6\.3\.0' -or $reportBody -notmatch '- WinGet version: v1\.30\.320') {
+    Add-Failure "The report link was '$reportUrl'."
+}
+
 if ($failures.Count -gt 0) {
     Write-Host "Diagnostics validation failed:" -ForegroundColor Red
     foreach ($failure in $failures) {
