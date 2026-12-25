@@ -38,6 +38,7 @@ All notable changes to Wingetter will be documented in this file.
 - Added: "Install silently when supported", "Accept package and source agreements" and "Include pinned updates" are remembered between launches. They used to go back to their defaults every time, so anyone who works differently had to untick them again.
 - Fixed: Cancelling the run review no longer leaves an empty log folder behind. The folder under `%APPDATA%\Wingetter\logs` is created when a run starts. Run logs are also trimmed now. Only the newest 50 run folders are kept (`RunLogKeepCount` in settings), checked at startup and after each run, and the folder of the run you just finished is never removed.
 - Added: When winget says it has no package for a catalog app, that log row gets a "Report this entry" link. It opens a new GitHub issue in your browser with the app name, package ID, catalog version and WinGet version filled in, and nothing is sent until you submit it. The About page and the diagnostics bundle now show when the catalog was last checked against winget. The current catalog was checked on 2026-12-25.
+- Added: `Wingetter.ps1` is now checked under PowerShell 7 as well as Windows PowerShell 5.1. The window opens, works through the UI smoke and closes cleanly under 7.6, and release validation runs the smoke under both when PowerShell 7 is installed.
 
 ## [v6.3.0] - 2026-12-07
 

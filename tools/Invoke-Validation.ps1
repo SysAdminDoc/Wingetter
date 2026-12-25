@@ -11,6 +11,18 @@ $windowsPowerShell = Join-Path $env:WINDIR "System32\WindowsPowerShell\v1.0\powe
 if (!(Test-Path $windowsPowerShell)) {
     $windowsPowerShell = (Get-Process -Id $PID).Path
 }
+$powerShell7 = Join-Path $env:ProgramFiles "PowerShell\7\pwsh.exe"
+if (!(Test-Path $powerShell7)) {
+    $pwshCommand = Get-Command pwsh.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    $powerShell7 = if ($pwshCommand) { $pwshCommand.Source } else { "" }
+}
+# Windows PowerShell started from PowerShell 7 inherits 7's module path, loads
+# 7's Utility module and loses Get-FileHash. Its own defaults avoid that.
+$windowsPowerShellModulePath = @(
+    (Join-Path ([Environment]::GetFolderPath("MyDocuments")) "WindowsPowerShell\Modules"),
+    (Join-Path $env:ProgramFiles "WindowsPowerShell\Modules"),
+    (Join-Path $env:WINDIR "System32\WindowsPowerShell\v1.0\Modules")
+) -join ";"
 
 $failures = New-Object System.Collections.Generic.List[string]
 $skipped = New-Object System.Collections.Generic.List[string]
@@ -21,6 +33,8 @@ function Invoke-WingetterValidationStep {
         [string]$RelativePath,
         [string[]]$Arguments = @(),
         [switch]$UseSta,
+        # Run under PowerShell 7 instead of Windows PowerShell 5.1.
+        [switch]$UsePowerShell7,
         # Exit code a step uses to say "could not run here", for example with no network.
         [int]$SkipExitCode = -1
     )
@@ -34,12 +48,30 @@ function Invoke-WingetterValidationStep {
     Write-Host ""
     Write-Host "==> $Name" -ForegroundColor Cyan
 
+    $hostPath = $script:windowsPowerShell
+    if ($UsePowerShell7) {
+        if ([string]::IsNullOrWhiteSpace($script:powerShell7)) {
+            Write-Host "PowerShell 7 isn't installed, so this step can't run here." -ForegroundColor Yellow
+            $script:skipped.Add($Name)
+            return
+        }
+        $hostPath = $script:powerShell7
+    }
+
     $powerShellArgs = @("-NoProfile", "-ExecutionPolicy", "Bypass")
     if ($UseSta) { $powerShellArgs += "-STA" }
     $powerShellArgs += @("-File", $scriptPath)
     $powerShellArgs += $Arguments
 
-    & $script:windowsPowerShell @powerShellArgs
+    $savedModulePath = $env:PSModulePath
+    if ($PSVersionTable.PSEdition -eq "Core" -and [System.IO.Path]::GetFileName($hostPath) -ieq "powershell.exe") {
+        $env:PSModulePath = $script:windowsPowerShellModulePath
+    }
+    try {
+        & $hostPath @powerShellArgs
+    } finally {
+        $env:PSModulePath = $savedModulePath
+    }
     $exitCode = if ($null -ne $global:LASTEXITCODE) { [int]$global:LASTEXITCODE } else { 0 }
     if ($SkipExitCode -gt 0 -and $exitCode -eq $SkipExitCode) {
         $script:skipped.Add($Name)
@@ -69,6 +101,7 @@ $steps = @(
     @{ Name = "WinGet Configuration"; RelativePath = "tools\Test-ConfigurationExport.ps1" },
     @{ Name = "Visual Accessibility"; RelativePath = "tools\Test-VisualAccessibility.ps1" },
     @{ Name = "UI Smoke"; RelativePath = "tools\Test-UiSmoke.ps1"; UseSta = $true },
+    @{ Name = "UI Smoke (PowerShell 7)"; RelativePath = "tools\Test-UiSmoke.ps1"; UseSta = $true; UsePowerShell7 = $true },
     @{ Name = "Release Artifact"; RelativePath = "tools\Test-ReleaseArtifact.ps1" },
     @{ Name = "Launcher Manifest"; RelativePath = "tools\Test-LauncherManifest.ps1" },
     @{ Name = "Bundle"; RelativePath = "tools\Test-Bundle.ps1" },
@@ -79,8 +112,9 @@ $steps = @(
 foreach ($step in $steps) {
     $arguments = if ($step.ContainsKey("Arguments")) { [string[]]$step.Arguments } else { @() }
     $useSta = $step.ContainsKey("UseSta") -and [bool]$step.UseSta
+    $usePowerShell7 = $step.ContainsKey("UsePowerShell7") -and [bool]$step.UsePowerShell7
     $skipExitCode = if ($step.ContainsKey("SkipExitCode")) { [int]$step.SkipExitCode } else { -1 }
-    Invoke-WingetterValidationStep -Name $step.Name -RelativePath $step.RelativePath -Arguments $arguments -UseSta:$useSta -SkipExitCode $skipExitCode
+    Invoke-WingetterValidationStep -Name $step.Name -RelativePath $step.RelativePath -Arguments $arguments -UseSta:$useSta -UsePowerShell7:$usePowerShell7 -SkipExitCode $skipExitCode
 }
 
 Write-Host ""

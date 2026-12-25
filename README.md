@@ -131,7 +131,7 @@ Pre-configured package groups for common use cases:
 ## Requirements
 
 - Windows 10 or 11
-- PowerShell 5.1 or later (it ships with Windows 10 and up)
+- Windows PowerShell 5.1, which ships with Windows 10 and up. `Wingetter.ps1` also runs under PowerShell 7 (tested with 7.6). `Wingetter.exe` and the daily update check always use Windows PowerShell 5.1.
 - Windows Package Manager (winget). Wingetter detects it and offers to install it when it's missing.
 - An internet connection, for installing packages and fetching icons
 
@@ -221,7 +221,7 @@ The catalog lives in `catalog/` and the validation tools in `tools/`. One comman
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Invoke-Validation.ps1
 ```
 
-`Invoke-Validation.ps1` runs the catalog, catalog ID, profile, gallery, WinGet runner, search, package-source, source-policy, update, diagnostics, offline-cache, icon-download, configuration, accessibility, UI smoke screenshot, release-artifact, launcher-manifest, bundle, XAML, and PSScriptAnalyzer checks. Pass `-SkipAnalyzerInstall` if the run should fail when PSScriptAnalyzer is missing instead of installing it.
+`Invoke-Validation.ps1` runs the catalog, catalog ID, profile, gallery, WinGet runner, search, package-source, source-policy, update, diagnostics, offline-cache, icon-download, configuration, accessibility, UI smoke screenshot (once under Windows PowerShell 5.1 and again under PowerShell 7 when it's installed), release-artifact, launcher-manifest, bundle, XAML, and PSScriptAnalyzer checks. Pass `-SkipAnalyzerInstall` if the run should fail when PSScriptAnalyzer is missing instead of installing it.
 
 `Wingetter.ps1` is the launcher, and the runtime code lives in the `Wingetter.*.ps1` modules under `src/`. When there's no `src/` folder next to it, the launcher downloads those modules and the catalog from GitHub and checks their hashes. It asks for the files of its own release tag first, so a saved copy of a released launcher keeps working after `main` changes. A launcher taken from `main` between releases falls back to `main`'s files.
 
