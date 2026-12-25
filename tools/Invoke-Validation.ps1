@@ -13,13 +13,16 @@ if (!(Test-Path $windowsPowerShell)) {
 }
 
 $failures = New-Object System.Collections.Generic.List[string]
+$skipped = New-Object System.Collections.Generic.List[string]
 
 function Invoke-WingetterValidationStep {
     param(
         [string]$Name,
         [string]$RelativePath,
         [string[]]$Arguments = @(),
-        [switch]$UseSta
+        [switch]$UseSta,
+        # Exit code a step uses to say "could not run here", for example with no network.
+        [int]$SkipExitCode = -1
     )
 
     $scriptPath = Join-Path $script:repoRoot $RelativePath
@@ -38,7 +41,9 @@ function Invoke-WingetterValidationStep {
 
     & $script:windowsPowerShell @powerShellArgs
     $exitCode = if ($null -ne $global:LASTEXITCODE) { [int]$global:LASTEXITCODE } else { 0 }
-    if ($exitCode -ne 0) {
+    if ($SkipExitCode -gt 0 -and $exitCode -eq $SkipExitCode) {
+        $script:skipped.Add($Name)
+    } elseif ($exitCode -ne 0) {
         $script:failures.Add("$Name failed with exit code $exitCode.")
     }
 }
@@ -50,6 +55,7 @@ if (-not $SkipAnalyzerInstall) {
 
 $steps = @(
     @{ Name = "Catalog"; RelativePath = "tools\Test-Catalog.ps1" },
+    @{ Name = "Catalog IDs"; RelativePath = "tools\Test-CatalogIds.ps1"; SkipExitCode = 3 },
     @{ Name = "Profile JSON"; RelativePath = "tools\Test-ProfileJson.ps1" },
     @{ Name = "Profile Gallery"; RelativePath = "tools\Test-ProfileGallery.ps1" },
     @{ Name = "WinGet Runner"; RelativePath = "tools\Test-WinGetRunner.ps1" },
@@ -72,7 +78,8 @@ $steps = @(
 foreach ($step in $steps) {
     $arguments = if ($step.ContainsKey("Arguments")) { [string[]]$step.Arguments } else { @() }
     $useSta = $step.ContainsKey("UseSta") -and [bool]$step.UseSta
-    Invoke-WingetterValidationStep -Name $step.Name -RelativePath $step.RelativePath -Arguments $arguments -UseSta:$useSta
+    $skipExitCode = if ($step.ContainsKey("SkipExitCode")) { [int]$step.SkipExitCode } else { -1 }
+    Invoke-WingetterValidationStep -Name $step.Name -RelativePath $step.RelativePath -Arguments $arguments -UseSta:$useSta -SkipExitCode $skipExitCode
 }
 
 Write-Host ""
@@ -84,4 +91,8 @@ if ($failures.Count -gt 0) {
     exit 1
 }
 
-Write-Host "Wingetter validation passed ($($steps.Count) checks)." -ForegroundColor Green
+if ($skipped.Count -gt 0) {
+    Write-Host "Wingetter validation passed ($($steps.Count - $skipped.Count) of $($steps.Count) checks). Skipped, not passed: $($skipped -join ', ')." -ForegroundColor Yellow
+} else {
+    Write-Host "Wingetter validation passed ($($steps.Count) checks)." -ForegroundColor Green
+}

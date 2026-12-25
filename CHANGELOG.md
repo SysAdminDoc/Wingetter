@@ -11,6 +11,7 @@ All notable changes to Wingetter will be documented in this file.
 - Fixed: Install results now follow winget's own exit codes. An invalid package manifest used to show as UP TO DATE, because that code was filed under the wrong name. An install that needs a restart shows "SUCCESS (restart needed)", and the finish line names those apps. Failures say why when winget does: the app is running, another install is in progress, the ID wasn't found, a policy blocked it, or the package can't be installed from an administrator window.
 - Fixed: A failed install is no longer reported as UP TO DATE just because its output says "already installed". That wording check now only applies when winget exits cleanly.
 - Added: Run reports record each package's exit code meaning and whether a retry can work, plus a count of installs waiting on a restart.
+- Added: `tools\Test-CatalogIds.ps1` checks every catalog, group and gallery package ID against the winget community source index, and `Invoke-Validation.ps1` runs it by default. A removed ID or a letter-case difference now fails validation instead of waiting for someone to hit it. Offline, the check reports SKIPPED.
 
 ## [v6.3.0] - 2026-12-07
 

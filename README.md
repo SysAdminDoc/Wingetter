@@ -212,11 +212,13 @@ The catalog lives in `catalog/` and the validation tools in `tools/`. One comman
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Invoke-Validation.ps1
 ```
 
-`Invoke-Validation.ps1` runs the catalog, profile, gallery, WinGet runner, search, package-source, source-policy, update, diagnostics, offline-cache, configuration, accessibility, UI smoke screenshot, release-artifact, launcher-manifest, bundle, XAML, and PSScriptAnalyzer checks. Pass `-SkipAnalyzerInstall` if the run should fail when PSScriptAnalyzer is missing instead of installing it.
+`Invoke-Validation.ps1` runs the catalog, catalog ID, profile, gallery, WinGet runner, search, package-source, source-policy, update, diagnostics, offline-cache, configuration, accessibility, UI smoke screenshot, release-artifact, launcher-manifest, bundle, XAML, and PSScriptAnalyzer checks. Pass `-SkipAnalyzerInstall` if the run should fail when PSScriptAnalyzer is missing instead of installing it.
 
 `Wingetter.ps1` is the launcher, and the runtime code lives in the `Wingetter.*.ps1` modules under `src/`. When there's no `src/` folder next to it, the launcher downloads those modules and the catalog from fixed GitHub URLs and checks their hashes.
 
 `catalog/winget.json` is the single source of truth for the app catalog, and `catalog/groups.json` is the source for the built-in groups. Local runs load the catalog JSON directly, and packaged runs embed a base64 snapshot generated from the same file. `Sync-EmbeddedCatalog.ps1` refreshes only the built-in group fallback and verifies that the catalog module uses the canonical JSON loader. `Test-Catalog.ps1` checks that the launcher and modules parse, that versions agree, that package IDs are unique, and that built-in group references, catalog loading, the README counts and the changelog format are all in order.
+
+`Test-CatalogIds.ps1` compares every package ID in the catalog, the built-in groups and the gallery profiles with the winget community source index. An ID that has left winget fails the check, and so does one that only differs in letter case, since winget's exact match is case-sensitive. The index is a 4 MB download from winget's CDN that's kept for 24 hours. With no network the check reports SKIPPED, and the validation summary says so instead of counting it as a pass.
 
 ## Contributing
 

@@ -16,17 +16,6 @@ Research pass of 2026-12-24. The evidence is in RESEARCH.md.
 
 ### P1
 
-- [ ] P1 — Make catalog ID existence a default validation check, using the winget source index
-  Why: the opt-in `-CheckWingetAvailability` sampler in `tools\Test-Catalog.ps1` (`Assert-PackageAvailability`) runs `winget show` on 25 IDs per run and is not part of `tools\Invoke-Validation.ps1`. That is how 136 dead IDs built up.
-  Evidence: `Assert-PackageAvailability` and the `$CheckWingetAvailability` switch in `tools\Test-Catalog.ps1`. The `source2.msix` index holds every community ID in one 4.3 MB download (`packages.id`). winutil also has no ID check, and its PR #5270 replaced a removed ID (`SST.opencode` → `Anomaly.OpenCode`) after the fact.
-  Touches: a new `tools\Test-CatalogIds.ps1`, or a `-SourceIndexPath` mode in `tools\Test-Catalog.ps1`. Also `tools\Invoke-Validation.ps1` and the README "Catalog Validation" text.
-  Acceptance:
-  - Validation downloads or reuses a cached `source2.msix` (cache under 24 hours old).
-  - It reads `Public/index.db` with `System.Data.SQLite`-free parsing or a bundled reader, and fails on any catalog, group or gallery ID that is absent or differs in case.
-  - With the network unavailable, it reports SKIPPED rather than passing.
-  - A fixture index with one removed ID makes it fail.
-  Complexity: M
-
 - [ ] P1 — Download launcher modules and the catalog from the launcher's own release tag, not `main`
   Why: `Get-WingetterModuleDirectory` in `Wingetter.ps1` always fetches `raw.githubusercontent.com/SysAdminDoc/Wingetter/main/src/*` but checks the downloads against hashes frozen into that copy of the launcher. Any saved `Wingetter.ps1` stops starting ("SHA256 mismatch … after 3 attempts") at the first `src\` commit after it was downloaded.
   Evidence:
