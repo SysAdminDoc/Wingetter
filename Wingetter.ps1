@@ -66,7 +66,7 @@ $Script:WingetterCatalogHash = '09E823FA4FB90F8860FB8F48EC5C45B110800B6A386116A2
 # END WingetterCatalogHash
 
 # BEGIN WingetterIconPackHash
-$Script:WingetterIconPackHash = '0748EE866AB94C7093F23F28BD8693B27A9422CCAC8F88755FD13CB7A728188E'
+$Script:WingetterIconPackHash = 'B831F5D0FCA1C970F04506604B35BB74D1F1A54D09502085F52D547BB5041797'
 # END WingetterIconPackHash
 
 # The release tag this launcher belongs to. Modules and the catalog are fetched
