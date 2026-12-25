@@ -24,9 +24,10 @@ function ConvertFrom-WingetterCatalogJsonText {
                 if (![string]::IsNullOrWhiteSpace($domain) -and $domain -match '[/\\?#&=%;:@\s<>"'']') { $domain = "" }
                 $icon = if ($app.iconUrl) { [string]$app.iconUrl } elseif ($domain) { "${f}$domain" } else { "" }
                 $entry = @{
-                    Name     = [string]$app.name
-                    WingetId = [string]$app.wingetId
-                    Icon     = $icon
+                    Name       = [string]$app.name
+                    WingetId   = [string]$app.wingetId
+                    Icon       = $icon
+                    IconDomain = $domain.ToLowerInvariant()
                 }
                 foreach ($sourceProperty in @("source", "sourceName", "sourceType", "sourceTrustLevel")) {
                     $prop = $app.PSObject.Properties[$sourceProperty]

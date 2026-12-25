@@ -44,8 +44,8 @@ $Script:WingetterModuleFiles = @(
 # local validation so the table never drifts from the modules on disk.
 # BEGIN WingetterModuleHashes
 $Script:WingetterModuleHashes = @{
-    'Wingetter.Common.ps1' = 'BDEEE46428A3C921608099D1350E4851BBFBF1D349921807305931978DCB1F41'
-    'Wingetter.Catalog.ps1' = 'F46EC250894CA1C0B6E4041CD2C03E51366E883130A4B5101FF9441BF42AA1D2'
+    'Wingetter.Common.ps1' = 'C304B99974D6902A3706EC0DDB55B170BC3C7E3F69D48D57A18F86B19A478092'
+    'Wingetter.Catalog.ps1' = '545345AB9D2B1243B7B2BEC56CB69222F480C52E16F529766BC7FC4AAA4B72AB'
     'Wingetter.WinGet.ps1' = '4A87F78A5C503BACF6DA633C9E43721BC2A07D70BB4D78CC710B72989FDDDAA0'
     'Wingetter.Groups.ps1' = '4EB9C04B4AC8825D9A0D160E8BA82CDA73D2B1CDA96C2A7C3ACFFB65B98DB650'
     'Wingetter.ProfileGallery.ps1' = '34043F5BF1EFC70E0C0D7B611F5E30A0D9A547057D43B2C44BCDCC7C5C664D9D'
@@ -55,8 +55,8 @@ $Script:WingetterModuleHashes = @{
     'Wingetter.Configuration.ps1' = '9F8C5F4F3F1C5517ED5B5B16C1DE2A279D239E5DF33FF464239D8F5641420DB2'
     'Wingetter.UpdateWatcher.ps1' = 'FA83A6D28929F297B9D3B298B1F63AB5F93652587719F2E2B754847DE8E64D08'
     'Wingetter.Diagnostics.ps1' = 'A5FD233BC3BFD839571DCD3514A8D4932E411ECF66D363DF3F147ED9D68E99F3'
-    'Wingetter.Resources.ps1' = '6D8D973568B3C0E2F08F1F43E6B2CC7D2EAAC86CF04C49C655980883659FC413'
-    'Wingetter.Ui.ps1' = 'F816FA5D002032A0EEF869B2E99BBDFF26C643F0FC021D1596A0EAAD3ECF3B40'
+    'Wingetter.Resources.ps1' = 'FA5DAF31851A61C8602C0A9014EF35DE6AFB457DFD67F5CAC7EE030264C81ABB'
+    'Wingetter.Ui.ps1' = '45B5202AF411F916927EC7568E221EA9C839ABFB0B665B7F2E652228993A9B98'
     'Wingetter.App.ps1' = 'FB20F2628B6C14BA2705BFABB2269D14BCFF9BC86674E9F3DEB90B96B1FDCF75'
 }
 # END WingetterModuleHashes
@@ -64,6 +64,10 @@ $Script:WingetterModuleHashes = @{
 # BEGIN WingetterCatalogHash
 $Script:WingetterCatalogHash = '09E823FA4FB90F8860FB8F48EC5C45B110800B6A386116A269588BBE7E9ABEB6'
 # END WingetterCatalogHash
+
+# BEGIN WingetterIconPackHash
+$Script:WingetterIconPackHash = '0748EE866AB94C7093F23F28BD8693B27A9422CCAC8F88755FD13CB7A728188E'
+# END WingetterIconPackHash
 
 # The release tag this launcher belongs to. Modules and the catalog are fetched
 # from that tag first, so a saved copy of a released launcher keeps starting
@@ -123,15 +127,29 @@ function Test-WingetterCatalogHash {
     }
 }
 
+function Test-WingetterIconPackHash {
+    param([string]$Path)
+    $expected = $Script:WingetterIconPackHash
+    if ([string]::IsNullOrWhiteSpace($expected)) {
+        throw "Wingetter launcher has no expected SHA256 for the icon pack."
+    }
+    $actual = Get-WingetterFileSha256 -Path $Path
+    if ($actual -ne $expected.ToUpperInvariant()) {
+        throw "Wingetter icon pack SHA256 mismatch. Expected $expected, got $actual. The downloaded icon pack will not be used."
+    }
+}
+
 function Save-WingetterSourceFile {
     # Downloads one repository file to $Target, trying the launcher's release
     # tag and then `main`. The file is staged, checked and only then renamed
     # into place, so a partial or tampered download never sits at $Target.
-    # Pass -ModuleFileName for a module; without it the file is the catalog.
+    # Pass -ModuleFileName for a module or -IconPack for the icon pack; with
+    # neither the file is the catalog.
     param(
         [string]$RelativePath,
         [string]$Target,
-        [string]$ModuleFileName = ""
+        [string]$ModuleFileName = "",
+        [switch]$IconPack
     )
 
     $stagePath = "$Target.partial"
@@ -157,6 +175,8 @@ function Save-WingetterSourceFile {
                         throw "Module '$ModuleFileName' did not begin with a comment header; the download may be corrupted or redirected."
                     }
                     Test-WingetterModuleHash -Path $stagePath -FileName $ModuleFileName
+                } elseif ($IconPack) {
+                    Test-WingetterIconPackHash -Path $stagePath
                 } else {
                     Test-WingetterCatalogHash -Path $stagePath
                 }
@@ -225,6 +245,26 @@ function Get-WingetterModuleDirectory {
     $catalogDirectory = Join-Path (Split-Path -Parent $downloadRoot) "catalog"
     New-Item -ItemType Directory -Path $catalogDirectory -Force | Out-Null
     Save-WingetterSourceFile -RelativePath "catalog/winget.json" -Target (Join-Path $catalogDirectory "winget.json")
+
+    # The icon pack is optional: without it every app shows a letter icon. A
+    # copy that still matches the pinned hash is reused instead of downloaded.
+    $iconPackPath = Join-Path $catalogDirectory "icons.zip"
+    $iconPackCurrent = $false
+    if (Test-Path -LiteralPath $iconPackPath) {
+        try {
+            Test-WingetterIconPackHash -Path $iconPackPath
+            $iconPackCurrent = $true
+        } catch {
+            Remove-Item -LiteralPath $iconPackPath -Force -ErrorAction SilentlyContinue
+        }
+    }
+    if (-not $iconPackCurrent) {
+        try {
+            Save-WingetterSourceFile -RelativePath "catalog/icons.zip" -Target $iconPackPath -IconPack
+        } catch {
+            Write-Warning "Wingetter could not download its app icons, so letter icons are shown instead. $($_.Exception.Message)"
+        }
+    }
 
     $Script:WingetterRoot = (Split-Path -Parent $downloadRoot)
     return $downloadRoot

@@ -1,5 +1,7 @@
 param(
-    [string]$UiModulePath = (Join-Path $PSScriptRoot "..\src\Wingetter.Ui.ps1")
+    [string]$UiModulePath = (Join-Path $PSScriptRoot "..\src\Wingetter.Ui.ps1"),
+    [string]$IconPackPath = (Join-Path $PSScriptRoot "..\catalog\icons.zip"),
+    [string]$CatalogPath = (Join-Path $PSScriptRoot "..\catalog\winget.json")
 )
 
 Set-StrictMode -Version Latest
@@ -39,7 +41,7 @@ $functionNames = @($listMatch.Groups["list"].Value -split ',' | ForEach-Object {
 $tokens = $null
 $parseErrors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseInput($moduleText, [ref]$tokens, [ref]$parseErrors)
-foreach ($functionName in $functionNames) {
+foreach ($functionName in @($functionNames + "Read-WingetterIconPack")) {
     $definition = $ast.Find({
         param($node)
         $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $functionName
@@ -79,6 +81,49 @@ try {
         if ($accepted.Length -ne $png.Length) { Add-Failure "A valid PNG icon came back as $($accepted.Length) bytes, expected $($png.Length)." }
     } catch {
         Add-Failure "A valid PNG icon was refused: $($_.Exception.Message)"
+    }
+
+    # The pack reader keeps only <domain>.png entries within the icon size cap.
+    Add-Type -AssemblyName System.IO.Compression
+    $zipMemory = New-Object System.IO.MemoryStream
+    $zip = New-Object System.IO.Compression.ZipArchive($zipMemory, [System.IO.Compression.ZipArchiveMode]::Create, $true)
+    foreach ($packEntry in @(
+        @{ Name = "example.com.png"; Bytes = $png },
+        @{ Name = "../evil.com.png"; Bytes = $png },
+        @{ Name = "Upper.Example.com.png"; Bytes = $png },
+        @{ Name = "readme.txt"; Bytes = $png },
+        @{ Name = "big.example.com.png"; Bytes = (New-Object byte[] 300000) }
+    )) {
+        $entryStream = $zip.CreateEntry($packEntry.Name).Open()
+        $entryStream.Write($packEntry.Bytes, 0, $packEntry.Bytes.Length)
+        $entryStream.Dispose()
+    }
+    $zip.Dispose()
+    $craftedPack = Read-WingetterIconPack -Bytes $zipMemory.ToArray()
+    $zipMemory.Dispose()
+    $craftedKeys = (@($craftedPack.Keys) | Sort-Object) -join ","
+    if ($craftedKeys -ne "example.com") { Add-Failure "The icon pack reader kept '$craftedKeys'; only 'example.com' should pass." }
+    if ((Read-WingetterIconPack -Bytes ([System.Text.Encoding]::UTF8.GetBytes("not a zip"))).Count -ne 0) {
+        Add-Failure "A broken icon pack should read as empty."
+    }
+
+    # The shipped pack: every icon decodes and belongs to a catalog domain.
+    $catalogDomains = @{}
+    foreach ($category in @(([System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $CatalogPath).Path) | ConvertFrom-Json).categories)) {
+        foreach ($app in @($category.apps)) {
+            $domainProperty = $app.PSObject.Properties["iconDomain"]
+            if ($domainProperty -and $domainProperty.Value) { $catalogDomains[([string]$domainProperty.Value).ToLowerInvariant()] = $true }
+        }
+    }
+    $shippedPack = Read-WingetterIconPack -Bytes ([System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $IconPackPath).Path))
+    if ($shippedPack.Count -lt 400) { Add-Failure "catalog\icons.zip holds $($shippedPack.Count) icons; expected 400 or more." }
+    foreach ($domain in @($shippedPack.Keys)) {
+        if (-not $catalogDomains.ContainsKey($domain)) { Add-Failure "catalog\icons.zip has '$domain.png', which no catalog app uses." }
+        try {
+            [void](Read-WingetterIconBytes -Stream (New-Object System.IO.MemoryStream (, [byte[]]$shippedPack[$domain])))
+        } catch {
+            Add-Failure "catalog\icons.zip entry '$domain.png' failed the icon checks: $($_.Exception.Message)"
+        }
     }
 } finally {
     Remove-Item -LiteralPath $target -Force -ErrorAction SilentlyContinue

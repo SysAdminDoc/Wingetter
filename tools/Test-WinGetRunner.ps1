@@ -79,17 +79,23 @@ if ($failures.Count -eq 0) {
     $settingsPath = Join-Path ([System.IO.Path]::GetTempPath()) ("wingetter-settings-" + [System.Guid]::NewGuid().ToString("N") + ".json")
     try {
         $defaultSettings = Get-WingetterSettings -Path $settingsPath
-        if ($defaultSettings.Schema -ne "Wingetter.Settings.v1" -or $defaultSettings.PrivateIconMode -or $defaultSettings.IconCacheTtlDays -ne 30) {
-            Add-Failure "Default Wingetter settings did not include expected private-icon defaults."
+        if ($defaultSettings.Schema -ne "Wingetter.Settings.v1" -or $defaultSettings.DownloadMissingIcons -or $defaultSettings.IconCacheTtlDays -ne 30) {
+            Add-Failure "Default Wingetter settings should not fetch missing icons and should keep the 30-day icon cache."
         }
-        $savedSettings = Set-WingetterPrivateIconMode -Enabled $true -Path $settingsPath
+        $savedSettings = Set-WingetterDownloadMissingIcons -Enabled $true -Path $settingsPath
         $loadedSettings = Get-WingetterSettings -Path $settingsPath
-        if (-not $savedSettings.PrivateIconMode -or -not $loadedSettings.PrivateIconMode) {
-            Add-Failure "Private icon mode setting did not persist."
+        if (-not $savedSettings.DownloadMissingIcons -or -not $loadedSettings.DownloadMissingIcons) {
+            Add-Failure "The fetch-missing-icons setting did not persist."
         }
-        [void](Set-WingetterPrivateIconMode -Enabled $false -Path $settingsPath)
-        if ((Get-WingetterSettings -Path $settingsPath).PrivateIconMode) {
-            Add-Failure "Private icon mode setting did not persist when disabled."
+        [void](Set-WingetterDownloadMissingIcons -Enabled $false -Path $settingsPath)
+        if ((Get-WingetterSettings -Path $settingsPath).DownloadMissingIcons) {
+            Add-Failure "The fetch-missing-icons setting did not persist when disabled."
+        }
+        # A settings file from before the icon pack, written with remote icons on,
+        # must not turn the Google fetch back on.
+        [System.IO.File]::WriteAllText($settingsPath, '{"Schema":"Wingetter.Settings.v1","PrivateIconMode":false}')
+        if ((Get-WingetterSettings -Path $settingsPath).DownloadMissingIcons) {
+            Add-Failure "An old settings file with PrivateIconMode=false turned the Google icon fetch on."
         }
     } finally {
         Remove-Item -Path $settingsPath -Force -ErrorAction SilentlyContinue
@@ -519,10 +525,10 @@ if ($failures.Count -eq 0) {
         if (Test-Path $corruptTarget) { Add-Failure "Move-WingetterCorruptFileAside did not remove the original corrupt file." }
 
         $settingsPath = Join-Path $corruptDir "roundtrip.json"
-        $saved = Save-WingetterSettings -Settings ([PSCustomObject]@{ PrivateIconMode = $true }) -Path $settingsPath
+        $saved = Save-WingetterSettings -Settings ([PSCustomObject]@{ DownloadMissingIcons = $true }) -Path $settingsPath
         if (-not (Test-Path $settingsPath)) { Add-Failure "Save-WingetterSettings did not write via atomic path." }
         $reloaded = Get-WingetterSettings -Path $settingsPath
-        if (-not $reloaded.PrivateIconMode) { Add-Failure "Save-WingetterSettings round-trip lost PrivateIconMode value." }
+        if (-not $reloaded.DownloadMissingIcons) { Add-Failure "Save-WingetterSettings round-trip lost DownloadMissingIcons value." }
         $tmpLeftover = @(Get-ChildItem -Path $corruptDir -Filter ".*.tmp" -Force -ErrorAction SilentlyContinue)
         if ($tmpLeftover.Count -gt 0) { Add-Failure "Save-WingetterSettings left $($tmpLeftover.Count) temp file(s) behind." }
     } finally {

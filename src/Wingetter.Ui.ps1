@@ -245,6 +245,82 @@ function Save-WingetterIconDownload {
     throw "Icon download was redirected too many times."
 }
 
+# App icons ship in catalog\icons.zip, one <domain>.png per catalog icon
+# domain, built by tools\Build-IconPack.ps1. Wingetter.exe carries the same
+# file embedded. Google is only asked for icons the pack lacks, and only when
+# "Fetch missing app icons from Google" is on.
+function Get-WingetterIconPackBytes {
+    param([string]$RootPath = (Get-WingetterRootPath))
+
+    $embedded = Get-Variable -Name WingetterEmbeddedIconPackBase64 -ErrorAction SilentlyContinue
+    if ($embedded -and -not [string]::IsNullOrWhiteSpace([string]$embedded.Value)) {
+        return , [Convert]::FromBase64String([string]$embedded.Value)
+    }
+    if ([string]::IsNullOrWhiteSpace($RootPath)) { return $null }
+    $packPath = Join-Path $RootPath "catalog\icons.zip"
+    if (!(Test-Path -LiteralPath $packPath)) { return $null }
+    return , [System.IO.File]::ReadAllBytes($packPath)
+}
+
+function Read-WingetterIconPack {
+    # Returns a hashtable of lower-case domain -> PNG bytes. Entries with any
+    # other name, or larger than an icon download may be, are skipped. A
+    # missing or unreadable pack gives an empty table, so apps fall back to
+    # their letter icons.
+    param([byte[]]$Bytes, [int]$MaxEntryBytes = 262144)
+
+    $icons = @{}
+    if ($null -eq $Bytes -or $Bytes.Length -eq 0) { return $icons }
+    Add-Type -AssemblyName System.IO.Compression
+    $packStream = New-Object System.IO.MemoryStream (, $Bytes)
+    try {
+        $zip = New-Object System.IO.Compression.ZipArchive($packStream, [System.IO.Compression.ZipArchiveMode]::Read)
+        try {
+            foreach ($entry in $zip.Entries) {
+                $nameMatch = [regex]::Match($entry.FullName, '^(?<domain>[a-z0-9][a-z0-9.-]*\.[a-z]{2,})\.png$')
+                if (-not $nameMatch.Success -or $entry.Length -le 0 -or $entry.Length -gt $MaxEntryBytes) { continue }
+                $entryStream = $entry.Open()
+                $entryMemory = New-Object System.IO.MemoryStream
+                try {
+                    $entryStream.CopyTo($entryMemory)
+                    $icons[$nameMatch.Groups["domain"].Value] = $entryMemory.ToArray()
+                } finally {
+                    $entryStream.Dispose()
+                    $entryMemory.Dispose()
+                }
+            }
+        } finally {
+            $zip.Dispose()
+        }
+    } catch {
+        Write-Warning "Wingetter could not read its icon pack, so letter icons are shown instead: $($_.Exception.Message)"
+        return @{}
+    } finally {
+        $packStream.Dispose()
+    }
+    return $icons
+}
+
+function ConvertTo-WingetterIconBitmap {
+    # A frozen 20 px bitmap from PNG bytes, safe to share between rows.
+    param([byte[]]$Bytes)
+
+    $bitmapStream = New-Object System.IO.MemoryStream (, $Bytes)
+    try {
+        $bitmap = New-Object System.Windows.Media.Imaging.BitmapImage
+        $bitmap.BeginInit()
+        $bitmap.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad
+        $bitmap.StreamSource = $bitmapStream
+        $bitmap.DecodePixelWidth = 20
+        $bitmap.DecodePixelHeight = 20
+        $bitmap.EndInit()
+        $bitmap.Freeze()
+        return $bitmap
+    } finally {
+        $bitmapStream.Dispose()
+    }
+}
+
 function Get-WingetterInstalledScanFailureText {
     # Status bar text for a failed installed-app scan. With a last good scan to
     # fall back on, it says how old the installed marks on screen are.
@@ -2665,7 +2741,7 @@ function Show-WinGetInstallerGUI {
                         <TextBlock Text="Trust and privacy" Foreground="{DynamicResource PrimaryText}" FontSize="12.5" FontWeight="SemiBold" Margin="0,18,0,8"/>
                         <Border Background="{DynamicResource SurfaceRaisedBg}" BorderBrush="{DynamicResource SurfaceBorder}" BorderThickness="1" CornerRadius="10" Padding="12">
                             <StackPanel>
-                                <CheckBox x:Name="PrivateIconModeCheck" Content="Do not download app icons" IsChecked="False" FontSize="12" Margin="0,0,0,12" ToolTip="Use local letter icons instead of downloading remote favicons."/>
+                                <CheckBox x:Name="DownloadIconsCheck" Content="Fetch missing app icons from Google" IsChecked="False" FontSize="12" Margin="0,0,0,12" ToolTip="Most app icons ship with Wingetter. When this is on, the few it doesn't include are fetched from Google's favicon service on the next launch."/>
                                 <CheckBox x:Name="CorporateModeCheck" Content="Enforce trusted source policy" IsChecked="False" FontSize="12" ToolTip="Refuse packages whose source is not listed in the Wingetter source policy."/>
                             </StackPanel>
                         </Border>
@@ -2794,7 +2870,7 @@ function Show-WinGetInstallerGUI {
     $AcceptCheck      = $Window.FindName("AcceptCheck")
     $RemoveShortcutsCheck = $Window.FindName("RemoveShortcutsCheck")
     $IncludePinnedCheck = $Window.FindName("IncludePinnedCheck")
-    $PrivateIconModeCheck = $Window.FindName("PrivateIconModeCheck")
+    $DownloadIconsCheck = $Window.FindName("DownloadIconsCheck")
     $CorporateModeCheck = $Window.FindName("CorporateModeCheck")
     $ModeBtn          = $Window.FindName("ModeBtn")
     $ClearSelectionBtn = $Window.FindName("ClearSelectionBtn")
@@ -2990,14 +3066,16 @@ function Show-WinGetInstallerGUI {
     $ui["PackageSource"]       = Get-WingetterPackageSourceAdapter -Name "winget"
     $ui["SourcePolicy"]        = Get-WingetterSourcePolicy
     $ui["Settings"]            = Get-WingetterSettings
-    $ui["PrivateIconMode"]     = [bool]$ui["Settings"].PrivateIconMode
+    $ui["DownloadMissingIcons"] = [bool]$ui["Settings"].DownloadMissingIcons
+    $ui["IconPack"]            = Read-WingetterIconPack -Bytes (Get-WingetterIconPackBytes)
+    $ui["IconBitmaps"]         = @{}
     $sortOptions = @("Name", "Category", "Installed Version")
     foreach ($opt in $sortOptions) { [void]$UpdateSortCombo.Items.Add($opt) }
     $savedSort = [string]$ui["Settings"].UpdateSortBy
     $sortIdx = [array]::IndexOf($sortOptions, $savedSort)
     $UpdateSortCombo.SelectedIndex = if ($sortIdx -ge 0) { $sortIdx } else { 0 }
     $CorporateModeCheck.IsChecked = [bool]$ui["SourcePolicy"].CorporateMode
-    $PrivateIconModeCheck.IsChecked = [bool]$ui["PrivateIconMode"]
+    $DownloadIconsCheck.IsChecked = [bool]$ui["DownloadMissingIcons"]
     $RemoveShortcutsCheck.IsChecked = [bool]$ui["Settings"].RemoveNewDesktopShortcuts
     # The run options come back as they were left. They're saved on every
     # change, including one made from the Settings page copies.
@@ -3030,7 +3108,7 @@ function Show-WinGetInstallerGUI {
     foreach ($btn in @($SelectAllBtn, $DeselectAllBtn, $CopyCommandBtn, $ExportBtn, $ExportSourcesBtn, $EditSourcePolicyBtn, $DiagnosticsBtn, $UpdatePolicyBtn, $DownloadCacheBtn, $ImportBtn, $GalleryBtn, $InstallWinGetBtn, $ExportReportBtn, $RetryFailedBtn, $CancelBtn, $SkipPackageBtn, $LoadGroupBtn, $CompareGroupBtn, $SaveGroupBtn, $DeleteGroupBtn, $ClearSelectionBtn, $PackageDetailsCloseBtn, $ui["PinPackageBtn"], $ui["PinBlockingBtn"], $ui["PinInstalledBtn"], $ui["RemovePinBtn"])) {
         [void]$ui["Elements"]["SecButtons"].Add($btn)
     }
-    foreach ($chk in @($SilentCheck, $AcceptCheck, $RemoveShortcutsCheck, $IncludePinnedCheck, $PrivateIconModeCheck, $CorporateModeCheck)) {
+    foreach ($chk in @($SilentCheck, $AcceptCheck, $RemoveShortcutsCheck, $IncludePinnedCheck, $DownloadIconsCheck, $CorporateModeCheck)) {
         [void]$ui["Elements"]["FooterChecks"].Add($chk)
     }
 
@@ -3966,10 +4044,28 @@ function Show-WinGetInstallerGUI {
             $iconImage.VerticalAlignment = [System.Windows.VerticalAlignment]::Center
             [System.Windows.Controls.Grid]::SetColumn($iconImage, 2)
 
-            # Instant letter-icon placeholder; real icons load async after window opens
-            $iconImage.Source = New-LetterIcon -Letter $app.Name[0] -ColorHex (Get-LetterColor $app.Name)
-            if (-not [bool]$ui["PrivateIconMode"]) {
-                [void]$ui["IconQueue"].Add(@{ Image = $iconImage; Url = $app.Icon; Name = $app.Name })
+            # The bundled pack's icon when it has one. Otherwise a letter icon,
+            # replaced after the window opens only if missing icons may be fetched.
+            $packIcon = $null
+            $iconDomain = [string](Get-WingetterObjectPropertyValue -InputObject $app -PropertyName "IconDomain")
+            if (-not [string]::IsNullOrWhiteSpace($iconDomain)) {
+                $iconDomain = $iconDomain.ToLowerInvariant()
+                if ($ui["IconBitmaps"].ContainsKey($iconDomain)) {
+                    $packIcon = $ui["IconBitmaps"][$iconDomain]
+                } elseif ($ui["IconPack"].ContainsKey($iconDomain)) {
+                    try {
+                        $packIcon = ConvertTo-WingetterIconBitmap -Bytes $ui["IconPack"][$iconDomain]
+                        $ui["IconBitmaps"][$iconDomain] = $packIcon
+                    } catch { $packIcon = $null }
+                }
+            }
+            if ($null -ne $packIcon) {
+                $iconImage.Source = $packIcon
+            } else {
+                $iconImage.Source = New-LetterIcon -Letter $app.Name[0] -ColorHex (Get-LetterColor $app.Name)
+                if ([bool]$ui["DownloadMissingIcons"] -and -not [string]::IsNullOrWhiteSpace([string]$app.Icon)) {
+                    [void]$ui["IconQueue"].Add(@{ Image = $iconImage; Url = $app.Icon; Name = $app.Name })
+                }
             }
 
             $appLabel = New-Object System.Windows.Controls.TextBlock
@@ -4500,20 +4596,20 @@ function Show-WinGetInstallerGUI {
         }
     }.GetNewClosure())
 
-    $PrivateIconModeCheck.Add_Click({
+    $DownloadIconsCheck.Add_Click({
         try {
-            $enabled = [bool]$PrivateIconModeCheck.IsChecked
-            $ui["Settings"] = Set-WingetterPrivateIconMode -Enabled $enabled
-            $ui["PrivateIconMode"] = [bool]$ui["Settings"].PrivateIconMode
+            $enabled = [bool]$DownloadIconsCheck.IsChecked
+            $ui["Settings"] = Set-WingetterDownloadMissingIcons -Enabled $enabled
+            $ui["DownloadMissingIcons"] = [bool]$ui["Settings"].DownloadMissingIcons
             if ($enabled) {
+                $ProgressText.Text = Get-WingetterString "ProgressIconsOn"
+            } else {
                 foreach ($entry in @($ui["IconQueue"])) {
                     try {
                         $entry.Image.Source = New-LetterIcon -Letter ([string]$entry.Name)[0] -ColorHex (Get-LetterColor ([string]$entry.Name))
                     } catch {}
                 }
-                $ProgressText.Text = "Private icon mode enabled. Remote favicon fetches are disabled."
-            } else {
-                $ProgressText.Text = "Private icon mode disabled. Remote icons will refresh on next launch."
+                $ProgressText.Text = Get-WingetterString "ProgressIconsOff"
             }
         } catch {
             $ProgressText.Text = "Settings save failed: $($_.Exception.Message)"
@@ -6398,8 +6494,8 @@ function Show-WinGetInstallerGUI {
     $privacyStack = New-Object System.Windows.Controls.StackPanel
     [void]$privacyStack.Children.Add((& $NewPageText "Trust and privacy" 14 "PrimaryText" "SemiBold"))
     $settingsIconCheck = New-Object System.Windows.Controls.CheckBox
-    $settingsIconCheck.Content = "Do not download app icons"
-    $settingsIconCheck.IsChecked = [bool]$PrivateIconModeCheck.IsChecked
+    $settingsIconCheck.Content = "Fetch missing app icons from Google"
+    $settingsIconCheck.IsChecked = [bool]$DownloadIconsCheck.IsChecked
     $settingsIconCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
     $settingsCorporateCheck = New-Object System.Windows.Controls.CheckBox
     $settingsCorporateCheck.Content = "Enforce trusted source policy"
@@ -6676,7 +6772,7 @@ function Show-WinGetInstallerGUI {
         & $RefreshWorkspacePages
     }.GetNewClosure())
     $settingsThemeBtn.Add_Click({ & $InvokeWorkspaceButton $ModeBtn; $ui["PageControls"]["SettingsThemeText"].Text = if ($ui["IsDark"]) { "Dark workspace" } else { "Light workspace" } }.GetNewClosure())
-    $settingsIconCheck.Add_Click({ $PrivateIconModeCheck.IsChecked = $settingsIconCheck.IsChecked; & $InvokeWorkspaceButton $PrivateIconModeCheck }.GetNewClosure())
+    $settingsIconCheck.Add_Click({ $DownloadIconsCheck.IsChecked = $settingsIconCheck.IsChecked; & $InvokeWorkspaceButton $DownloadIconsCheck }.GetNewClosure())
     $settingsUpdateCheck.Add_Click({
         try {
             $ui["Settings"] = Set-WingetterCheckForUpdates -Enabled ([bool]$settingsUpdateCheck.IsChecked)
@@ -7101,6 +7197,15 @@ function Show-WinGetInstallerGUI {
         $Window.UpdateLayout()
         & $UpdateCardLayout
         $Window.UpdateLayout()
+
+        # Icons come from the bundled pack, and with the default settings no
+        # row is queued for a download from Google.
+        if ($ui["IconPack"].Count -lt 400 -or $ui["IconBitmaps"].Count -lt 400) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "The icon pack gave $($ui["IconPack"].Count) icons and the rows used $($ui["IconBitmaps"].Count); expected 400 or more of each."
+        }
+        if ([bool]$DownloadIconsCheck.IsChecked -or $ui["IconQueue"].Count -ne 0) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "With default settings no icon should be fetched, but $($ui["IconQueue"].Count) rows were queued for download."
+        }
 
         # The harness seeds the settings file; report what the run options
         # loaded as, then check that a change is written back.

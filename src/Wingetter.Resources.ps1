@@ -25,8 +25,8 @@ $Script:WingetterStrings = @{
     ProgressRepairDone   = "WinGet is ready.{0}"
     ProgressRepairFail   = "WinGet repair needs manual follow-up: {0}{1}"
 
-    ProgressPrivateOn    = "Private icon mode enabled. Remote favicon fetches are disabled."
-    ProgressPrivateOff   = "Private icon mode disabled. Remote icons will refresh on next launch."
+    ProgressIconsOn      = "Icons Wingetter doesn't include will be fetched from Google on the next launch."
+    ProgressIconsOff     = "Missing icons won't be fetched. Apps without a bundled icon show a letter."
     ProgressCorpOn       = "Corporate source policy enabled: {0}."
     ProgressCorpOff      = "Corporate source policy disabled."
 

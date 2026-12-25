@@ -43,8 +43,8 @@ Wingetter ships **710 applications** across **39 categories**.
 - 10 built-in groups that select a common setup in one click.
 - App rows, category sections and sidebar jumps all work from the keyboard, with visible focus states and screen-reader labels for packages.
 - Tooltips show the app name and its WingetId.
-- App icons are fetched in parallel from Google's favicon service (one request per app domain) and cached locally, with a colored letter as the fallback. Private icon mode turns those requests off and uses letter icons only, for restricted or privacy-sensitive networks.
-- A splash screen shows loading progress while the icons are fetched.
+- App icons ship with Wingetter in `catalog/icons.zip`, so the window shows them without asking anyone for them. The few apps the pack doesn't cover get a colored letter. Turn on **Fetch missing app icons from Google** if you'd like real icons for those too.
+- A splash screen shows loading progress while the window is built.
 - When a newer release is out, a link appears beside the version in the header. Wingetter learns that from one small request a day and never downloads or installs the new version by itself.
 
 ### Installing and updating
@@ -133,7 +133,7 @@ Pre-configured package groups for common use cases:
 - Windows 10 or 11
 - Windows PowerShell 5.1, which ships with Windows 10 and up. `Wingetter.ps1` also runs under PowerShell 7 (tested with 7.6). `Wingetter.exe` and the daily update check always use Windows PowerShell 5.1.
 - Windows Package Manager (winget). Wingetter detects it and offers to install it when it's missing.
-- An internet connection, for installing packages and fetching icons
+- An internet connection, for installing packages
 
 ## Usage
 
@@ -149,7 +149,7 @@ powershell -ExecutionPolicy Bypass -File "C:\Path\To\Wingetter.ps1"
 
 ### Workflow
 
-1. Launch the script. A splash screen shows progress while the icons load.
+1. Launch the script. A splash screen shows progress while the window loads.
 2. Use the workspace rail to move between Explore, Installed, Updates, Profiles, Policy, Diagnostics, Settings and About.
 3. Browse categories from the sidebar, or type in the search bar to find apps.
 4. Check the boxes for everything you want to install. Shift-click selects a range.
@@ -179,7 +179,7 @@ powershell -ExecutionPolicy Bypass -File "C:\Path\To\Wingetter.ps1"
 
 ### Icons and source policy
 
-Private icon mode is stored in `%APPDATA%\Wingetter\settings.json`. Turn on **Do not download app icons** to stop all remote favicon downloads and keep the letter icons. With remote icons on, cached icons expire after the configured TTL and fetches use short timeouts, so a restricted network doesn't stall the UI. Icon downloads go over HTTPS to Google's favicon hosts and nowhere else. A response over 256 KB, or one that isn't an image, is thrown away.
+App icons come from `catalog/icons.zip`, which holds one 32 px PNG per publisher domain in the catalog (515 of 553 right now). The launcher downloads it with the modules, checks its pinned SHA256 and keeps it for later launches, and `Wingetter.exe` carries it inside. By default nothing is fetched for the apps it leaves out. **Fetch missing app icons from Google**, in Trust and privacy and on the Settings page, changes that from the next launch on. It's saved in `%APPDATA%\Wingetter\settings.json`. Those downloads go over HTTPS to Google's favicon hosts and nowhere else, use short timeouts, and are cached for the configured TTL. A response over 256 KB, or one that isn't an image, is thrown away.
 
 The only other request the window makes by itself is the update notice. At most once a day, at startup, it reads `release/manifest.json` from this repository on `raw.githubusercontent.com` and compares the version there with its own. Nothing about your PC is sent. Clear **Tell me when a newer Wingetter is out** on the Settings page to stop it. The choice is saved in the same settings file, and each check leaves one line in `%APPDATA%\Wingetter\logs\self-update-check.log`.
 
@@ -244,9 +244,10 @@ Pull requests are welcome, and a new app is the usual one. The whole catalog is 
 
 `iconDomain` is the publisher's bare domain, and `iconUrl` is the favicon address for that same domain, written exactly as above. Raise the category's `count` and the file's `appCount` by one. This README repeats the app total in the badge, the Features line and the category table, so change those too.
 
-Then refresh the generated files and run the two catalog checks:
+Then add its icon to the pack, refresh the generated files and run the two catalog checks. `Build-IconPack.ps1` keeps the icons it already has and only fetches domains that are new:
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Build-IconPack.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Sync-EmbeddedCatalog.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Sync-LauncherManifest.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Test-Catalog.ps1

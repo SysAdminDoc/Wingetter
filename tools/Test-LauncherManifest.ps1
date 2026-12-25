@@ -1,7 +1,8 @@
 param(
     [string]$LauncherPath = (Join-Path $PSScriptRoot "..\Wingetter.ps1"),
     [string]$SourceDir = (Join-Path $PSScriptRoot "..\src"),
-    [string]$CatalogPath = (Join-Path $PSScriptRoot "..\catalog\winget.json")
+    [string]$CatalogPath = (Join-Path $PSScriptRoot "..\catalog\winget.json"),
+    [string]$IconPackPath = (Join-Path $PSScriptRoot "..\catalog\icons.zip")
 )
 
 Set-StrictMode -Version Latest
@@ -45,6 +46,9 @@ if (!(Test-Path $SourceDir)) {
 }
 if (!(Test-Path $CatalogPath)) {
     Add-Failure "Missing canonical catalog at $CatalogPath."
+}
+if (!(Test-Path $IconPackPath)) {
+    Add-Failure "Missing icon pack at $IconPackPath."
 }
 
 if ($failures.Count -eq 0) {
@@ -113,6 +117,16 @@ if ($failures.Count -eq 0) {
             $actualCatalogHash = Get-WingetterFileSha256 -Path $CatalogPath
             if ($actualCatalogHash -ne $catalogHashMatch.Groups['hash'].Value.ToUpperInvariant()) {
                 Add-Failure "Launcher catalog hash is stale. Expected (from disk) $actualCatalogHash, embedded $($catalogHashMatch.Groups['hash'].Value). Re-run tools\Sync-LauncherManifest.ps1."
+            }
+        }
+
+        $iconPackHashMatch = [regex]::Match($launcherText, '(?m)^\$Script:WingetterIconPackHash\s*=\s*\x27(?<hash>[A-F0-9]{64})\x27')
+        if (-not $iconPackHashMatch.Success) {
+            Add-Failure "Launcher does not declare an icon pack SHA256."
+        } else {
+            $actualIconPackHash = Get-WingetterFileSha256 -Path $IconPackPath
+            if ($actualIconPackHash -ne $iconPackHashMatch.Groups['hash'].Value) {
+                Add-Failure "Launcher icon pack hash is stale. Expected (from disk) $actualIconPackHash, embedded $($iconPackHashMatch.Groups['hash'].Value). Re-run tools\Sync-LauncherManifest.ps1."
             }
         }
 

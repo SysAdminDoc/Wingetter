@@ -1,7 +1,8 @@
 param(
     [string]$LauncherPath = (Join-Path $PSScriptRoot "..\Wingetter.ps1"),
     [string]$SourceDir = (Join-Path $PSScriptRoot "..\src"),
-    [string]$CatalogPath = (Join-Path $PSScriptRoot "..\catalog\winget.json")
+    [string]$CatalogPath = (Join-Path $PSScriptRoot "..\catalog\winget.json"),
+    [string]$IconPackPath = (Join-Path $PSScriptRoot "..\catalog\icons.zip")
 )
 
 Set-StrictMode -Version Latest
@@ -40,6 +41,10 @@ if (!(Test-Path $SourceDir)) {
 }
 if (!(Test-Path $CatalogPath)) {
     Write-Host "Missing canonical catalog at $CatalogPath." -ForegroundColor Red
+    exit 1
+}
+if (!(Test-Path $IconPackPath)) {
+    Write-Host "Missing icon pack at $IconPackPath. Build it with tools\Build-IconPack.ps1." -ForegroundColor Red
     exit 1
 }
 
@@ -95,6 +100,17 @@ if (-not $catalogBlockMatch.Success) {
     exit 1
 }
 $updated = $updated.Substring(0, $catalogBlockMatch.Index) + $catalogReplacement + $updated.Substring($catalogBlockMatch.Index + $catalogBlockMatch.Length)
+
+$iconPackHash = Get-WingetterFileSha256 -Path $IconPackPath
+$iconPackReplacement = "# BEGIN WingetterIconPackHash" + $nl +
+    "`$Script:WingetterIconPackHash = '$iconPackHash'" + $nl +
+    "# END WingetterIconPackHash"
+$iconPackBlockMatch = [regex]::Match($updated, '(?ms)# BEGIN WingetterIconPackHash.*?# END WingetterIconPackHash')
+if (-not $iconPackBlockMatch.Success) {
+    Write-Host "Could not locate BEGIN/END WingetterIconPackHash markers in launcher." -ForegroundColor Red
+    exit 1
+}
+$updated = $updated.Substring(0, $iconPackBlockMatch.Index) + $iconPackReplacement + $updated.Substring($iconPackBlockMatch.Index + $iconPackBlockMatch.Length)
 
 # The launcher downloads from the release tag named by its .VERSION header.
 $versionMatch = [regex]::Match($updated, '(?m)^\s*\.VERSION\s*\r?\n\s*v?(?<version>\d+\.\d+\.\d+)')

@@ -44,7 +44,7 @@ function Move-WingetterCorruptFileAside {
 function New-WingetterDefaultSettings {
     [PSCustomObject][ordered]@{
         Schema          = "Wingetter.Settings.v1"
-        PrivateIconMode = $false
+        DownloadMissingIcons = $false
         IconCacheTtlDays = 30
         WindowLeft      = $null
         WindowTop       = $null
@@ -208,7 +208,7 @@ function Get-WingetterSettings {
     }
 
     $settings.Schema = "Wingetter.Settings.v1"
-    $settings.PrivateIconMode = [bool]$settings.PrivateIconMode
+    $settings.DownloadMissingIcons = [bool]$settings.DownloadMissingIcons
     $settings.CheckForUpdates = [bool]$settings.CheckForUpdates
     foreach ($switchName in @("RunSilent", "RunAcceptAgreements", "RunIncludePinned", "RemoveNewDesktopShortcuts", "UpdateWatcherEnabled")) {
         $settings.$switchName = [bool]$settings.$switchName
@@ -245,7 +245,7 @@ function Save-WingetterSettings {
         $settingsToSave | Add-Member -MemberType NoteProperty -Name $propertyName -Value $value
     }
     $settingsToSave.Schema = "Wingetter.Settings.v1"
-    $settingsToSave.PrivateIconMode = [bool]$settingsToSave.PrivateIconMode
+    $settingsToSave.DownloadMissingIcons = [bool]$settingsToSave.DownloadMissingIcons
     $settingsToSave.CheckForUpdates = [bool]$settingsToSave.CheckForUpdates
     foreach ($switchName in @("RunSilent", "RunAcceptAgreements", "RunIncludePinned", "RemoveNewDesktopShortcuts", "UpdateWatcherEnabled")) {
         $settingsToSave.$switchName = [bool]$settingsToSave.$switchName
@@ -257,14 +257,16 @@ function Save-WingetterSettings {
     return $settingsToSave
 }
 
-function Set-WingetterPrivateIconMode {
+# Icons the bundled pack lacks are fetched from Google only when this is on.
+# The old PrivateIconMode key isn't read, so everyone starts with it off.
+function Set-WingetterDownloadMissingIcons {
     param(
         [bool]$Enabled,
         [string]$Path = (Get-WingetterSettingsPath)
     )
 
     $settings = Get-WingetterSettings -Path $Path
-    $settings.PrivateIconMode = [bool]$Enabled
+    $settings.DownloadMissingIcons = [bool]$Enabled
     Save-WingetterSettings -Settings $settings -Path $Path
 }
 

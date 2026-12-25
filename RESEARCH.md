@@ -41,7 +41,7 @@ Top opportunities, in priority order:
   - `winget.exe` for install, upgrade, list, show, pin, source and download.
   - The optional `Microsoft.WinGet.Client` module for the installed scan. When the module is missing or fails, the scan falls back to `winget list`, and a failed scan keeps the last good one.
   - `%APPDATA%\Wingetter` holds settings, policies, groups, logs and caches.
-  - Network: Google's favicon service for icons (first launch, then when the 30-day icon cache expires, unless Private icon mode is on), `raw.githubusercontent.com` for the launcher's modules and for the release manifest that the diagnostics bundle reads, and whatever winget itself contacts. There is no telemetry.
+  - Network: icons ship in `catalog/icons.zip`, and Google's favicon service is asked only for apps the pack lacks and only when **Fetch missing app icons from Google** is on (changed 2026-12-25). `raw.githubusercontent.com` serves the launcher's modules, catalog and icon pack, and the release manifest that the update notice and the diagnostics bundle read, and whatever winget itself contacts. There is no telemetry.
 
 ## Competitive Landscape
 - **UniGetUI (Devolutions/UniGetUI, MIT, 27,981 stars; v2027.1.0 on 2026-12-09)**
@@ -142,7 +142,7 @@ Top opportunities, in priority order:
   - KB5137172 (published 2026-11-17): "Windows Server 2025 and Windows 11, version 26H2 are the last versions of Windows to include PowerShell 5.1 enabled by default." The next Windows version ships it as a Feature on Demand, and a later one drops it.
   - Wingetter's launcher says `#Requires -Version 5.1` and has no edition check, the update watcher's task runs `powershell.exe`, and PS2EXE's README says it "can only compile Powershell 5.1 compatible scripts". Whether the window runs under PowerShell 7 is untested (Needs live validation).
 - **Privacy**
-  - Google favicon requests are already on the roadmap. `www.google.com/s2/favicons` answers with a 301 to a `gstatic.com/faviconV2` address.
+  - Google favicon requests are opt-in since the icon pack landed (2026-12-25). `www.google.com/s2/favicons` answers with a 301 to a `gstatic.com/faviconV2` address.
   - `Get-WingetterSelfUpdateStatus` fetches `release/manifest.json` from `raw.githubusercontent.com`, and only when the user exports a diagnostics bundle.
 - **Disk use (Verified by reading the code)**
   - `New-WingetterRunLogDirectory` creates a folder under `%APPDATA%\Wingetter\logs` before the plan dialog opens, so a cancelled review leaves an empty folder. Update-check logs are trimmed to a keep count in `src\Wingetter.UpdateWatcher.ps1`. Run logs are never removed.

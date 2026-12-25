@@ -89,6 +89,11 @@ try {
 }
 $catalogBase64 = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($catalogJson))
 
+# The exe has no catalog folder beside it, so it carries the icon pack too.
+$iconPackPath = Join-Path $repoRoot "catalog\icons.zip"
+if (!(Test-Path -LiteralPath $iconPackPath)) { throw "Missing icon pack at $iconPackPath. Build it with tools\Build-IconPack.ps1." }
+$iconPackBase64 = [Convert]::ToBase64String([System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $iconPackPath).Path))
+
 if ([string]::IsNullOrWhiteSpace($BundleOutput)) {
     $BundleOutput = Join-Path $repoRoot "release\Wingetter.bundled.ps1"
 }
@@ -111,6 +116,14 @@ $sb = [System.Text.StringBuilder]::new()
 for ($offset = 0; $offset -lt $catalogBase64.Length; $offset += 8192) {
     $length = [Math]::Min(8192, $catalogBase64.Length - $offset)
     [void]$sb.AppendLine('    "' + $catalogBase64.Substring($offset, $length) + '"')
+}
+[void]$sb.AppendLine(') -join ""')
+[void]$sb.AppendLine("")
+[void]$sb.AppendLine("# App icons generated from catalog\\icons.zip - DO NOT EDIT")
+[void]$sb.AppendLine('$Script:WingetterEmbeddedIconPackBase64 = @(')
+for ($offset = 0; $offset -lt $iconPackBase64.Length; $offset += 8192) {
+    $length = [Math]::Min(8192, $iconPackBase64.Length - $offset)
+    [void]$sb.AppendLine('    "' + $iconPackBase64.Substring($offset, $length) + '"')
 }
 [void]$sb.AppendLine(') -join ""')
 [void]$sb.AppendLine("")
