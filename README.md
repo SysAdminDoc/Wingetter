@@ -45,6 +45,7 @@ Wingetter ships **710 applications** across **39 categories**.
 - Tooltips show the app name and its WingetId.
 - App icons are fetched in parallel from Google's favicon service (one request per app domain) and cached locally, with a colored letter as the fallback. Private icon mode turns those requests off and uses letter icons only, for restricted or privacy-sensitive networks.
 - A splash screen shows loading progress while the icons are fetched.
+- When a newer release is out, a link appears beside the version in the header. Wingetter learns that from one small request a day and never downloads or installs the new version by itself.
 
 ### Installing and updating
 
@@ -175,6 +176,8 @@ powershell -ExecutionPolicy Bypass -File "C:\Path\To\Wingetter.ps1"
 ### Icons and source policy
 
 Private icon mode is stored in `%APPDATA%\Wingetter\settings.json`. Turn on **Do not download app icons** to stop all remote favicon downloads and keep the letter icons. With remote icons on, cached icons expire after the configured TTL and fetches use short timeouts, so a restricted network doesn't stall the UI. Icon downloads go over HTTPS to Google's favicon hosts and nowhere else. A response over 256 KB, or one that isn't an image, is thrown away.
+
+The only other request the window makes by itself is the update notice. At most once a day, at startup, it reads `release/manifest.json` from this repository on `raw.githubusercontent.com` and compares the version there with its own. Nothing about your PC is sent. Clear **Tell me when a newer Wingetter is out** on the Settings page to stop it. The choice is saved in the same settings file, and each check leaves one line in `%APPDATA%\Wingetter\logs\self-update-check.log`.
 
 The corporate source policy is stored at `%APPDATA%\Wingetter\source-policy.json`. Turn on **Enforce trusted source policy** to refuse selected packages whose source isn't listed there. Sources can carry optional priority values, and **Export Sources** writes reproducible `winget source add` commands. It adds `--priority` only for WinGet 1.30 and later. WinGet 1.29 has the option too, but only as an experimental feature that's off by default. Private source headers are redacted by default. Use `Export-WingetterSourcePolicy -IncludeRawHeaders` only when you mean to create a policy file with secrets in it. `Get-WingetterSourcePolicyDrift` compares the policy's sources with live `winget source list` output and reports missing, extra, changed, explicit, trust and priority drift.
 

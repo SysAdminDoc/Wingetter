@@ -26,19 +26,6 @@ The evidence for each item is in RESEARCH.md.
   Complexity: M
   Depends on: the elevation item above.
 
-- [ ] P2 — Show a notice when a newer Wingetter release exists
-  Why: a saved `Wingetter.ps1` now stays on its own release tag, and the exe never changed by itself. Nothing in the window says a newer version is out, so fixes like the catalog repair don't reach people who already have a copy.
-  Evidence: `Get-WingetterSelfUpdateStatus` (`src\Wingetter.App.ps1`) is called only by the diagnostics bundle. Grep of `src\Wingetter.Ui.ps1` finds no caller. UniGetUI goes further and ships an "Update UniGetUI automatically" setting.
-  Touches: `src\Wingetter.App.ps1`, `src\Wingetter.Ui.ps1` (status area, Settings), `src\Wingetter.Common.ps1` (setting), README (network list), `tools\Test-Diagnostics.ps1`.
-  Acceptance:
-  - At most once a day, at startup and off the UI thread, the app reads `release/manifest.json` from the repository. When that version is higher than `$Script:WingetterVersion`, the status area shows "Wingetter <version> is available" with a link to the release page.
-  - Nothing is downloaded or replaced.
-  - A Settings switch turns the check off and the choice is saved. The README lists the request next to the icon requests.
-  - A failed fetch shows nothing and is logged.
-  - A test covers newer, same and older versions from a local manifest, and the check is run once against the real manifest before a release.
-  Complexity: M
-  Depends on: "Give the exe a real version in diagnostics" above.
-
 - [ ] P2 — Compare this PC with a saved profile
   Why: after a rebuild, or on a second PC, the question is "what from my list is missing here?". The function that answers it exists and has no button.
   Evidence: `New-WingetterComplianceReport` (`src\Wingetter.Groups.ps1`) returns Missing, Current, UpdateAvailable, Pinned, SourceBlocked and Unresolved counts for a package list, and Grep finds no caller outside its tests. Homebrew's `brew bundle check` does the same job, and Endstate verifies a machine against a manifest.
@@ -136,7 +123,6 @@ The evidence for each item is in RESEARCH.md.
 ### Notes on existing items
 
 - "Make the first key of a broad search cheaper": the catalog rows are `Border`/`Grid` children of a plain `StackPanel` per category in `Show-WinGetInstallerGUI`. Microsoft Learn ("Optimizing performance: controls") says virtualization is lost when "item containers are added directly to the ItemsControl". The virtualization route therefore means moving to an `ItemsControl`/`ListBox` over data items with `VirtualizingStackPanel` and `VirtualizingPanel.IsVirtualizingWhenGrouping`, not a property change.
-- "Give the exe a real version in diagnostics": raw-script launches have the same gap. `Get-WingetterModuleDirectory` sets `$Script:WingetterRoot` to `%TEMP%\Wingetter`, which has neither `release\manifest.json` nor `Wingetter.ps1`, so `Get-WingetterSelfUpdateStatus` and `Get-WingetterDiagnosticsCatalogInfo` report unknown or blank there too. The new-release notice above needs this fixed first.
 - "Apply to SignPath Foundation": their terms ask for a published code signing policy, multi-factor authentication for the team, and software that has "already be released in the form that should be signed". Smart App Control raises the stakes: Microsoft's FAQ says there is "no way to bypass Smart App Control protection for individual apps", and UniGetUI (v2027.1.0) and Patch My PC Home Updater (5.4.6.2) both shipped fixes for it in December 2026. Ask SignPath whether a PS2EXE-wrapped script qualifies before building the workflow.
 - "Stop fetching app icons from Google by default": winutil made the same change in PR #5199 (closed 2026-11-03), bundling a 48 px PNG per app because the favicon service returned the GitHub logo for some apps and a generic globe for others. `www.google.com/s2/favicons` answers with a 301 to a `gstatic.com/faviconV2` address. Icons are cached for 30 days (`IconCacheTtlDays` in `src\Wingetter.Common.ps1`), so Google is contacted on first launch and when the cache expires, not on every launch.
 - "Expose uninstall from the Installed page": WinGet 1.29.290 added "Block admin uninstall of user package", so an elevated Wingetter can't remove a user-scope app. MSEndpointMgr's 2026-07-30 review says of winget manifests that "Uninstall is not validated", so confirm each removal from the installed scan after the run instead of trusting exit 0.

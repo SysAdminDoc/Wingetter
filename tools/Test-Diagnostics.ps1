@@ -191,6 +191,39 @@ if (!(Test-Path -LiteralPath $appModulePath)) {
         if ($missingStatus.Status -ne "FetchFailed") {
             Add-Failure "An unreadable published manifest should report FetchFailed, got $($missingStatus.Status)."
         }
+
+        # The window's notice: a line and a link for a newer release, nothing for
+        # any other state, a failed fetch included.
+        $newerNotice = Get-WingetterUpdateNotice -SelfUpdateStatus ([PSCustomObject]@{ Status = "UpdateAvailable"; RemoteVersion = $nextMajor })
+        if ($null -eq $newerNotice -or $newerNotice.Text -ne "Wingetter $($nextMajor.TrimStart('v')) is available" -or $newerNotice.Url -ne "https://github.com/SysAdminDoc/Wingetter/releases/latest") {
+            Add-Failure "A newer release should produce 'Wingetter $($nextMajor.TrimStart('v')) is available' with the release page link."
+        }
+        foreach ($quietStatus in @("Current", "Ahead", "HashMismatch", "FetchFailed", "Unknown")) {
+            if ($null -ne (Get-WingetterUpdateNotice -SelfUpdateStatus ([PSCustomObject]@{ Status = $quietStatus; RemoteVersion = $nextMajor }))) {
+                Add-Failure "Update status $quietStatus should not produce a notice."
+            }
+        }
+
+        # The check runs at most once a day and not at all when switched off.
+        # The switch and the date live in the settings file.
+        $settingsPath = Join-Path $selfUpdateRoot "settings.json"
+        $nowUtc = [datetime]::UtcNow
+        if (-not (Test-WingetterUpdateCheckDue -Settings (Get-WingetterSettings -Path $settingsPath) -NowUtc $nowUtc)) {
+            Add-Failure "A first start with default settings should be due for an update check."
+        }
+        [void](Set-WingetterLastUpdateCheck -WhenUtc $nowUtc.AddHours(-2) -Path $settingsPath)
+        if (Test-WingetterUpdateCheckDue -Settings (Get-WingetterSettings -Path $settingsPath) -NowUtc $nowUtc) {
+            Add-Failure "An update check two hours after the last one should not be due."
+        }
+        [void](Set-WingetterLastUpdateCheck -WhenUtc $nowUtc.AddHours(-25) -Path $settingsPath)
+        if (-not (Test-WingetterUpdateCheckDue -Settings (Get-WingetterSettings -Path $settingsPath) -NowUtc $nowUtc)) {
+            Add-Failure "An update check 25 hours after the last one should be due."
+        }
+        [void](Set-WingetterCheckForUpdates -Enabled $false -Path $settingsPath)
+        $offSettings = Get-WingetterSettings -Path $settingsPath
+        if ([bool]$offSettings.CheckForUpdates -or (Test-WingetterUpdateCheckDue -Settings $offSettings -NowUtc $nowUtc)) {
+            Add-Failure "Switching the update notice off should be saved and should stop the check."
+        }
     } finally {
         Remove-Item -LiteralPath $selfUpdateRoot -Recurse -Force -ErrorAction SilentlyContinue
     }

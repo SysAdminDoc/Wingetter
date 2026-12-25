@@ -52,8 +52,50 @@ function New-WingetterDefaultSettings {
         WindowHeight    = $null
         WindowState     = $null
         UpdateSortBy    = "Name"
+        CheckForUpdates = $true
+        LastUpdateCheckUtc = ""
         UpdatedAtUtc    = (Get-Date).ToUniversalTime().ToString("o")
     }
+}
+
+# The update notice reads one small file from GitHub at most once a day, and
+# only while the setting is on.
+function Test-WingetterUpdateCheckDue {
+    param(
+        [object]$Settings,
+        [datetime]$NowUtc = [datetime]::UtcNow
+    )
+
+    if ($null -eq $Settings -or -not [bool]$Settings.CheckForUpdates) { return $false }
+    $lastText = [string]$Settings.LastUpdateCheckUtc
+    $last = [datetime]::MinValue
+    $styles = [System.Globalization.DateTimeStyles]::RoundtripKind
+    if ([string]::IsNullOrWhiteSpace($lastText) -or ![datetime]::TryParse($lastText, [cultureinfo]::InvariantCulture, $styles, [ref]$last)) {
+        return $true
+    }
+    return (($NowUtc - $last.ToUniversalTime()).TotalHours -ge 24)
+}
+
+function Set-WingetterCheckForUpdates {
+    param(
+        [bool]$Enabled,
+        [string]$Path = (Get-WingetterSettingsPath)
+    )
+
+    $settings = Get-WingetterSettings -Path $Path
+    $settings.CheckForUpdates = [bool]$Enabled
+    Save-WingetterSettings -Settings $settings -Path $Path
+}
+
+function Set-WingetterLastUpdateCheck {
+    param(
+        [datetime]$WhenUtc = [datetime]::UtcNow,
+        [string]$Path = (Get-WingetterSettingsPath)
+    )
+
+    $settings = Get-WingetterSettings -Path $Path
+    $settings.LastUpdateCheckUtc = $WhenUtc.ToUniversalTime().ToString("o")
+    Save-WingetterSettings -Settings $settings -Path $Path
 }
 
 function Save-WingetterWindowBounds {
@@ -147,6 +189,11 @@ function Get-WingetterSettings {
 
     $settings.Schema = "Wingetter.Settings.v1"
     $settings.PrivateIconMode = [bool]$settings.PrivateIconMode
+    $settings.CheckForUpdates = [bool]$settings.CheckForUpdates
+    # PowerShell 7 reads an ISO date in JSON back as a DateTime.
+    if ($settings.LastUpdateCheckUtc -is [datetime]) {
+        $settings.LastUpdateCheckUtc = $settings.LastUpdateCheckUtc.ToUniversalTime().ToString("o")
+    }
     if ($null -eq $settings.IconCacheTtlDays -or "$($settings.IconCacheTtlDays)" -notmatch '^\d+$') {
         $settings.IconCacheTtlDays = 30
     } else {
@@ -170,6 +217,7 @@ function Save-WingetterSettings {
     }
     $settingsToSave.Schema = "Wingetter.Settings.v1"
     $settingsToSave.PrivateIconMode = [bool]$settingsToSave.PrivateIconMode
+    $settingsToSave.CheckForUpdates = [bool]$settingsToSave.CheckForUpdates
     $settingsToSave.UpdatedAtUtc = (Get-Date).ToUniversalTime().ToString("o")
 
     $json = ($settingsToSave | ConvertTo-Json -Depth 6) + [Environment]::NewLine

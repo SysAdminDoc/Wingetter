@@ -2159,6 +2159,7 @@ function Show-WinGetInstallerGUI {
                         <Border x:Name="VersionPill" Margin="10,0,0,2" Padding="8,3" CornerRadius="8" Background="#102133" BorderBrush="#24374a" BorderThickness="1">
                             <TextBlock x:Name="HeaderVersion" Text="v$Script:WingetterVersion" FontSize="11" FontWeight="SemiBold" Foreground="#7a90a6"/>
                         </Border>
+                        <TextBlock x:Name="UpdateNoticeText" Margin="12,0,0,5" VerticalAlignment="Bottom" FontSize="11.5" Visibility="Collapsed"><Hyperlink x:Name="UpdateNoticeLink" Foreground="#8fc4ff" ToolTip="Open the release page in your browser"><Run x:Name="UpdateNoticeRun" Text="A newer Wingetter is available"/></Hyperlink></TextBlock>
                     </StackPanel>
                     <TextBlock x:Name="HeaderSubtitle" Text="Curated winget installs, reusable package groups, and cleaner Windows setup flows." FontSize="13" Foreground="#8ca0b7" Margin="0,8,0,0"/>
                 </StackPanel>
@@ -2583,9 +2584,33 @@ function Show-WinGetInstallerGUI {
     $SelectionPreviewPanel = $Window.FindName("SelectionPreviewPanel")
     $UtilityActionsGrid = $Window.FindName("UtilityActionsGrid")
 
+    $UpdateNoticeText = $Window.FindName("UpdateNoticeText")
+    $UpdateNoticeLink = $Window.FindName("UpdateNoticeLink")
+    $UpdateNoticeRun  = $Window.FindName("UpdateNoticeRun")
+
     # A screen reader reads the status line and the WinGet line when they change.
     [void](Register-WingetterLiveRegion -Element $ProgressText)
     [void](Register-WingetterLiveRegion -Element $WinGetStatus)
+
+    # The header link that says a newer release is out. $null hides it.
+    $ShowUpdateNotice = {
+        param([object]$Notice)
+
+        if ($null -eq $Notice) {
+            $ui["UpdateNoticeUrl"] = ""
+            $UpdateNoticeText.Visibility = [System.Windows.Visibility]::Collapsed
+            return
+        }
+        $UpdateNoticeRun.Text = [string]$Notice.Text
+        $ui["UpdateNoticeUrl"] = [string]$Notice.Url
+        $UpdateNoticeText.Visibility = [System.Windows.Visibility]::Visible
+    }
+    $UpdateNoticeLink.Add_Click({
+        $noticeUrl = [string]$ui["UpdateNoticeUrl"]
+        if ($noticeUrl -like "https://github.com/SysAdminDoc/Wingetter/*") {
+            try { Start-Process $noticeUrl } catch { $ProgressText.Text = "Could not open the release page: $($_.Exception.Message)" }
+        }
+    }.GetNewClosure())
 
     $MainScroll       = $Window.FindName("MainScroll")
     $SearchBox        = $Window.FindName("SearchBox")
@@ -5979,7 +6004,12 @@ function Show-WinGetInstallerGUI {
     $settingsAgreementsCheck.Content = "Accept package and source agreements"
     $settingsAgreementsCheck.IsChecked = [bool]$AcceptCheck.IsChecked
     $settingsAgreementsCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
-    foreach ($check in @($settingsIconCheck, $settingsCorporateCheck, $settingsSilentCheck, $settingsAgreementsCheck)) {
+    $settingsUpdateCheck = New-Object System.Windows.Controls.CheckBox
+    $settingsUpdateCheck.Content = "Tell me when a newer Wingetter is out"
+    $settingsUpdateCheck.IsChecked = [bool]$ui["Settings"].CheckForUpdates
+    $settingsUpdateCheck.Margin = [System.Windows.Thickness]::new(0, 12, 0, 0)
+    $settingsUpdateCheck.ToolTip = "Once a day at startup, Wingetter reads one small file from its GitHub repository and compares versions. Nothing is downloaded or installed."
+    foreach ($check in @($settingsIconCheck, $settingsUpdateCheck, $settingsCorporateCheck, $settingsSilentCheck, $settingsAgreementsCheck)) {
         [void]$privacyStack.Children.Add($check)
     }
     $settingsStatusText = & $NewPageText "Changes are saved to the local Wingetter settings file." 10.5 "SecondaryText"
@@ -6219,6 +6249,14 @@ function Show-WinGetInstallerGUI {
     }.GetNewClosure())
     $settingsThemeBtn.Add_Click({ & $InvokeWorkspaceButton $ModeBtn; $ui["PageControls"]["SettingsThemeText"].Text = if ($ui["IsDark"]) { "Dark workspace" } else { "Light workspace" } }.GetNewClosure())
     $settingsIconCheck.Add_Click({ $PrivateIconModeCheck.IsChecked = $settingsIconCheck.IsChecked; & $InvokeWorkspaceButton $PrivateIconModeCheck }.GetNewClosure())
+    $settingsUpdateCheck.Add_Click({
+        try {
+            $ui["Settings"] = Set-WingetterCheckForUpdates -Enabled ([bool]$settingsUpdateCheck.IsChecked)
+            if (-not [bool]$settingsUpdateCheck.IsChecked) { & $ShowUpdateNotice $null }
+        } catch {
+            $ProgressText.Text = "Could not save the update notice setting: $($_.Exception.Message)"
+        }
+    }.GetNewClosure())
     $settingsCorporateCheck.Add_Click({ $CorporateModeCheck.IsChecked = $settingsCorporateCheck.IsChecked; & $InvokeWorkspaceButton $CorporateModeCheck; & $RefreshWorkspacePages }.GetNewClosure())
     $settingsSilentCheck.Add_Click({ $SilentCheck.IsChecked = $settingsSilentCheck.IsChecked }.GetNewClosure())
     $settingsAgreementsCheck.Add_Click({ $AcceptCheck.IsChecked = $settingsAgreementsCheck.IsChecked }.GetNewClosure())
@@ -6792,6 +6830,56 @@ function Show-WinGetInstallerGUI {
     $installedTimer.Start()
 
     # ==============================================================
+    # UPDATE NOTICE - one small request a day, off the UI thread
+    # ==============================================================
+    $updateCheckTimer = $null
+    $updateCheckPs = $null
+    $updateCheckRunspace = $null
+    if (-not $SmokeTest -and (Test-WingetterUpdateCheckDue -Settings $ui["Settings"])) {
+        try {
+            $updateCheckRunspace = [runspacefactory]::CreateRunspace()
+            $updateCheckRunspace.Open()
+            $updateCheckPs = [PowerShell]::Create()
+            $updateCheckPs.Runspace = $updateCheckRunspace
+            [void]$updateCheckPs.AddScript({
+                param($commonModulePath, $appModulePath, $localBuildInfo)
+                . $commonModulePath
+                . $appModulePath
+                Get-WingetterSelfUpdateStatus -LocalBuildInfo $localBuildInfo
+            })
+            [void]$updateCheckPs.AddArgument($commonModulePath)
+            [void]$updateCheckPs.AddArgument((Join-Path $sourceRootPath "Wingetter.App.ps1"))
+            [void]$updateCheckPs.AddArgument((Get-WingetterLocalBuildInfo))
+            $updateCheckHandle = $updateCheckPs.BeginInvoke()
+            $updateCheckTimer = New-Object System.Windows.Threading.DispatcherTimer
+            $updateCheckTimer.Interval = [TimeSpan]::FromMilliseconds(500)
+            $updateCheckTimer.Add_Tick({
+                if (-not $updateCheckHandle.IsCompleted) { return }
+                $updateCheckTimer.Stop()
+                try {
+                    $selfUpdateStatus = @($updateCheckPs.EndInvoke($updateCheckHandle)) | Select-Object -First 1
+                    if ($null -ne $selfUpdateStatus) {
+                        Write-WingetterSelfUpdateLog -SelfUpdateStatus $selfUpdateStatus
+                        # A failed fetch leaves the date alone, so the next start tries again.
+                        if ([string]$selfUpdateStatus.Status -ne "FetchFailed") {
+                            $ui["Settings"] = Set-WingetterLastUpdateCheck
+                        }
+                        & $ShowUpdateNotice (Get-WingetterUpdateNotice -SelfUpdateStatus $selfUpdateStatus)
+                    }
+                } catch {
+                    # The notice is a convenience. A broken check must not disturb the window.
+                    [void]$_
+                } finally {
+                    try { $updateCheckPs.Dispose(); $updateCheckRunspace.Close() } catch {}
+                }
+            }.GetNewClosure())
+            $updateCheckTimer.Start()
+        } catch {
+            [void]$_
+        }
+    }
+
+    # ==============================================================
     # PARALLEL ICON LOADER - 4 concurrent runspaces via RunspacePool
     # ==============================================================
     $iconWork = [System.Collections.ArrayList]::new()
@@ -7219,6 +7307,20 @@ function Show-WinGetInstallerGUI {
             Add-WingetterUiSmokeFailure -Ui $ui -Message "Skip this package stayed on screen after the run ended."
         }
 
+        # The update notice shows for a newer release and for nothing else. The
+        # smoke makes no request; it feeds the notice the two states.
+        & $ShowUpdateNotice (Get-WingetterUpdateNotice -SelfUpdateStatus ([PSCustomObject]@{ Status = "UpdateAvailable"; RemoteVersion = "v99.0.0" }))
+        $Window.UpdateLayout()
+        if ($UpdateNoticeText.Visibility -ne [System.Windows.Visibility]::Visible -or [string]$UpdateNoticeRun.Text -ne "Wingetter 99.0.0 is available" -or [string]$ui["UpdateNoticeUrl"] -ne "https://github.com/SysAdminDoc/Wingetter/releases/latest") {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "A newer release should show 'Wingetter 99.0.0 is available' with the release link; got '$($UpdateNoticeRun.Text)' (visible: $($UpdateNoticeText.Visibility), link: $($ui["UpdateNoticeUrl"]))."
+        }
+        Test-WingetterUiSmokeBounds -Ui $ui -Window $Window -Name "UpdateNoticeText" -Element $UpdateNoticeText
+        Save-WingetterUiSmokeScreenshot -Ui $ui -Window $Window -Name "18-update-notice.png" -Element $Window
+        & $ShowUpdateNotice (Get-WingetterUpdateNotice -SelfUpdateStatus ([PSCustomObject]@{ Status = "Current"; RemoteVersion = "v$Script:WingetterVersion" }))
+        if ($UpdateNoticeText.Visibility -ne [System.Windows.Visibility]::Collapsed) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "The update notice stayed on screen for a copy that is current."
+        }
+
         [void]$Window.Close()
     } else {
         $Window.ShowDialog() | Out-Null
@@ -7229,6 +7331,7 @@ function Show-WinGetInstallerGUI {
     try { if ($iconTimer) { $iconTimer.Stop() } } catch {}
     try { foreach ($j in @($iconJobs)) { try { if ($j.Handle -and -not $j.Handle.IsCompleted) { $j.PS.Stop() }; $j.PS.Dispose() } catch {} }; if ($iconPool) { $iconPool.Close() } } catch {}
     try { if ($installedTimer) { $installedTimer.Stop() } } catch {}
+    try { if ($updateCheckTimer) { $updateCheckTimer.Stop() } } catch {}
     try { if ($installedPs) { if ($installedHandle -and -not $installedHandle.IsCompleted) { $installedPs.Stop() }; $installedPs.Dispose() }; if ($installedRunspace) { $installedRunspace.Close() } } catch {}
     try { if ($detailsTimer) { $detailsTimer.Stop() } } catch {}
     try { if ($ui["DetailsWorker"]) { if ($ui["DetailsHandle"] -and -not $ui["DetailsHandle"].IsCompleted) { $ui["DetailsWorker"].Stop() }; $ui["DetailsWorker"].Dispose() }; if ($ui["DetailsRunspace"]) { $ui["DetailsRunspace"].Close() } } catch {}

@@ -97,7 +97,8 @@ if ($failures.Count -eq 0) {
         "Wingetter.UpdateWatcher.ps1",
         "Wingetter.Diagnostics.ps1",
         "Wingetter.Resources.ps1",
-        "Wingetter.Ui.ps1"
+        "Wingetter.Ui.ps1",
+        "Wingetter.App.ps1"
     )) {
         $modulePath = Join-Path $SourceDir $moduleName
         if (!(Test-Path -LiteralPath $modulePath)) {
@@ -153,7 +154,9 @@ if ($failures.Count -eq 0) {
                 "13-diagnostics-page.png",
                 "14-settings-page.png",
                 "15-about-page.png",
-                "16-retry-failed.png"
+                "16-retry-failed.png",
+                "17-skip-package.png",
+                "18-update-notice.png"
             )) {
                 $expectedPath = Join-Path $OutputPath $requiredName
                 if ($screenshots -notcontains $expectedPath) {

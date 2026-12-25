@@ -154,6 +154,45 @@ function Get-WingetterSelfUpdateStatus {
     }
 }
 
+# The line the window shows when a newer release is published. Every other
+# state returns nothing, so a failed fetch never puts anything on screen.
+function Get-WingetterUpdateNotice {
+    param([object]$SelfUpdateStatus)
+
+    if ($null -eq $SelfUpdateStatus -or [string]$SelfUpdateStatus.Status -ne "UpdateAvailable") { return $null }
+    $version = ([string]$SelfUpdateStatus.RemoteVersion).Trim().TrimStart("v", "V")
+    if ([string]::IsNullOrWhiteSpace($version)) { return $null }
+    [PSCustomObject][ordered]@{
+        Version = $version
+        Text    = "Wingetter $version is available"
+        Url     = "https://github.com/SysAdminDoc/Wingetter/releases/latest"
+    }
+}
+
+# One line per check, in %APPDATA%\Wingetter\logs\self-update-check.log.
+function Write-WingetterSelfUpdateLog {
+    param(
+        [object]$SelfUpdateStatus,
+        [string]$Path = ""
+    )
+
+    try {
+        if ([string]::IsNullOrWhiteSpace($Path)) {
+            $logRoot = Join-Path (Get-WingetterAppDataPath) "logs"
+            if (!(Test-Path -LiteralPath $logRoot)) { New-Item -ItemType Directory -Path $logRoot -Force | Out-Null }
+            $Path = Join-Path $logRoot "self-update-check.log"
+        }
+        $entry = [ordered]@{
+            TimestampUtc  = (Get-Date).ToUniversalTime().ToString("o")
+            Status        = [string]$SelfUpdateStatus.Status
+            LocalVersion  = [string]$SelfUpdateStatus.LocalVersion
+            RemoteVersion = [string]$SelfUpdateStatus.RemoteVersion
+            Error         = [string]$SelfUpdateStatus.FetchError
+        }
+        $entry | ConvertTo-Json -Compress | Add-Content -LiteralPath $Path -Encoding UTF8
+    } catch {}
+}
+
 function Initialize-WingetterRuntime {
     if (-not ("Native.Win32" -as [type])) {
         $memberDefinition = @(
