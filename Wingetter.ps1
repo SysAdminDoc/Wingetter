@@ -152,6 +152,9 @@ function Save-WingetterSourceFile {
         [switch]$IconPack
     )
 
+    # Windows PowerShell 5.1 redraws Invoke-WebRequest's progress bar for every
+    # chunk it reads, which turns a 450 KB module into minutes of waiting.
+    $ProgressPreference = "SilentlyContinue"
     $stagePath = "$Target.partial"
     $problems = @()
     foreach ($ref in @($Script:WingetterSourceRef, "main")) {
