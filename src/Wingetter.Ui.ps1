@@ -301,6 +301,63 @@ function Read-WingetterIconPack {
     return $icons
 }
 
+function Set-WingetterShownChildOrder {
+    # Puts the visible rows of a panel into the order given while moving as few
+    # as possible. A moved row is detached from the visual tree and attached
+    # again, which re-resolves its theme resources, so the longest run of rows
+    # already in the right relative order stays where it is. Collapsed rows are
+    # left wherever they sit. Returns how many rows moved.
+    param(
+        [System.Windows.Controls.UIElementCollection]$Children,
+        [System.Collections.Generic.List[object]]$ShownOrder
+    )
+
+    $rankOf = New-Object 'System.Collections.Generic.Dictionary[object,int]'
+    for ($rank = 0; $rank -lt $ShownOrder.Count; $rank++) { $rankOf[$ShownOrder[$rank]] = $rank }
+
+    # The target rank of each shown row, in the order the rows sit now.
+    $currentRanks = New-Object System.Collections.Generic.List[int]
+    foreach ($child in $Children) {
+        $rank = 0
+        if ($rankOf.TryGetValue($child, [ref]$rank)) { $currentRanks.Add($rank) }
+    }
+
+    # Longest increasing run of those ranks (patience sorting): these rows stay.
+    $count = $currentRanks.Count
+    $tailIndex = New-Object 'int[]' ($count + 1)
+    $previousIndex = New-Object 'int[]' ([math]::Max(1, $count))
+    $runLength = 0
+    for ($i = 0; $i -lt $count; $i++) {
+        $low = 1
+        $high = $runLength
+        while ($low -le $high) {
+            $mid = [int][math]::Floor(($low + $high) / 2)
+            if ($currentRanks[$tailIndex[$mid]] -lt $currentRanks[$i]) { $low = $mid + 1 } else { $high = $mid - 1 }
+        }
+        $previousIndex[$i] = if ($low -gt 1) { $tailIndex[$low - 1] } else { -1 }
+        $tailIndex[$low] = $i
+        if ($low -gt $runLength) { $runLength = $low }
+    }
+    $keep = New-Object 'bool[]' ([math]::Max(1, $ShownOrder.Count))
+    $walk = if ($runLength -gt 0) { $tailIndex[$runLength] } else { -1 }
+    while ($walk -ge 0) {
+        $keep[$currentRanks[$walk]] = $true
+        $walk = $previousIndex[$walk]
+    }
+
+    # Every other shown row goes right after the shown row ranked before it.
+    $moved = 0
+    for ($rank = 0; $rank -lt $ShownOrder.Count; $rank++) {
+        if ($keep[$rank]) { continue }
+        $row = $ShownOrder[$rank]
+        $Children.Remove($row)
+        $insertAt = if ($rank -eq 0) { 0 } else { $Children.IndexOf($ShownOrder[$rank - 1]) + 1 }
+        $Children.Insert($insertAt, $row)
+        $moved++
+    }
+    return $moved
+}
+
 function ConvertTo-WingetterIconBitmap {
     # A frozen 20 px bitmap from PNG bytes, safe to share between rows.
     param([byte[]]$Bytes)
@@ -3362,9 +3419,9 @@ function Show-WinGetInstallerGUI {
                 }
             }
 
-            # Re-stacking a card detaches and re-attaches every row, which is the
-            # expensive part of a keystroke. Hidden rows can sit anywhere, so only
-            # re-stack when the rows on screen are out of order.
+            # Moving a row detaches and re-attaches it, which is the expensive
+            # part of a keystroke. Hidden rows can sit anywhere, so rows move only
+            # when the ones on screen are out of order, and then as few as possible.
             $appsStack = $cat["AppsStack"]
             if ($appsStack -and $catVisible -gt 0) {
                 if ($updateSort -eq "Installed Version") {
@@ -3407,10 +3464,7 @@ function Show-WinGetInstallerGUI {
                     if ($position -ne $shownOrder.Count) { $inOrder = $false }
                 }
                 if (-not $inOrder) {
-                    $stackChildren.Clear()
-                    foreach ($entry in $orderedEntries) {
-                        [void]$stackChildren.Add($entry["Border"])
-                    }
+                    $ui["SearchRowsMoved"] = [int]$ui["SearchRowsMoved"] + (Set-WingetterShownChildOrder -Children $stackChildren -ShownOrder $shownOrder)
                 }
             }
 
@@ -7318,6 +7372,7 @@ function Show-WinGetInstallerGUI {
         $searchClock = New-Object System.Diagnostics.Stopwatch
         $ui["SmokeSearchTimings"] = New-Object System.Collections.Generic.List[long]
         $typedQuery = ""
+        $ui["SearchRowsMoved"] = 0
         foreach ($typedChar in "microsoft".ToCharArray()) {
             $typedQuery += $typedChar
             $searchClock.Restart()
@@ -7326,6 +7381,9 @@ function Show-WinGetInstallerGUI {
             $searchClock.Stop()
             $ui["SmokeSearchTimings"].Add($searchClock.ElapsedMilliseconds)
             $shownMatches = Test-WingetterUiSmokeSearchResults -Ui $ui -Query $typedQuery
+            if ($typedQuery.Length -eq 1) {
+                $ui["SmokeFirstKeyRowsMoved"] = "$([int]$ui["SearchRowsMoved"]) of $shownMatches shown rows"
+            }
             $expectedCountText = if ($shownMatches -eq 1) { "1 match" } else { "$shownMatches matches" }
             if ($VisibleCountText.Text -ne $expectedCountText) {
                 Add-WingetterUiSmokeFailure -Ui $ui -Message "Search '$typedQuery' reports '$($VisibleCountText.Text)' with $shownMatches rows on screen."
@@ -7713,6 +7771,7 @@ function Show-WinGetInstallerGUI {
             OutputPath  = [string]$ui["SmokeOutputPath"]
             Screenshots = [string[]]$ui["SmokeScreenshots"].ToArray()
             SearchKeystrokeMs = [long[]]$ui["SmokeSearchTimings"].ToArray()
+            FirstKeyRowsMoved = [string]$ui["SmokeFirstKeyRowsMoved"]
             SelectAllMs = [long]$ui["SmokeSelectAllMs"]
             TypedSearchMs = [long]$ui["SmokeTypedSearchMs"]
             RunOptionsAtStart = [string]$ui["SmokeRunOptionsAtStart"]

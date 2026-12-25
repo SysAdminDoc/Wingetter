@@ -188,6 +188,7 @@ if ($failures.Count -eq 0) {
             } else {
                 Write-Host ("Search keystrokes (ms, filter plus layout): {0}" -f ($keystrokeMs -join ", "))
             }
+            Write-Host ("The first key moved {0}" -f $result[0].FirstKeyRowsMoved)
             Write-Host ("Typed search shows results {0} ms after the last key" -f $result[0].TypedSearchMs)
             Write-Host ("Select Visible on the whole catalog: {0} ms" -f $result[0].SelectAllMs)
 

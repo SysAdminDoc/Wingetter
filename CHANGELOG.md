@@ -41,6 +41,7 @@ All notable changes to Wingetter will be documented in this file.
 - Added: `Wingetter.ps1` is now checked under PowerShell 7 as well as Windows PowerShell 5.1. The window opens, works through the UI smoke and closes cleanly under 7.6, and release validation runs the smoke under both when PowerShell 7 is installed.
 - Changed: App icons now ship with Wingetter instead of coming from Google. Every first launch, and every launch after the 30-day icon cache ran out, used to ask Google's favicon service for over 500 app domains. The icons for 515 of those domains now come from `catalog/icons.zip`. The launcher checks the pack against its pinned hash and keeps it between launches, and `Wingetter.exe` carries it inside. Apps without a bundled icon show a letter, and **Fetch missing app icons from Google** in Trust and privacy fetches those few when you want them. "Do not download app icons" is gone, since that's now the default.
 - Fixed: `Wingetter.ps1` downloads its modules much faster under Windows PowerShell 5.1. The download progress bar was redrawn for every chunk received, which stretched the 450 KB interface module into minutes on a busy PC. The launcher now downloads without that progress bar.
+- Fixed: The first letter typed into search shows results sooner. Re-ranking the catalog used to take every row out of its category and put it back, and now only the rows that change places move. In the UI smoke the first key went from 1,823 ms to 248 ms.
 
 ## [v6.3.0] - 2026-12-07
 
