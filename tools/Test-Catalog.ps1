@@ -358,8 +358,14 @@ foreach ($doc in @(
     @{ Name = "CHANGELOG.md"; Text = $changelog },
     @{ Name = "release/README.md"; Text = $releaseReadme }
 )) {
-    if ($doc.Text -match '\.github[\\/]workflows') {
-        Add-Failure "$($doc.Name) still references removed GitHub workflow paths."
+    # The hand-started signing workflow is real, so only a workflow file that
+    # no longer exists counts as a stale reference.
+    $workflowDir = Join-Path (Split-Path -Parent $ReadmePath) ".github\workflows"
+    foreach ($workflowMatch in [regex]::Matches([string]$doc.Text, '\.github[\\/]workflows[\\/](?<file>[A-Za-z0-9._-]+\.ya?ml)')) {
+        $workflowFile = $workflowMatch.Groups['file'].Value
+        if (!(Test-Path -LiteralPath (Join-Path $workflowDir $workflowFile))) {
+            Add-Failure "$($doc.Name) references the GitHub workflow $workflowFile, which doesn't exist."
+        }
     }
 }
 
