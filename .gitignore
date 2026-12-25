@@ -5,15 +5,16 @@
 CLAUDE.md
 AGENTS.md
 release/Wingetter.bundled.ps1
+work/
 
-# AI artifacts
+# Local working notes
 .ai/
 PROJECT_CONTEXT.md
 CONTINUATION_PROMPT.md
 RESEARCH_FEATURE_PLAN*.md
 Roadmap_Blocked.md
 
-# AI config
+# Local tool config
 CODEX_CHANGELOG.md
 .claude/
 .codex/

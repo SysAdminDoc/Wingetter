@@ -25,15 +25,6 @@ The evidence for each item is in RESEARCH.md.
   - When it passes, release validation runs the smoke under both hosts.
   Complexity: M
 
-- [ ] P3 — Remove the unreferenced `work\` folder from the repository
-  Why: 52 tracked files, about 10 MB of design mockups and v6.2.0-era smoke screenshots, come down with every clone and nothing uses them.
-  Evidence: `git ls-files work` lists 52 files. Grep finds no reference to `work\` in `README.md`, `src\` or `tools\`, and `tools\Test-UiSmoke.ps1` writes to the temp folder by default.
-  Touches: `work\`, `.gitignore`.
-  Acceptance:
-  - `git ls-files work` prints nothing and `.gitignore` lists `work/`.
-  - `tools\Invoke-Validation.ps1` still passes.
-  Complexity: S
-
 ### Notes on existing items
 
 - "Make the first key of a broad search cheaper": the catalog rows are `Border`/`Grid` children of a plain `StackPanel` per category in `Show-WinGetInstallerGUI`. Microsoft Learn ("Optimizing performance: controls") says virtualization is lost when "item containers are added directly to the ItemsControl". The virtualization route therefore means moving to an `ItemsControl`/`ListBox` over data items with `VirtualizingStackPanel` and `VirtualizingPanel.IsVirtualizingWhenGrouping`, not a property change.
