@@ -71,16 +71,6 @@ The evidence for each item is in RESEARCH.md.
   - A test drives the wait loop with a stand-in process and a shortened limit.
   Complexity: M
 
-- [ ] P2 — Announce status and progress changes to screen readers
-  Why: a screen reader user hears nothing when a scan finishes, a run moves to the next package or an error replaces the status text.
-  Evidence: Grep finds no `LiveSetting` or `RaiseAutomationEvent` in `src\`. The XAML names its controls (20 `AutomationProperties.Name` attributes, enforced by `tools\Test-VisualAccessibility.ps1`), so only the change notifications are missing. WPF has had `AutomationProperties.LiveSetting` since .NET Framework 4.7.1 (Microsoft Learn, "What's new in accessibility in .NET Framework").
-  Touches: `src\Wingetter.Ui.ps1` (`ProgressText`, `WinGetStatus`, the status text setter), `tools\Test-VisualAccessibility.ps1`.
-  Acceptance:
-  - `ProgressText` and `WinGetStatus` are polite live regions, set from code only when `AutomationProperties` has a `LiveSettingProperty`.
-  - Each text change raises `LiveRegionChanged` through the element's automation peer.
-  - `Test-VisualAccessibility.ps1` fails when either control loses the setting.
-  Complexity: S
-
 ### P3
 
 - [ ] P3 — Optional: remove desktop shortcuts that a run created

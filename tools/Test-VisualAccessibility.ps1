@@ -98,6 +98,41 @@ if (!(Test-Path $UiModulePath)) {
     if ($controlsSeen -lt 20) {
         Add-Failure "Accessibility sweep matched only $controlsSeen named focusable controls; expected at least 20 - the regex may have regressed."
     }
+
+    # The status line and the WinGet line are live regions, so a screen reader
+    # reads a finished scan or a failed run without the user hunting for it.
+    foreach ($liveRegionName in @("ProgressText", "WinGetStatus")) {
+        if ($text -notmatch ('Register-WingetterLiveRegion\s+-Element\s+\$' + $liveRegionName + '\b')) {
+            Add-Failure "$liveRegionName is not registered as a live region, so screen readers won't announce its changes."
+        }
+    }
+
+    # Run the real function against a real TextBlock. It may decline on a .NET
+    # Framework older than 4.7.1, where live regions don't exist.
+    $parsedUi = [System.Management.Automation.Language.Parser]::ParseInput($text, [ref]$null, [ref]$null)
+    $liveRegionFunction = $parsedUi.Find({
+        param($node)
+        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq "Register-WingetterLiveRegion"
+    }, $true)
+    if ($null -eq $liveRegionFunction) {
+        Add-Failure "Register-WingetterLiveRegion is missing from the UI module."
+    } else {
+        Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+        . ([scriptblock]::Create($liveRegionFunction.Extent.Text))
+        $probe = New-Object System.Windows.Controls.TextBlock
+        $probe.Text = "before"
+        $registered = Register-WingetterLiveRegion -Element $probe
+        $liveSettingField = [System.Windows.Automation.AutomationProperties].GetField("LiveSettingProperty")
+        if ($null -ne $liveSettingField) {
+            if (!$registered) {
+                Add-Failure "Register-WingetterLiveRegion declined on a runtime that supports live regions."
+            } elseif ([string]$probe.GetValue($liveSettingField.GetValue($null)) -ne "Polite") {
+                Add-Failure "Register-WingetterLiveRegion should mark the text as a polite live region, got '$($probe.GetValue($liveSettingField.GetValue($null)))'."
+            }
+            # The change handler must survive a text change with no screen reader attached.
+            $probe.Text = "after"
+        }
+    }
 }
 
 if ($failures.Count -gt 0) {

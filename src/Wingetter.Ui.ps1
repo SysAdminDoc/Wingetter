@@ -1160,6 +1160,37 @@ function Show-WingetterUpdatePolicyDialog {
     return $null
 }
 
+# Makes a status text a polite live region, so a screen reader reads each new
+# value without the user moving focus to it. LiveSetting and LiveRegionChanged
+# arrived in .NET Framework 4.7.1; both are looked up by name and the text stays
+# a plain label on an older runtime.
+function Register-WingetterLiveRegion {
+    param([System.Windows.Controls.TextBlock]$Element)
+
+    if ($null -eq $Element) { return $false }
+    $automationType = [System.Windows.Automation.AutomationProperties]
+    $liveSettingField = $automationType.GetField("LiveSettingProperty")
+    $liveSettingType = $automationType.Assembly.GetType("System.Windows.Automation.AutomationLiveSetting")
+    $eventType = [System.Windows.Automation.Peers.AutomationEvents]
+    if ($null -eq $liveSettingField -or $null -eq $liveSettingType -or ![Enum]::IsDefined($eventType, "LiveRegionChanged")) {
+        return $false
+    }
+
+    $Element.SetValue($liveSettingField.GetValue($null), [Enum]::Parse($liveSettingType, "Polite"))
+    $liveRegionChanged = [Enum]::Parse($eventType, "LiveRegionChanged")
+    $textDescriptor = [System.ComponentModel.DependencyPropertyDescriptor]::FromProperty(
+        [System.Windows.Controls.TextBlock]::TextProperty,
+        [System.Windows.Controls.TextBlock])
+    $textDescriptor.AddValueChanged($Element, [EventHandler]{
+        param($changedElement, $changeArgs)
+        # FromElement returns nothing unless an assistive tool has asked for the
+        # element, so this costs one lookup when no screen reader is running.
+        $peer = [System.Windows.Automation.Peers.UIElementAutomationPeer]::FromElement($changedElement)
+        if ($peer) { $peer.RaiseAutomationEvent($liveRegionChanged) }
+    }.GetNewClosure())
+    return $true
+}
+
 function Show-WingetterRunPlanDialog {
     param(
         [object]$RunPlan,
@@ -2536,6 +2567,10 @@ function Show-WinGetInstallerGUI {
     $SelectionEmptyText = $Window.FindName("SelectionEmptyText")
     $SelectionPreviewPanel = $Window.FindName("SelectionPreviewPanel")
     $UtilityActionsGrid = $Window.FindName("UtilityActionsGrid")
+
+    # A screen reader reads the status line and the WinGet line when they change.
+    [void](Register-WingetterLiveRegion -Element $ProgressText)
+    [void](Register-WingetterLiveRegion -Element $WinGetStatus)
 
     $MainScroll       = $Window.FindName("MainScroll")
     $SearchBox        = $Window.FindName("SearchBox")

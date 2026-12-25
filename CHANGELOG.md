@@ -25,6 +25,7 @@ All notable changes to Wingetter will be documented in this file.
 - Fixed: Pinning a package names its source, the way installs already did. Without one, winget searches every source for the pin and can fail at the Microsoft Store on a freshly installed PC whose App Installer is out of date (error `0x8a15005e`). When that error does come back, the details panel says to update App Installer instead of showing the raw output alone.
 - Security: A WinGet client older than 1.29.280 now gets a warning. Those versions carry CVE-2026-68821, an elevation of privilege flaw that Microsoft fixed in 1.29.280. The WinGet status line reads "security update needed" with an amber dot, and its tooltip names the CVE and the command that updates App Installer.
 - Added: The run plan now says whether Wingetter is running as administrator. Without elevation it warns that each machine-wide installer may ask for permission, so nobody walks away from a run that's waiting on a prompt. The saved plan and the diagnostics bundle record the state too. Wingetter doesn't relaunch itself elevated.
+- Added: Screen readers now announce the status line and the WinGet line when they change. A finished scan, the next package in a run or an error used to pass in silence unless you went looking for the text.
 
 ## [v6.3.0] - 2026-12-07
 
