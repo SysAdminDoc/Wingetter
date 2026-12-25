@@ -479,6 +479,7 @@ $Script:Themes = @{
         HeaderTitleStart = "#ffffff"; HeaderTitleEnd = "#d6e2ee"
         AccentBarStart = "#2563eb"; AccentBarMid = "#60a5fa"; AccentBarEnd = "#16a34a"
         LogSuccessBg = "#ecfaf2"; LogWarnBg = "#fff8ea"; LogFailBg = "#fdf0f2"; LogNeutralBg = "#f4f7fb"
+        OnAccentText = "#ffffff"
     }
     Dark = @{
         WindowBg = "#080b14"; HeaderBg = "#0b1020"; HeaderText = "#f8f9ff"; HeaderSubText = "#aeb9ce"
@@ -516,6 +517,111 @@ $Script:Themes = @{
         HeaderTitleStart = "#8cd2ff"; HeaderTitleEnd = "#d3f1ff"
         AccentBarStart = "#3da4ff"; AccentBarMid = "#7dd3fc"; AccentBarEnd = "#22c55e"
         LogSuccessBg = "#183a2c"; LogWarnBg = "#3d3119"; LogFailBg = "#3d2024"; LogNeutralBg = "#132132"
+        OnAccentText = "#ffffff"
+    }
+}
+$Script:BaseThemes = $Script:Themes
+$Script:WingetterHighContrast = $false
+
+# A Windows contrast theme replaces both palettes with one built from the
+# user's system colors. Surfaces take the window color, text and borders the
+# window text color, and accents the highlight pair. Row hover and selection
+# stay on the window color, since text on them keeps the window text color.
+function New-WingetterHighContrastTheme {
+    $toHex = { param([System.Windows.Media.Color]$color) "#{0:x2}{1:x2}{2:x2}" -f $color.R, $color.G, $color.B }
+    $windowColor = & $toHex ([System.Windows.SystemColors]::WindowColor)
+    $textColor = & $toHex ([System.Windows.SystemColors]::WindowTextColor)
+    $highlight = & $toHex ([System.Windows.SystemColors]::HighlightColor)
+    $highlightText = & $toHex ([System.Windows.SystemColors]::HighlightTextColor)
+    $grayText = & $toHex ([System.Windows.SystemColors]::GrayTextColor)
+    $special = @{
+        AccentPrimary = $highlight; AccentPrimaryHover = $highlight; FocusRing = $highlight; SearchFocus = $highlight
+        ChkFill = $highlight; ChkMark = $highlight; ChkBorderHover = $highlight; ScrollThumbHover = $highlight
+        AccentBarStart = $highlight; AccentBarMid = $highlight; AccentBarEnd = $highlight; HoverOverlay = $highlight
+        ChkMarkOnFill = $highlightText; OnAccentText = $highlightText
+        ScrollThumbBg = $textColor; BtnDisabledBg = $grayText; ComboDisabledText = $grayText
+    }
+    $theme = @{}
+    foreach ($key in $Script:BaseThemes["Dark"].Keys) {
+        $theme[$key] = if ($special.ContainsKey($key)) {
+            $special[$key]
+        } elseif ($key -like "*Bg" -or $key -like "*Hover" -or $key -like "*Active") {
+            $windowColor
+        } else {
+            $textColor
+        }
+    }
+    return $theme
+}
+
+# Points $Script:Themes at the contrast palette while a contrast theme is on,
+# and back at the normal palettes when it's off.
+function Update-WingetterThemeSet {
+    param([bool]$HighContrast)
+    $Script:WingetterHighContrast = $HighContrast
+    if ($HighContrast) {
+        $contrastTheme = New-WingetterHighContrastTheme
+        $Script:Themes = @{ Dark = $contrastTheme; Light = $contrastTheme }
+    } else {
+        $Script:Themes = $Script:BaseThemes
+    }
+    return $Script:Themes
+}
+
+# Dialogs set their own colors, so under a contrast theme every brush set on
+# an element of the tree is swapped for its system color: accent fills for
+# the highlight pair, other fills for the window color, text and borders for
+# the window text color. Transparent fills stay transparent.
+function Set-WingetterHighContrastColors {
+    param([System.Windows.DependencyObject]$Root)
+    if ($null -eq $Root) { return }
+    $accentFills = @("#FF4C63D2", "#FF3F57C5", "#FF3C51B7", "#FF3047AD")
+    $pending = [System.Collections.Generic.Stack[object]]::new()
+    $pending.Push(@($Root, $false))
+    while ($pending.Count -gt 0) {
+        $entry = $pending.Pop()
+        $node = $entry[0]
+        $onAccent = [bool]$entry[1]
+        $fillProperty = $null
+        $foregroundProperty = $null
+        $borderProperty = $null
+        if ($node -is [System.Windows.Controls.Control]) {
+            $fillProperty = [System.Windows.Controls.Control]::BackgroundProperty
+            $foregroundProperty = [System.Windows.Controls.Control]::ForegroundProperty
+            $borderProperty = [System.Windows.Controls.Control]::BorderBrushProperty
+        } elseif ($node -is [System.Windows.Controls.Border]) {
+            $fillProperty = [System.Windows.Controls.Border]::BackgroundProperty
+            $borderProperty = [System.Windows.Controls.Border]::BorderBrushProperty
+        } elseif ($node -is [System.Windows.Controls.Panel]) {
+            $fillProperty = [System.Windows.Controls.Panel]::BackgroundProperty
+        } elseif ($node -is [System.Windows.Controls.TextBlock]) {
+            $foregroundProperty = [System.Windows.Controls.TextBlock]::ForegroundProperty
+        }
+        if ($fillProperty) {
+            $fill = $node.ReadLocalValue($fillProperty)
+            if ($fill -is [System.Windows.Media.SolidColorBrush] -and $fill.Color.A -gt 0) {
+                $isAccentFill = $accentFills -contains $fill.Color.ToString()
+                if ($isAccentFill) { $onAccent = $true }
+                $node.SetValue($fillProperty, $(if ($isAccentFill) { [System.Windows.SystemColors]::HighlightBrush } else { [System.Windows.SystemColors]::WindowBrush }))
+            } elseif ($fill -is [System.Windows.Media.GradientBrush]) {
+                $node.SetValue($fillProperty, [System.Windows.SystemColors]::WindowBrush)
+            }
+        }
+        if ($foregroundProperty -and $node.ReadLocalValue($foregroundProperty) -is [System.Windows.Media.Brush]) {
+            $node.SetValue($foregroundProperty, $(if ($onAccent) { [System.Windows.SystemColors]::HighlightTextBrush } else { [System.Windows.SystemColors]::WindowTextBrush }))
+        }
+        if ($borderProperty) {
+            $border = $node.ReadLocalValue($borderProperty)
+            if ($border -is [System.Windows.Media.SolidColorBrush] -and $border.Color.A -gt 0) {
+                $node.SetValue($borderProperty, $(if ($onAccent) { [System.Windows.SystemColors]::HighlightBrush } else { [System.Windows.SystemColors]::WindowTextBrush }))
+            }
+        }
+        if ($node -is [System.Windows.Media.Visual] -or $node -is [System.Windows.Media.Media3D.Visual3D]) {
+            $childCount = [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($node)
+            for ($childIndex = 0; $childIndex -lt $childCount; $childIndex++) {
+                $pending.Push(@([System.Windows.Media.VisualTreeHelper]::GetChild($node, $childIndex), $onAccent))
+            }
+        }
     }
 }
 
@@ -597,7 +703,7 @@ function Get-WingetterDialogResourceXaml {
     </Style>
     <Style x:Key="DialogPrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="$($t.AccentPrimary)"/>
-        <Setter Property="Foreground" Value="#ffffff"/>
+        <Setter Property="Foreground" Value="$($t.OnAccentText)"/>
         <Setter Property="BorderBrush" Value="$($t.AccentPrimary)"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
@@ -707,6 +813,14 @@ function Add-WingetterDialogStyles {
     if ($null -eq $Window) { return }
     $dictionary = [System.Windows.Markup.XamlReader]::Parse((Get-WingetterDialogResourceXaml -IsDark $IsDark))
     [void]$Window.Resources.MergedDictionaries.Add($dictionary)
+    if ($Script:WingetterHighContrast) {
+        # Recolor once the content is built, and again for list rows a
+        # scroll brings into view.
+        $Window.Add_Loaded({ Set-WingetterHighContrastColors -Root $args[0] })
+        $Window.AddHandler([System.Windows.Controls.ScrollViewer]::ScrollChangedEvent, [System.Windows.Controls.ScrollChangedEventHandler]{
+            Set-WingetterHighContrastColors -Root $args[1].OriginalSource
+        })
+    }
 }
 
 # ============================================================================
@@ -2021,9 +2135,20 @@ function Save-WingetterUiSmokeScreenshot {
     # so a 96 DPI capture on a scaled display lands some 1 px borders between
     # pixels and washes them out.
     $dpi = [System.Windows.Media.VisualTreeHelper]::GetDpi($Element)
+    # A window draws only its client area, which is smaller than ActualWidth
+    # and ActualHeight by the frame and title bar, so size the capture to the
+    # client content (a scaled layout included).
+    $captureWidth = $Element.ActualWidth
+    $captureHeight = $Element.ActualHeight
+    if ($Element -is [System.Windows.Window] -and $Element.Content -is [System.Windows.FrameworkElement]) {
+        $clientContent = $Element.Content
+        $clientRect = $clientContent.TransformToAncestor($Element).TransformBounds([System.Windows.Rect]::new(0, 0, $clientContent.ActualWidth, $clientContent.ActualHeight))
+        $captureWidth = $clientRect.Right
+        $captureHeight = $clientRect.Bottom
+    }
     $bitmap = [System.Windows.Media.Imaging.RenderTargetBitmap]::new(
-        [int][math]::Ceiling($Element.ActualWidth * $dpi.DpiScaleX),
-        [int][math]::Ceiling($Element.ActualHeight * $dpi.DpiScaleY),
+        [int][math]::Ceiling($captureWidth * $dpi.DpiScaleX),
+        [int][math]::Ceiling($captureHeight * $dpi.DpiScaleY),
         $dpi.PixelsPerInchX,
         $dpi.PixelsPerInchY,
         [System.Windows.Media.PixelFormats]::Pbgra32
@@ -2033,7 +2158,11 @@ function Save-WingetterUiSmokeScreenshot {
     try {
         $brush = New-Object System.Windows.Media.VisualBrush($Element)
         $brush.Stretch = [System.Windows.Media.Stretch]::Fill
-        $context.DrawRectangle($brush, $null, [System.Windows.Rect]::new(0, 0, $Element.ActualWidth, $Element.ActualHeight))
+        # Map exactly that rectangle. With the default bounding-box mapping,
+        # Fill stretched the client area over the whole window size.
+        $brush.ViewboxUnits = [System.Windows.Media.BrushMappingMode]::Absolute
+        $brush.Viewbox = [System.Windows.Rect]::new(0, 0, $captureWidth, $captureHeight)
+        $context.DrawRectangle($brush, $null, [System.Windows.Rect]::new(0, 0, $captureWidth, $captureHeight))
     } finally {
         $context.Close()
     }
@@ -2365,6 +2494,7 @@ function Show-WinGetInstallerGUI {
         <SolidColorBrush x:Key="UpdateBtnText" Color="#ffc77d"/>
         <SolidColorBrush x:Key="UpdateBtnBorder" Color="#7a5322"/>
         <SolidColorBrush x:Key="AccentGreenBg" Color="#1fb879"/>
+        <SolidColorBrush x:Key="OnAccentText" Color="#ffffff"/>
         <SolidColorBrush x:Key="AccentGreenHover" Color="#34d399"/>
         <SolidColorBrush x:Key="SurfaceBg" Color="#0e1526"/>
         <SolidColorBrush x:Key="SurfaceRaisedBg" Color="#111a2d"/>
@@ -2701,7 +2831,7 @@ function Show-WinGetInstallerGUI {
                 </Grid.RowDefinitions>
                 <StackPanel Grid.Row="0" Margin="10,18,10,16">
                     <Border x:Name="NavBrandMark" Width="36" Height="36" HorizontalAlignment="Left" CornerRadius="8" Background="#4c63d2">
-                        <TextBlock Text="W" FontSize="20" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Text="W" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource OnAccentText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <TextBlock x:Name="NavBrandTitle" Text="Wingetter" FontSize="12" FontWeight="SemiBold" Foreground="#f1f4fb" Margin="2,10,0,0"/>
                     <TextBlock x:Name="NavBrandVersion" Text="v$Script:WingetterVersion" FontSize="10.5" Foreground="#9cabc2" Margin="2,2,0,0"/>
@@ -3114,7 +3244,7 @@ function Show-WinGetInstallerGUI {
                         <Button x:Name="CancelBtn" Grid.Column="1" Style="{StaticResource ToolBtn}" Content="Stop run" Margin="4,0,0,0" FontSize="11.5" Cursor="Hand" IsEnabled="False" Visibility="Collapsed"/>
                     </Grid>
                     <Button x:Name="SkipPackageBtn" Style="{StaticResource ToolBtn}" Content="Skip this package" Margin="0,0,0,8" FontSize="11.5" Cursor="Hand" Visibility="Collapsed" ToolTip="End the package that is still running and carry on with the rest. Retry failed can run it again."/>
-                    <Button x:Name="InstallBtn" Content="Review &amp; install" FontSize="14" FontWeight="SemiBold" Padding="22,13" Cursor="Hand" Foreground="White" IsEnabled="False" FocusVisualStyle="{StaticResource FocusRing}" ToolTipService.ShowOnDisabled="True">
+                    <Button x:Name="InstallBtn" Content="Review &amp; install" FontSize="14" FontWeight="SemiBold" Padding="22,13" Cursor="Hand" Foreground="{DynamicResource OnAccentText}" IsEnabled="False" FocusVisualStyle="{StaticResource FocusRing}" ToolTipService.ShowOnDisabled="True">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <Grid>
@@ -3420,6 +3550,10 @@ function Show-WinGetInstallerGUI {
     $ui["PackageSource"]       = Get-WingetterPackageSourceAdapter -Name "winget"
     $ui["SourcePolicy"]        = Get-WingetterSourcePolicy
     $ui["Settings"]            = Get-WingetterSettings
+    $ui["HighContrast"]        = [bool][System.Windows.SystemParameters]::HighContrast
+    $ui["ContrastColors"]      = if ($ui["HighContrast"]) { "{0}{1}{2}" -f [System.Windows.SystemColors]::WindowColor, [System.Windows.SystemColors]::WindowTextColor, [System.Windows.SystemColors]::HighlightColor } else { "" }
+    $ui["Themes"]              = Update-WingetterThemeSet -HighContrast $ui["HighContrast"]
+    $ui["IsDark"]              = Resolve-WingetterIsDarkTheme -Settings $ui["Settings"]
     $ui["DownloadMissingIcons"] = [bool]$ui["Settings"].DownloadMissingIcons
     $ui["IconPack"]            = Read-WingetterIconPack -Bytes (Get-WingetterIconPackBytes)
     $ui["IconBitmaps"]         = @{}
@@ -3909,6 +4043,7 @@ function Show-WinGetInstallerGUI {
         $res["UpdateBtnBorder"]  = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["UpdateBtnBorder"]))
         $res["AccentGreenBg"]    = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["AccentPrimary"]))
         $res["AccentGreenHover"] = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["AccentPrimaryHover"]))
+        $res["OnAccentText"]     = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["OnAccentText"]))
         $res["SurfaceBg"]        = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["SurfaceBg"]))
         $res["SurfaceRaisedBg"]  = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["SurfaceRaisedBg"]))
         $res["SurfaceBorder"]    = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["SurfaceBorder"]))
@@ -4024,7 +4159,7 @@ function Show-WinGetInstallerGUI {
             $ui["NavBrandVersion"].Foreground = $bc.ConvertFromString($t["SidebarSubtitle"])
             & $UpdateNavState
             if ($ui["PageControls"] -and $ui["PageControls"]["SettingsThemeText"]) {
-                $ui["PageControls"]["SettingsThemeText"].Text = if ($ui["IsDark"]) { "Dark theme" } else { "Light theme" }
+                $ui["PageControls"]["SettingsThemeText"].Text = if ($ui["HighContrast"]) { "Windows contrast theme" } elseif ($ui["IsDark"]) { "Dark theme" } else { "Light theme" }
             }
         } catch {}
 
@@ -4904,7 +5039,64 @@ function Show-WinGetInstallerGUI {
     $ui["RowCheckAttached"] = $true
 
     # Dark mode
-    $ModeBtn.Add_Click({ $ui["IsDark"] = -not $ui["IsDark"]; & $ApplyTheme; & $UpdateSelectedCount }.GetNewClosure())
+    # Windows' text size (Settings > Accessibility > Text size) scales the
+    # whole window, as far as the scaled minimum size still fits the screen.
+    $ApplyTextScale = {
+        if ($null -eq $ui["BaseMinSize"]) { $ui["BaseMinSize"] = @($ui["Window"].MinWidth, $ui["Window"].MinHeight) }
+        $requested = if ($null -ne $ui["TextScaleOverride"]) {
+            [double]$ui["TextScaleOverride"]
+        } elseif ([bool]$ui["Settings"].FollowWindowsTextSize) {
+            Get-WingetterWindowsTextScale
+        } else {
+            1.0
+        }
+        $workArea = [System.Windows.SystemParameters]::WorkArea
+        $fits = [math]::Min($workArea.Width / $ui["BaseMinSize"][0], $workArea.Height / $ui["BaseMinSize"][1])
+        $applied = [math]::Round([math]::Max(1.0, [math]::Min($requested, $fits)), 2)
+        if ($applied -eq [double]$ui["TextScale"]) { return }
+        $ui["TextScale"] = $applied
+        $ui["Window"].Content.LayoutTransform = if ($applied -gt 1) { [System.Windows.Media.ScaleTransform]::new($applied, $applied) } else { [System.Windows.Media.Transform]::Identity }
+        $ui["Window"].MinWidth = $ui["BaseMinSize"][0] * $applied
+        $ui["Window"].MinHeight = $ui["BaseMinSize"][1] * $applied
+    }
+
+    # Coming back to the window picks up a contrast theme, a new Windows app
+    # theme (when matching it) and a new text size changed in Settings.
+    $RefreshWindowsAppearance = {
+        $highContrast = [bool][System.Windows.SystemParameters]::HighContrast
+        $contrastColors = if ($highContrast) { "{0}{1}{2}" -f [System.Windows.SystemColors]::WindowColor, [System.Windows.SystemColors]::WindowTextColor, [System.Windows.SystemColors]::HighlightColor } else { "" }
+        $isDark = if ([bool]$ui["Settings"].MatchWindowsTheme) { Resolve-WingetterIsDarkTheme -Settings $ui["Settings"] } else { [bool]$ui["IsDark"] }
+        if ($highContrast -ne [bool]$ui["HighContrast"] -or $contrastColors -ne [string]$ui["ContrastColors"] -or $isDark -ne [bool]$ui["IsDark"]) {
+            $ui["HighContrast"] = $highContrast
+            $ui["ContrastColors"] = $contrastColors
+            $ui["Themes"] = Update-WingetterThemeSet -HighContrast $highContrast
+            $ui["IsDark"] = $isDark
+            & $ApplyTheme
+            & $UpdateSelectedCount
+        }
+        & $ApplyTextScale
+    }
+    $Window.Add_Activated({ & $RefreshWindowsAppearance }.GetNewClosure())
+
+    $ModeBtn.Add_Click({
+        $ui["IsDark"] = -not $ui["IsDark"]
+        & $ApplyTheme
+        & $UpdateSelectedCount
+        $wasMatching = [bool]$ui["Settings"].MatchWindowsTheme
+        $themeWord = if ($ui["IsDark"]) { "dark" } else { "light" }
+        try {
+            $ui["Settings"] = Set-WingetterAppearance -Theme $themeWord -MatchWindowsTheme $false
+        } catch {
+            $ProgressText.Text = "Could not save the theme: $($_.Exception.Message)"
+            return
+        }
+        if ($ui["PageControls"] -and $ui["PageControls"]["SettingsMatchThemeCheck"]) { $ui["PageControls"]["SettingsMatchThemeCheck"].IsChecked = $false }
+        if ($ui["HighContrast"]) {
+            $ProgressText.Text = "A Windows contrast theme is on, so its colors stay. The $themeWord theme applies once it's off."
+        } elseif ($wasMatching) {
+            $ProgressText.Text = "Switched to the $themeWord theme. Wingetter no longer follows the Windows theme."
+        }
+    }.GetNewClosure())
     $ClearSelectionBtn.Add_Click({
         & $EnterSelectionBatch
         try {
@@ -6912,6 +7104,17 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
     [System.Windows.Controls.Grid]::SetColumn($settingsThemeBtn, 1)
     [void]$appearanceRow.Children.Add($settingsThemeBtn)
     [void]$appearanceSection.Body.Children.Add($appearanceRow)
+    $settingsMatchThemeCheck = New-Object System.Windows.Controls.CheckBox
+    $settingsMatchThemeCheck.Content = "Match the Windows app theme"
+    $settingsMatchThemeCheck.IsChecked = [bool]$ui["Settings"].MatchWindowsTheme
+    $settingsTextSizeCheck = New-Object System.Windows.Controls.CheckBox
+    $settingsTextSizeCheck.Content = "Follow the Windows text size"
+    $settingsTextSizeCheck.IsChecked = [bool]$ui["Settings"].FollowWindowsTextSize
+    & $NewSettingsOption $appearanceSection.Body $settingsMatchThemeCheck "Uses the light or dark app mode from your Windows color settings. Switching the theme yourself turns this off."
+    & $NewSettingsOption $appearanceSection.Body $settingsTextSizeCheck "When Text size in Windows accessibility settings is above 100%, the whole window grows with it, as far as it still fits on screen."
+    $contrastNote = & $NewPageText "A Windows contrast theme always wins. While one is on, Wingetter uses its colors." 11 "SecondaryText"
+    $contrastNote.Margin = [System.Windows.Thickness]::new(0, 16, 0, 0)
+    [void]$appearanceSection.Body.Children.Add($contrastNote)
     [void]$settingsLeft.Children.Add($appearanceSection.Card)
 
     $settingsSilentCheck = New-Object System.Windows.Controls.CheckBox
@@ -6959,6 +7162,8 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
     [void]$settingsPage.Body.Children.Add($settingsInfo.Card)
     $ui["PageControls"]["SettingsThemeBtn"] = $settingsThemeBtn
     $ui["PageControls"]["SettingsThemeText"] = $settingsThemeText
+    $ui["PageControls"]["SettingsMatchThemeCheck"] = $settingsMatchThemeCheck
+    $ui["PageControls"]["SettingsTextSizeCheck"] = $settingsTextSizeCheck
     $ui["PageControls"]["SettingsIconCheck"] = $settingsIconCheck
     $ui["PageControls"]["SettingsCorporateCheck"] = $settingsCorporateCheck
     $ui["PageControls"]["SettingsSilentCheck"] = $settingsSilentCheck
@@ -7232,6 +7437,45 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
         }
     }.GetNewClosure())
     $settingsThemeBtn.Add_Click({ & $InvokeWorkspaceButton $ModeBtn }.GetNewClosure())
+    $settingsMatchThemeCheck.Add_Click({
+        $matchOn = [bool]$settingsMatchThemeCheck.IsChecked
+        $windowsTheme = if ($matchOn) { Get-WingetterWindowsAppTheme } else { $null }
+        if ($windowsTheme -and (($windowsTheme -eq "Dark") -ne [bool]$ui["IsDark"])) {
+            $ui["IsDark"] = ($windowsTheme -eq "Dark")
+            & $ApplyTheme
+            & $UpdateSelectedCount
+        }
+        $themeWord = if ($ui["IsDark"]) { "dark" } else { "light" }
+        try {
+            $ui["Settings"] = Set-WingetterAppearance -MatchWindowsTheme $matchOn -Theme $themeWord
+        } catch {
+            $settingsStatusText.Text = "Could not save the theme setting: $($_.Exception.Message)"
+            return
+        }
+        $settingsStatusText.Text = if (-not $matchOn) {
+            "Wingetter keeps the $themeWord theme from now on."
+        } elseif ($windowsTheme) {
+            "Following the Windows app theme, which is $themeWord right now."
+        } else {
+            "Windows didn't report an app theme, so the $themeWord theme stays until it does."
+        }
+    }.GetNewClosure())
+    $settingsTextSizeCheck.Add_Click({
+        try {
+            $ui["Settings"] = Set-WingetterAppearance -FollowWindowsTextSize ([bool]$settingsTextSizeCheck.IsChecked)
+        } catch {
+            $settingsStatusText.Text = "Could not save the text size setting: $($_.Exception.Message)"
+            return
+        }
+        & $ApplyTextScale
+        $settingsStatusText.Text = if ([double]$ui["TextScale"] -gt 1) {
+            "The window is scaled to {0:P0} to follow the Windows text size." -f [double]$ui["TextScale"]
+        } elseif ([bool]$settingsTextSizeCheck.IsChecked) {
+            "Following the Windows text size, which is at 100% or doesn't leave room to grow on this screen."
+        } else {
+            "The window stays at its normal size."
+        }
+    }.GetNewClosure())
     $diagnosticsLogsBtn.Add_Click({
         try {
             $logsPath = Join-Path (Get-WingetterAppDataPath) "logs"
@@ -7334,6 +7578,7 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
     }.GetNewClosure())
 
     & $ApplyTheme
+    & $ApplyTextScale
     & $UpdateSelectedCount
     & $UpdateCardLayout
     & $ApplyFilter
@@ -7774,6 +8019,59 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
         [void]$Window.Dispatcher.Invoke([System.Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
         $Window.UpdateLayout()
 
+        # The header's theme pick is saved for the next launch.
+        if ((Get-WingetterSettings).Theme -ne "Light") {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Switching to the light theme was not saved to settings."
+        }
+
+        # A Windows contrast theme: surfaces take the system window color and
+        # the primary button's text the highlight text color.
+        $ui["Themes"] = Update-WingetterThemeSet -HighContrast $true
+        $ui["HighContrast"] = $true
+        & $ApplyTheme
+        & $UpdateSelectedCount
+        $Window.UpdateLayout()
+        $contrastWindowColor = [System.Windows.SystemColors]::WindowColor
+        if ($Window.Background.Color -ne $contrastWindowColor -or $ui["ToolbarBorder"].Background.Color -ne $contrastWindowColor) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "The contrast theme left the window or toolbar off the system window color."
+        }
+        if ($Window.Resources["OnAccentText"].Color -ne [System.Windows.SystemColors]::HighlightTextColor) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "The contrast theme left the primary button text off the system highlight text color."
+        }
+        Save-WingetterUiSmokeScreenshot -Ui $ui -Window $Window -Name "28-contrast-main.png" -Element $Window
+        # Dialog recoloring, on a tree shaped like a dialog with its primary button.
+        $contrastProbe = [System.Windows.Controls.StackPanel]::new()
+        $contrastProbe.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#080b14")
+        $contrastProbeButton = [System.Windows.Controls.Border]::new()
+        $contrastProbeButton.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#3f57c5")
+        $contrastProbeText = [System.Windows.Controls.TextBlock]::new()
+        $contrastProbeText.Foreground = [System.Windows.Media.Brushes]::White
+        $contrastProbeButton.Child = $contrastProbeText
+        [void]$contrastProbe.Children.Add($contrastProbeButton)
+        Set-WingetterHighContrastColors -Root $contrastProbe
+        if ($contrastProbe.Background.Color -ne $contrastWindowColor -or $contrastProbeButton.Background.Color -ne [System.Windows.SystemColors]::HighlightColor -or $contrastProbeText.Foreground.Color -ne [System.Windows.SystemColors]::HighlightTextColor) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Dialog recoloring for contrast themes missed the panel, the accent button or its text."
+        }
+        $ui["HighContrast"] = [bool][System.Windows.SystemParameters]::HighContrast
+        $ui["Themes"] = Update-WingetterThemeSet -HighContrast $ui["HighContrast"]
+        & $ApplyTheme
+        & $UpdateSelectedCount
+
+        # Windows text size at 125%: the window scales by that much, or by as
+        # much as its 1080 x 720 minimum still fits the work area.
+        $ui["TextScaleOverride"] = 1.25
+        & $ApplyTextScale
+        $Window.UpdateLayout()
+        $workArea = [System.Windows.SystemParameters]::WorkArea
+        $expectedScale = [math]::Round([math]::Max(1.0, [math]::Min(1.25, [math]::Min($workArea.Width / 1080, $workArea.Height / 720))), 2)
+        $shownScale = if ($Window.Content.LayoutTransform -is [System.Windows.Media.ScaleTransform]) { $Window.Content.LayoutTransform.ScaleX } else { 1.0 }
+        if ([math]::Abs($shownScale - $expectedScale) -gt 0.001 -or [math]::Abs($Window.MinWidth - (1080 * $expectedScale)) -gt 0.5) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Text size 125% scaled the window to $shownScale with a minimum width of $($Window.MinWidth); expected $expectedScale."
+        }
+        Save-WingetterUiSmokeScreenshot -Ui $ui -Window $Window -Name "29-text-size.png" -Element $Window
+        $ui["TextScaleOverride"] = $null
+        & $ApplyTextScale
+        $Window.UpdateLayout()
 
         $SearchBox.Text = "__wingetter_no_smoke_match__"
         [void]$Window.Dispatcher.Invoke([System.Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)

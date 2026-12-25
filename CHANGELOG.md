@@ -2,6 +2,13 @@
 
 All notable changes to Wingetter will be documented in this file.
 
+## Unreleased
+
+- Fixed: The theme you pick is remembered. Wingetter opened in the dark theme on every launch, whatever you'd switched to last time.
+- Added: "Match the Windows app theme" in Settings follows the light or dark app mode from your Windows color settings, and picks up a change when you come back to the window. Switching the theme yourself turns it off.
+- Added: Windows contrast themes are used automatically. While one is on, the main window and every dialog take their colors from it, including the primary buttons, checkboxes and focus ring.
+- Added: Wingetter follows the Windows text size (Settings, Accessibility, Text size). Above 100% the whole window grows with it, as far as the window still fits on your screen, and "Follow the Windows text size" in Settings turns it off.
+
 ## [v6.4.0] - 2026-12-25
 
 - Fixed: 136 catalog apps pointed at winget IDs that no longer exist. They were planned as ready and then failed with "No package found". 81 of them now use the ID their publisher ships under today, including UniGetUI, Proton VPN, Zed, DBeaver, PDF24 Creator, AnyDesk and simplewall. The other 55 have left the winget source and were removed, Skype, RustDesk and FileZilla among them. The catalog is now 710 apps.

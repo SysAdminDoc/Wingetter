@@ -59,6 +59,9 @@ function New-WingetterDefaultSettings {
         RunIncludePinned = $false
         RemoveNewDesktopShortcuts = $false
         RunLogKeepCount = 50
+        Theme           = "Dark"
+        MatchWindowsTheme = $false
+        FollowWindowsTextSize = $true
         UpdateWatcherEnabled = $false
         UpdateWatcherCommand = ""
         UpdatedAtUtc    = (Get-Date).ToUniversalTime().ToString("o")
@@ -105,6 +108,55 @@ function Set-WingetterRunOption {
     $settings = Get-WingetterSettings -Path $Path
     $settings.$Name = [bool]$Enabled
     Save-WingetterSettings -Settings $settings -Path $Path
+}
+
+function Set-WingetterAppearance {
+    # Saves only the appearance values the caller passes.
+    param(
+        [string]$Theme,
+        [bool]$MatchWindowsTheme,
+        [bool]$FollowWindowsTextSize,
+        [string]$Path = (Get-WingetterSettingsPath)
+    )
+
+    $settings = Get-WingetterSettings -Path $Path
+    if ($PSBoundParameters.ContainsKey("Theme")) { $settings.Theme = if ($Theme -eq "Light") { "Light" } else { "Dark" } }
+    if ($PSBoundParameters.ContainsKey("MatchWindowsTheme")) { $settings.MatchWindowsTheme = $MatchWindowsTheme }
+    if ($PSBoundParameters.ContainsKey("FollowWindowsTextSize")) { $settings.FollowWindowsTextSize = $FollowWindowsTextSize }
+    Save-WingetterSettings -Settings $settings -Path $Path
+}
+
+# Windows' app mode (Settings > Personalization > Colors): "Light", "Dark",
+# or $null when it can't be read.
+function Get-WingetterWindowsAppTheme {
+    try {
+        $value = Get-ItemPropertyValue -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name 'AppsUseLightTheme' -ErrorAction Stop
+        if ([int]$value -eq 0) { return "Dark" }
+        return "Light"
+    } catch {
+        return $null
+    }
+}
+
+# Windows' text size (Settings > Accessibility > Text size) as a factor from
+# 1.0 to 2.25; 1.0 when it was never changed.
+function Get-WingetterWindowsTextScale {
+    try {
+        $percent = [int](Get-ItemPropertyValue -Path 'HKCU:\Software\Microsoft\Accessibility' -Name 'TextScaleFactor' -ErrorAction Stop)
+        if ($percent -ge 100 -and $percent -le 225) { return [double]$percent / 100 }
+    } catch {}
+    return 1.0
+}
+
+# The theme a launch starts in: Windows' app mode when the user asked to
+# match it and it can be read, otherwise the saved theme.
+function Resolve-WingetterIsDarkTheme {
+    param([object]$Settings)
+    if ($null -ne $Settings -and [bool]$Settings.MatchWindowsTheme) {
+        $windowsTheme = Get-WingetterWindowsAppTheme
+        if ($windowsTheme) { return ($windowsTheme -eq "Dark") }
+    }
+    return ($null -eq $Settings -or [string]$Settings.Theme -ne "Light")
 }
 
 function Set-WingetterLastUpdateCheck {
@@ -210,9 +262,10 @@ function Get-WingetterSettings {
     $settings.Schema = "Wingetter.Settings.v1"
     $settings.DownloadMissingIcons = [bool]$settings.DownloadMissingIcons
     $settings.CheckForUpdates = [bool]$settings.CheckForUpdates
-    foreach ($switchName in @("RunSilent", "RunAcceptAgreements", "RunIncludePinned", "RemoveNewDesktopShortcuts", "UpdateWatcherEnabled")) {
+    foreach ($switchName in @("RunSilent", "RunAcceptAgreements", "RunIncludePinned", "RemoveNewDesktopShortcuts", "MatchWindowsTheme", "FollowWindowsTextSize", "UpdateWatcherEnabled")) {
         $settings.$switchName = [bool]$settings.$switchName
     }
+    $settings.Theme = if ([string]$settings.Theme -eq "Light") { "Light" } else { "Dark" }
     $settings.UpdateWatcherCommand = [string]$settings.UpdateWatcherCommand
     # PowerShell 7 reads an ISO date in JSON back as a DateTime.
     if ($settings.LastUpdateCheckUtc -is [datetime]) {
@@ -247,9 +300,10 @@ function Save-WingetterSettings {
     $settingsToSave.Schema = "Wingetter.Settings.v1"
     $settingsToSave.DownloadMissingIcons = [bool]$settingsToSave.DownloadMissingIcons
     $settingsToSave.CheckForUpdates = [bool]$settingsToSave.CheckForUpdates
-    foreach ($switchName in @("RunSilent", "RunAcceptAgreements", "RunIncludePinned", "RemoveNewDesktopShortcuts", "UpdateWatcherEnabled")) {
+    foreach ($switchName in @("RunSilent", "RunAcceptAgreements", "RunIncludePinned", "RemoveNewDesktopShortcuts", "MatchWindowsTheme", "FollowWindowsTextSize", "UpdateWatcherEnabled")) {
         $settingsToSave.$switchName = [bool]$settingsToSave.$switchName
     }
+    $settingsToSave.Theme = if ([string]$settingsToSave.Theme -eq "Light") { "Light" } else { "Dark" }
     $settingsToSave.UpdatedAtUtc = (Get-Date).ToUniversalTime().ToString("o")
 
     $json = ($settingsToSave | ConvertTo-Json -Depth 6) + [Environment]::NewLine

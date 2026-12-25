@@ -34,7 +34,7 @@ Wingetter ships **710 applications** across **39 categories**.
 
 ### Finding apps
 
-- Dark and light themes. It starts dark, and one click switches.
+- Dark and light themes. It starts dark, one click switches, and your pick is remembered. Settings can make it follow the Windows app theme and text size, and a Windows contrast theme is used automatically.
 - A workspace rail with Explore, Installed, Updates, Profiles, Policy, Diagnostics, Settings and About pages. They share one review queue and the same page actions.
 - A catalog that fits one to four columns to the window's width, next to a selection panel that stays on screen, where you can drop single apps from the list you've reviewed.
 - Ranked local search over names, package IDs, categories, built-in groups and the publisher part of the ID. It also matches installed state, source, scope, update state and pin state.
