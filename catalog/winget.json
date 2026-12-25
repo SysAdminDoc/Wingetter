@@ -3,7 +3,7 @@
     "version":  "v6.3.0",
     "canonicalFile":  "catalog/winget.json",
     "embeddedFallbackFile":  "src/Wingetter.Catalog.ps1",
-    "appCount":  765,
+    "appCount":  710,
     "categoryCount":  39,
     "categories":  [
                        {
@@ -134,7 +134,7 @@
                        },
                        {
                            "name":  "Messaging \u0026 Email",
-                           "count":  39,
+                           "count":  36,
                            "apps":  [
                                         {
                                             "name":  "Discord",
@@ -161,12 +161,6 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=slack.com"
                                         },
                                         {
-                                            "name":  "WhatsApp",
-                                            "wingetId":  "WhatsApp.WhatsApp",
-                                            "iconDomain":  "whatsapp.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=whatsapp.com"
-                                        },
-                                        {
                                             "name":  "Telegram",
                                             "wingetId":  "Telegram.TelegramDesktop",
                                             "iconDomain":  "telegram.org",
@@ -179,12 +173,6 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=signal.org"
                                         },
                                         {
-                                            "name":  "Skype",
-                                            "wingetId":  "Microsoft.Skype",
-                                            "iconDomain":  "skype.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=skype.com"
-                                        },
-                                        {
                                             "name":  "Thunderbird",
                                             "wingetId":  "Mozilla.Thunderbird",
                                             "iconDomain":  "thunderbird.net",
@@ -192,7 +180,7 @@
                                         },
                                         {
                                             "name":  "Viber",
-                                            "wingetId":  "Viber.Viber",
+                                            "wingetId":  "Rakuten.Viber",
                                             "iconDomain":  "viber.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=viber.com"
                                         },
@@ -222,13 +210,13 @@
                                         },
                                         {
                                             "name":  "Mumble",
-                                            "wingetId":  "Mumble.Mumble",
+                                            "wingetId":  "Mumble.Mumble.Client",
                                             "iconDomain":  "mumble.info",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=mumble.info"
                                         },
                                         {
                                             "name":  "Wire",
-                                            "wingetId":  "Wire.Wire",
+                                            "wingetId":  "wire.wire",
                                             "iconDomain":  "wire.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=wire.com"
                                         },
@@ -258,7 +246,7 @@
                                         },
                                         {
                                             "name":  "Session",
-                                            "wingetId":  "Oxen.Session",
+                                            "wingetId":  "Session.Session",
                                             "iconDomain":  "getsession.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=getsession.org"
                                         },
@@ -270,7 +258,7 @@
                                         },
                                         {
                                             "name":  "Franz",
-                                            "wingetId":  "MeetFranz.Franz",
+                                            "wingetId":  "StefanMalzner.Franz",
                                             "iconDomain":  "meetfranz.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=meetfranz.com"
                                         },
@@ -299,14 +287,14 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=vencord.dev"
                                         },
                                         {
-                                            "name":  "ArmCord",
-                                            "wingetId":  "ArmCord.ArmCord",
-                                            "iconDomain":  "armcord.app",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=armcord.app"
+                                            "name":  "Legcord",
+                                            "wingetId":  "smartfrigde.Legcord",
+                                            "iconDomain":  "legcord.app",
+                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=legcord.app"
                                         },
                                         {
                                             "name":  "BlueMail",
-                                            "wingetId":  "BlueMail.BlueMail",
+                                            "wingetId":  "Blix.BlueMail",
                                             "iconDomain":  "bluemail.me",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=bluemail.me"
                                         },
@@ -335,22 +323,16 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=chatterino.com"
                                         },
                                         {
-                                            "name":  "Revolt",
-                                            "wingetId":  "Revolt.RevoltDesktop",
-                                            "iconDomain":  "revolt.chat",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=revolt.chat"
+                                            "name":  "Stoat",
+                                            "wingetId":  "Stoat.Stoat",
+                                            "iconDomain":  "stoat.chat",
+                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=stoat.chat"
                                         },
                                         {
                                             "name":  "Jami",
                                             "wingetId":  "SFLinux.Jami",
                                             "iconDomain":  "jami.net",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=jami.net"
-                                        },
-                                        {
-                                            "name":  "Unigram",
-                                            "wingetId":  "Telegram.Unigram",
-                                            "iconDomain":  "unigramdev.github.io",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=unigramdev.github.io"
                                         },
                                         {
                                             "name":  "QTox",
@@ -374,7 +356,7 @@
                        },
                        {
                            "name":  "Media Players",
-                           "count":  17,
+                           "count":  15,
                            "apps":  [
                                         {
                                             "name":  "VLC",
@@ -407,14 +389,8 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=codecguide.com"
                                         },
                                         {
-                                            "name":  "KMPlayer",
-                                            "wingetId":  "PandoraTV.KMPlayer",
-                                            "iconDomain":  "kmplayer.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=kmplayer.com"
-                                        },
-                                        {
                                             "name":  "GOM Player",
-                                            "wingetId":  "GOM.GOMPlayer",
+                                            "wingetId":  "GOMLab.GOMPlayer",
                                             "iconDomain":  "gomlab.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=gomlab.com"
                                         },
@@ -444,7 +420,7 @@
                                         },
                                         {
                                             "name":  "MPV.net",
-                                            "wingetId":  "stax76.mpv.net",
+                                            "wingetId":  "mpv.net",
                                             "iconDomain":  "github.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
                                         },
@@ -453,12 +429,6 @@
                                             "wingetId":  "Plex.Plexamp",
                                             "iconDomain":  "plexamp.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=plexamp.com"
-                                        },
-                                        {
-                                            "name":  "Harmonoid",
-                                            "wingetId":  "Harmonoid.Harmonoid",
-                                            "iconDomain":  "harmonoid.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=harmonoid.com"
                                         },
                                         {
                                             "name":  "Jellyfin Server",
@@ -482,7 +452,7 @@
                        },
                        {
                            "name":  "Music \u0026 Audio",
-                           "count":  18,
+                           "count":  16,
                            "apps":  [
                                         {
                                             "name":  "Spotify",
@@ -509,12 +479,6 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=aimp.ru"
                                         },
                                         {
-                                            "name":  "MusicBee",
-                                            "wingetId":  "MusicBee.MusicBee",
-                                            "iconDomain":  "getmusicbee.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=getmusicbee.com"
-                                        },
-                                        {
                                             "name":  "Audacity",
                                             "wingetId":  "Audacity.Audacity",
                                             "iconDomain":  "audacityteam.org",
@@ -528,13 +492,13 @@
                                         },
                                         {
                                             "name":  "MediaMonkey",
-                                            "wingetId":  "MediaMonkey.MediaMonkey",
+                                            "wingetId":  "VentisMedia.MediaMonkey.2024",
                                             "iconDomain":  "mediamonkey.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=mediamonkey.com"
                                         },
                                         {
                                             "name":  "Tidal",
-                                            "wingetId":  "Tidal.Tidal",
+                                            "wingetId":  "TIDALMusicAS.TIDAL",
                                             "iconDomain":  "tidal.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=tidal.com"
                                         },
@@ -564,15 +528,9 @@
                                         },
                                         {
                                             "name":  "MuseScore",
-                                            "wingetId":  "MuseScore.MuseScore",
+                                            "wingetId":  "Musescore.Musescore",
                                             "iconDomain":  "musescore.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=musescore.org"
-                                        },
-                                        {
-                                            "name":  "Strawberry Music Player",
-                                            "wingetId":  "StrawberryMusicPlayer.Strawberry",
-                                            "iconDomain":  "strawberrymusicplayer.org",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=strawberrymusicplayer.org"
                                         },
                                         {
                                             "name":  "MusicBrainz Picard",
@@ -596,7 +554,7 @@
                        },
                        {
                            "name":  "Video Tools",
-                           "count":  23,
+                           "count":  20,
                            "apps":  [
                                         {
                                             "name":  "HandBrake",
@@ -659,22 +617,10 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=mediaarea.net"
                                         },
                                         {
-                                            "name":  "DaVinci Resolve",
-                                            "wingetId":  "BlackmagicDesign.DaVinciResolve",
-                                            "iconDomain":  "blackmagicdesign.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=blackmagicdesign.com"
-                                        },
-                                        {
                                             "name":  "Avidemux",
                                             "wingetId":  "Avidemux.Avidemux",
                                             "iconDomain":  "avidemux.sourceforge.net",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=avidemux.sourceforge.net"
-                                        },
-                                        {
-                                            "name":  "LosslessCut",
-                                            "wingetId":  "MifiAS.LosslessCut",
-                                            "iconDomain":  "github.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
                                         },
                                         {
                                             "name":  "yt-dlp",
@@ -684,15 +630,9 @@
                                         },
                                         {
                                             "name":  "Natron",
-                                            "wingetId":  "NatronGitHub.Natron",
+                                            "wingetId":  "Natron.Natron",
                                             "iconDomain":  "natrongithub.github.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=natrongithub.github.io"
-                                        },
-                                        {
-                                            "name":  "StaxRip",
-                                            "wingetId":  "StaxRip.StaxRip",
-                                            "iconDomain":  "github.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
                                         },
                                         {
                                             "name":  "MediaInfo GUI",
@@ -702,7 +642,7 @@
                                         },
                                         {
                                             "name":  "Subtitle Edit",
-                                            "wingetId":  "NikolajLykke.SubtitleEdit",
+                                            "wingetId":  "Nikse.SubtitleEdit",
                                             "iconDomain":  "nikse.dk",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=nikse.dk"
                                         },
@@ -816,7 +756,7 @@
                                         },
                                         {
                                             "name":  "Pinta",
-                                            "wingetId":  "PintaProject.Pinta",
+                                            "wingetId":  "Pinta.Pinta",
                                             "iconDomain":  "pinta-project.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=pinta-project.com"
                                         },
@@ -918,7 +858,7 @@
                                         },
                                         {
                                             "name":  "Snagit",
-                                            "wingetId":  "TechSmith.Snagit",
+                                            "wingetId":  "TechSmith.Snagit.2027",
                                             "iconDomain":  "techsmith.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=techsmith.com"
                                         },
@@ -972,7 +912,7 @@
                                         },
                                         {
                                             "name":  "FreeOffice",
-                                            "wingetId":  "SoftMaker.FreeOffice",
+                                            "wingetId":  "SoftMaker.FreeOffice.2024",
                                             "iconDomain":  "freeoffice.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=freeoffice.com"
                                         },
@@ -990,7 +930,7 @@
                                         },
                                         {
                                             "name":  "GhostWriter",
-                                            "wingetId":  "KDE.GhostWriter",
+                                            "wingetId":  "KDE.ghostwriter",
                                             "iconDomain":  "ghostwriter.kde.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=ghostwriter.kde.org"
                                         },
@@ -1008,7 +948,7 @@
                                         },
                                         {
                                             "name":  "CherryTree",
-                                            "wingetId":  "Giuspen.CherryTree",
+                                            "wingetId":  "Giuspen.Cherrytree",
                                             "iconDomain":  "giuspen.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=giuspen.com"
                                         },
@@ -1028,7 +968,7 @@
                        },
                        {
                            "name":  "PDF \u0026 E-Books",
-                           "count":  14,
+                           "count":  13,
                            "apps":  [
                                         {
                                             "name":  "Adobe Acrobat Reader",
@@ -1050,7 +990,7 @@
                                         },
                                         {
                                             "name":  "CutePDF Writer",
-                                            "wingetId":  "AcroSoftware.CutePDF.Writer",
+                                            "wingetId":  "AcroSoftware.CutePDFWriter",
                                             "iconDomain":  "cutepdf.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=cutepdf.com"
                                         },
@@ -1068,31 +1008,25 @@
                                         },
                                         {
                                             "name":  "PDFsam Basic",
-                                            "wingetId":  "PDFsam.PDFsamBasic",
+                                            "wingetId":  "PDFsam.PDFsam",
                                             "iconDomain":  "pdfsam.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=pdfsam.org"
                                         },
                                         {
                                             "name":  "PDF24 Creator",
-                                            "wingetId":  "geek.PDF24Creator",
+                                            "wingetId":  "geeksoftwareGmbH.PDF24Creator",
                                             "iconDomain":  "pdf24.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=pdf24.org"
                                         },
                                         {
-                                            "name":  "Ghostscript",
-                                            "wingetId":  "ArtifexSoftware.GhostScript",
-                                            "iconDomain":  "ghostscript.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=ghostscript.com"
-                                        },
-                                        {
                                             "name":  "PDFCreator",
-                                            "wingetId":  "pdfforge.PDFCreator",
+                                            "wingetId":  "Avanquestpdfforge.PDFCreator-Free",
                                             "iconDomain":  "pdfforge.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=pdfforge.org"
                                         },
                                         {
                                             "name":  "NAPS2",
-                                            "wingetId":  "NAPS2.NAPS2",
+                                            "wingetId":  "Cyanfish.NAPS2",
                                             "iconDomain":  "naps2.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=naps2.com"
                                         },
@@ -1164,7 +1098,7 @@
                                         },
                                         {
                                             "name":  "Typora",
-                                            "wingetId":  "Typora.Typora",
+                                            "wingetId":  "appmakes.Typora",
                                             "iconDomain":  "typora.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=typora.io"
                                         },
@@ -1176,7 +1110,7 @@
                                         },
                                         {
                                             "name":  "Anytype",
-                                            "wingetId":  "Anytype.Anytype",
+                                            "wingetId":  "AnyAssociation.Anytype",
                                             "iconDomain":  "anytype.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=anytype.io"
                                         },
@@ -1200,7 +1134,7 @@
                                         },
                                         {
                                             "name":  "Trilium",
-                                            "wingetId":  "zadam.TriliumNext",
+                                            "wingetId":  "TriliumNext.Notes",
                                             "iconDomain":  "github.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
                                         },
@@ -1236,7 +1170,7 @@
                                         },
                                         {
                                             "name":  "Heynote",
-                                            "wingetId":  "heyman.heynote",
+                                            "wingetId":  "JonatanHeyman.Heynote",
                                             "iconDomain":  "heynote.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=heynote.com"
                                         }
@@ -1244,7 +1178,7 @@
                        },
                        {
                            "name":  "Cloud Storage",
-                           "count":  11,
+                           "count":  10,
                            "apps":  [
                                         {
                                             "name":  "Google Drive",
@@ -1272,7 +1206,7 @@
                                         },
                                         {
                                             "name":  "pCloud",
-                                            "wingetId":  "pCloud.pCloud",
+                                            "wingetId":  "pCloudAG.pCloudDrive",
                                             "iconDomain":  "pcloud.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=pcloud.com"
                                         },
@@ -1293,12 +1227,6 @@
                                             "wingetId":  "ownCloud.ownCloudDesktop",
                                             "iconDomain":  "owncloud.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=owncloud.com"
-                                        },
-                                        {
-                                            "name":  "Tresorit",
-                                            "wingetId":  "Tresorit.Tresorit",
-                                            "iconDomain":  "tresorit.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=tresorit.com"
                                         },
                                         {
                                             "name":  "Box",
@@ -1352,7 +1280,7 @@
                        },
                        {
                            "name":  "File Management",
-                           "count":  31,
+                           "count":  30,
                            "apps":  [
                                         {
                                             "name":  "Everything",
@@ -1374,15 +1302,9 @@
                                         },
                                         {
                                             "name":  "Double Commander",
-                                            "wingetId":  "doublecmd.doublecmd",
+                                            "wingetId":  "alexx2000.DoubleCommander",
                                             "iconDomain":  "doublecmd.sourceforge.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=doublecmd.sourceforge.io"
-                                        },
-                                        {
-                                            "name":  "FreeFileSync",
-                                            "wingetId":  "FreeFileSync.FreeFileSync",
-                                            "iconDomain":  "freefilesync.org",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=freefilesync.org"
                                         },
                                         {
                                             "name":  "FastCopy",
@@ -1422,7 +1344,7 @@
                                         },
                                         {
                                             "name":  "Motrix",
-                                            "wingetId":  "AginetLtd.Motrix",
+                                            "wingetId":  "agalwood.Motrix",
                                             "iconDomain":  "motrix.app",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=motrix.app"
                                         },
@@ -1446,19 +1368,19 @@
                                         },
                                         {
                                             "name":  "Listary",
-                                            "wingetId":  "Listary.Listary",
+                                            "wingetId":  "Bopsoft.Listary",
                                             "iconDomain":  "listary.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=listary.com"
                                         },
                                         {
                                             "name":  "One Commander",
-                                            "wingetId":  "OneCommander.OneCommander",
+                                            "wingetId":  "MilosParipovic.OneCommander",
                                             "iconDomain":  "onecommander.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=onecommander.com"
                                         },
                                         {
                                             "name":  "MultiCommander",
-                                            "wingetId":  "MultiCommander.MultiCommander",
+                                            "wingetId":  "MathiasSvensson.MultiCommander",
                                             "iconDomain":  "multicommander.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=multicommander.com"
                                         },
@@ -1544,31 +1466,13 @@
                        },
                        {
                            "name":  "Security",
-                           "count":  16,
+                           "count":  11,
                            "apps":  [
                                         {
                                             "name":  "Malwarebytes",
                                             "wingetId":  "Malwarebytes.Malwarebytes",
                                             "iconDomain":  "malwarebytes.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=malwarebytes.com"
-                                        },
-                                        {
-                                            "name":  "Avast Free",
-                                            "wingetId":  "Avast.AvastFreeAntivirus",
-                                            "iconDomain":  "avast.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=avast.com"
-                                        },
-                                        {
-                                            "name":  "AVG Free",
-                                            "wingetId":  "AVG.AVGFreeAntivirus",
-                                            "iconDomain":  "avg.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=avg.com"
-                                        },
-                                        {
-                                            "name":  "Avira Free",
-                                            "wingetId":  "Avira.Avira",
-                                            "iconDomain":  "avira.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=avira.com"
                                         },
                                         {
                                             "name":  "SUPERAntiSpyware",
@@ -1590,15 +1494,9 @@
                                         },
                                         {
                                             "name":  "simplewall",
-                                            "wingetId":  "henrypp.simplewall",
+                                            "wingetId":  "Henry++.simplewall",
                                             "iconDomain":  "henrypp.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=henrypp.org"
-                                        },
-                                        {
-                                            "name":  "Kaspersky Free",
-                                            "wingetId":  "Kaspersky.KasperskyFree",
-                                            "iconDomain":  "kaspersky.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=kaspersky.com"
                                         },
                                         {
                                             "name":  "Portmaster",
@@ -1617,12 +1515,6 @@
                                             "wingetId":  "Wazuh.WazuhAgent",
                                             "iconDomain":  "wazuh.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=wazuh.com"
-                                        },
-                                        {
-                                            "name":  "HitmanPro",
-                                            "wingetId":  "Sophos.HitmanPro",
-                                            "iconDomain":  "hitmanpro.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=hitmanpro.com"
                                         },
                                         {
                                             "name":  "Bitdefender",
@@ -1674,7 +1566,7 @@
                                         },
                                         {
                                             "name":  "LastPass",
-                                            "wingetId":  "LogMeIn.LastPass",
+                                            "wingetId":  "LastPass.LastPass",
                                             "iconDomain":  "lastpass.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=lastpass.com"
                                         },
@@ -1710,7 +1602,7 @@
                                         },
                                         {
                                             "name":  "Enpass",
-                                            "wingetId":  "Enpass.Enpass",
+                                            "wingetId":  "Sinew.Enpass",
                                             "iconDomain":  "enpass.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=enpass.io"
                                         },
@@ -1734,7 +1626,7 @@
                            "apps":  [
                                         {
                                             "name":  "NordVPN",
-                                            "wingetId":  "NordVPN.NordVPN",
+                                            "wingetId":  "NordSecurity.NordVPN",
                                             "iconDomain":  "nordvpn.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=nordvpn.com"
                                         },
@@ -1746,7 +1638,7 @@
                                         },
                                         {
                                             "name":  "ProtonVPN",
-                                            "wingetId":  "ProtonTechnologies.ProtonVPN",
+                                            "wingetId":  "Proton.ProtonVPN",
                                             "iconDomain":  "protonvpn.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=protonvpn.com"
                                         },
@@ -1770,7 +1662,7 @@
                                         },
                                         {
                                             "name":  "Tailscale",
-                                            "wingetId":  "tailscale.tailscale",
+                                            "wingetId":  "Tailscale.Tailscale",
                                             "iconDomain":  "tailscale.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=tailscale.com"
                                         },
@@ -1800,7 +1692,7 @@
                                         },
                                         {
                                             "name":  "CyberGhost",
-                                            "wingetId":  "CyberGhostSA.CyberGhostVPN",
+                                            "wingetId":  "CyberGhost.CyberGhost",
                                             "iconDomain":  "cyberghostvpn.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=cyberghostvpn.com"
                                         },
@@ -1820,7 +1712,7 @@
                        },
                        {
                            "name":  "Networking \u0026 Remote",
-                           "count":  33,
+                           "count":  30,
                            "apps":  [
                                         {
                                             "name":  "TeamViewer",
@@ -1830,15 +1722,9 @@
                                         },
                                         {
                                             "name":  "AnyDesk",
-                                            "wingetId":  "AnyDeskSoftwareGmbH.AnyDesk",
+                                            "wingetId":  "AnyDesk.AnyDesk",
                                             "iconDomain":  "anydesk.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=anydesk.com"
-                                        },
-                                        {
-                                            "name":  "RustDesk",
-                                            "wingetId":  "RustDesk.RustDesk",
-                                            "iconDomain":  "rustdesk.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=rustdesk.com"
                                         },
                                         {
                                             "name":  "Parsec",
@@ -1859,12 +1745,6 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=winscp.net"
                                         },
                                         {
-                                            "name":  "FileZilla",
-                                            "wingetId":  "TimKosse.FileZilla.Client",
-                                            "iconDomain":  "filezilla-project.org",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=filezilla-project.org"
-                                        },
-                                        {
                                             "name":  "Wireshark",
                                             "wingetId":  "WiresharkFoundation.Wireshark",
                                             "iconDomain":  "wireshark.org",
@@ -1878,7 +1758,7 @@
                                         },
                                         {
                                             "name":  "Angry IP Scanner",
-                                            "wingetId":  "angryip.ipscan",
+                                            "wingetId":  "angryziber.AngryIPScanner",
                                             "iconDomain":  "angryip.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=angryip.org"
                                         },
@@ -1896,7 +1776,7 @@
                                         },
                                         {
                                             "name":  "NetBird",
-                                            "wingetId":  "netbird.netbird",
+                                            "wingetId":  "Netbird.Netbird",
                                             "iconDomain":  "netbird.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=netbird.io"
                                         },
@@ -1938,7 +1818,7 @@
                                         },
                                         {
                                             "name":  "Proxifier",
-                                            "wingetId":  "Initex.Proxifier",
+                                            "wingetId":  "VentoByte.Proxifier",
                                             "iconDomain":  "proxifier.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=proxifier.com"
                                         },
@@ -1956,13 +1836,13 @@
                                         },
                                         {
                                             "name":  "Cyberduck",
-                                            "wingetId":  "Cyberduck.Cyberduck",
+                                            "wingetId":  "Iterate.Cyberduck",
                                             "iconDomain":  "cyberduck.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=cyberduck.io"
                                         },
                                         {
                                             "name":  "Royal TS",
-                                            "wingetId":  "code4ward.RoyalTS",
+                                            "wingetId":  "RoyalApps.RoyalTS.7",
                                             "iconDomain":  "royalapps.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=royalapps.com"
                                         },
@@ -2004,7 +1884,7 @@
                                         },
                                         {
                                             "name":  "UltraVNC",
-                                            "wingetId":  "uvncbvba.UltraVnc",
+                                            "wingetId":  "uvncbvba.UltraVNC",
                                             "iconDomain":  "uvnc.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=uvnc.com"
                                         },
@@ -2013,18 +1893,12 @@
                                             "wingetId":  "xpipe-io.xpipe",
                                             "iconDomain":  "xpipe.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=xpipe.io"
-                                        },
-                                        {
-                                            "name":  "Insecure Ncat",
-                                            "wingetId":  "Insecure.Npcap",
-                                            "iconDomain":  "npcap.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=npcap.com"
                                         }
                                     ]
                        },
                        {
                            "name":  "Code Editors \u0026 IDEs",
-                           "count":  36,
+                           "count":  33,
                            "apps":  [
                                         {
                                             "name":  "VS Code",
@@ -2112,7 +1986,7 @@
                                         },
                                         {
                                             "name":  "Zed",
-                                            "wingetId":  "Zed.Zed",
+                                            "wingetId":  "ZedIndustries.Zed",
                                             "iconDomain":  "zed.dev",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=zed.dev"
                                         },
@@ -2172,7 +2046,7 @@
                                         },
                                         {
                                             "name":  "BlueJ",
-                                            "wingetId":  "BlueJ.BlueJ",
+                                            "wingetId":  "BlueJTeam.BlueJ",
                                             "iconDomain":  "bluej.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=bluej.org"
                                         },
@@ -2185,18 +2059,6 @@
                                         {
                                             "name":  "RustRover",
                                             "wingetId":  "JetBrains.RustRover",
-                                            "iconDomain":  "jetbrains.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=jetbrains.com"
-                                        },
-                                        {
-                                            "name":  "Writerside",
-                                            "wingetId":  "JetBrains.Writerside",
-                                            "iconDomain":  "jetbrains.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=jetbrains.com"
-                                        },
-                                        {
-                                            "name":  "Fleet",
-                                            "wingetId":  "JetBrains.Fleet",
                                             "iconDomain":  "jetbrains.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=jetbrains.com"
                                         },
@@ -2229,12 +2091,6 @@
                                             "wingetId":  "JetBrains.RubyMine",
                                             "iconDomain":  "jetbrains.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=jetbrains.com"
-                                        },
-                                        {
-                                            "name":  "Windsurf",
-                                            "wingetId":  "Codeium.Windsurf",
-                                            "iconDomain":  "codeium.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=codeium.com"
                                         },
                                         {
                                             "name":  "VS 2022 Build Tools",
@@ -2280,7 +2136,7 @@
                                         },
                                         {
                                             "name":  "Insomnia",
-                                            "wingetId":  "Kong.Insomnia",
+                                            "wingetId":  "Insomnia.Insomnia",
                                             "iconDomain":  "insomnia.rest",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=insomnia.rest"
                                         },
@@ -2292,7 +2148,7 @@
                                         },
                                         {
                                             "name":  "DBeaver",
-                                            "wingetId":  "dbeaver.dbeaver",
+                                            "wingetId":  "DBeaver.DBeaver.Community",
                                             "iconDomain":  "dbeaver.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=dbeaver.io"
                                         },
@@ -2304,7 +2160,7 @@
                                         },
                                         {
                                             "name":  "Azure Data Studio",
-                                            "wingetId":  "Microsoft.AzureDataStudio",
+                                            "wingetId":  "Microsoft.Azure.DataStudio",
                                             "iconDomain":  "azure.microsoft.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=azure.microsoft.com"
                                         },
@@ -2316,7 +2172,7 @@
                                         },
                                         {
                                             "name":  "Beyond Compare",
-                                            "wingetId":  "ScooterSoftware.BeyondCompare4",
+                                            "wingetId":  "ScooterSoftware.BeyondCompare.5",
                                             "iconDomain":  "scootersoftware.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=scootersoftware.com"
                                         },
@@ -2340,7 +2196,7 @@
                                         },
                                         {
                                             "name":  "ngrok",
-                                            "wingetId":  "ngrok.ngrok",
+                                            "wingetId":  "Ngrok.Ngrok",
                                             "iconDomain":  "ngrok.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=ngrok.com"
                                         },
@@ -2454,7 +2310,7 @@
                                         },
                                         {
                                             "name":  "Fiddler Everywhere",
-                                            "wingetId":  "Telerik.FiddlerEverywhere",
+                                            "wingetId":  "Telerik.Fiddler.Everywhere",
                                             "iconDomain":  "telerik.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=telerik.com"
                                         },
@@ -2562,13 +2418,13 @@
                                         },
                                         {
                                             "name":  "Grafana",
-                                            "wingetId":  "GrafanaLabs.Grafana",
+                                            "wingetId":  "GrafanaLabs.Grafana.OSS",
                                             "iconDomain":  "grafana.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=grafana.com"
                                         },
                                         {
                                             "name":  "K9s",
-                                            "wingetId":  "derailed.k9s",
+                                            "wingetId":  "Derailed.k9s",
                                             "iconDomain":  "k9scli.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=k9scli.io"
                                         }
@@ -2576,7 +2432,7 @@
                        },
                        {
                            "name":  "Terminals \u0026 Shells",
-                           "count":  10,
+                           "count":  9,
                            "apps":  [
                                         {
                                             "name":  "Windows Terminal",
@@ -2631,18 +2487,12 @@
                                             "wingetId":  "Nushell.Nushell",
                                             "iconDomain":  "nushell.sh",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=nushell.sh"
-                                        },
-                                        {
-                                            "name":  "Cmder",
-                                            "wingetId":  "Cmder.Cmder",
-                                            "iconDomain":  "cmder.app",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=cmder.app"
                                         }
                                     ]
                        },
                        {
                            "name":  "CLI Tools",
-                           "count":  37,
+                           "count":  35,
                            "apps":  [
                                         {
                                             "name":  "ripgrep",
@@ -2718,13 +2568,13 @@
                                         },
                                         {
                                             "name":  "bottom",
-                                            "wingetId":  "ClementTsang.bottom",
+                                            "wingetId":  "Clement.bottom",
                                             "iconDomain":  "github.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
                                         },
                                         {
                                             "name":  "tokei",
-                                            "wingetId":  "XAMPPRocky.tokei",
+                                            "wingetId":  "XAMPPRocky.Tokei",
                                             "iconDomain":  "github.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
                                         },
@@ -2754,13 +2604,13 @@
                                         },
                                         {
                                             "name":  "watchexec",
-                                            "wingetId":  "Watchexec.Watchexec",
+                                            "wingetId":  "watchexec.watchexec",
                                             "iconDomain":  "watchexec.github.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=watchexec.github.io"
                                         },
                                         {
                                             "name":  "gitui",
-                                            "wingetId":  "extrawurst.gitui",
+                                            "wingetId":  "StephanDilly.gitui",
                                             "iconDomain":  "github.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
                                         },
@@ -2796,27 +2646,15 @@
                                         },
                                         {
                                             "name":  "broot",
-                                            "wingetId":  "Canop.broot",
+                                            "wingetId":  "Dystroy.broot",
                                             "iconDomain":  "dystroy.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=dystroy.org"
                                         },
                                         {
-                                            "name":  "navi",
-                                            "wingetId":  "denisidoro.navi",
-                                            "iconDomain":  "github.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
-                                        },
-                                        {
                                             "name":  "hurl",
-                                            "wingetId":  "Orange-OpenSource.hurl",
+                                            "wingetId":  "Orange-OpenSource.Hurl",
                                             "iconDomain":  "hurl.dev",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=hurl.dev"
-                                        },
-                                        {
-                                            "name":  "bandwhich",
-                                            "wingetId":  "imsnif.bandwhich",
-                                            "iconDomain":  "github.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
                                         },
                                         {
                                             "name":  "oha",
@@ -2870,7 +2708,7 @@
                        },
                        {
                            "name":  "Runtimes \u0026 SDKs",
-                           "count":  52,
+                           "count":  46,
                            "apps":  [
                                         {
                                             "name":  "Python 3.13",
@@ -3005,20 +2843,8 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=strawberryperl.com"
                                         },
                                         {
-                                            "name":  "Gradle",
-                                            "wingetId":  "Gradle.Gradle",
-                                            "iconDomain":  "gradle.org",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=gradle.org"
-                                        },
-                                        {
-                                            "name":  "Maven",
-                                            "wingetId":  "Apache.Maven",
-                                            "iconDomain":  "maven.apache.org",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=maven.apache.org"
-                                        },
-                                        {
-                                            "name":  "PHP",
-                                            "wingetId":  "PHP.PHP",
+                                            "name":  "PHP 8.6",
+                                            "wingetId":  "PHP.PHP.8.6",
                                             "iconDomain":  "php.net",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=php.net"
                                         },
@@ -3029,26 +2855,8 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=dart.dev"
                                         },
                                         {
-                                            "name":  "Flutter",
-                                            "wingetId":  "Google.Flutter",
-                                            "iconDomain":  "flutter.dev",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=flutter.dev"
-                                        },
-                                        {
-                                            "name":  "Kotlin",
-                                            "wingetId":  "JetBrains.Kotlin.Compiler",
-                                            "iconDomain":  "kotlinlang.org",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=kotlinlang.org"
-                                        },
-                                        {
-                                            "name":  "Scala",
-                                            "wingetId":  "Scala.Scala.3",
-                                            "iconDomain":  "scala-lang.org",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=scala-lang.org"
-                                        },
-                                        {
                                             "name":  "Elixir",
-                                            "wingetId":  "ElixirLang.Elixir",
+                                            "wingetId":  "Elixir.Elixir",
                                             "iconDomain":  "elixir-lang.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=elixir-lang.org"
                                         },
@@ -3069,12 +2877,6 @@
                                             "wingetId":  "MSYS2.MSYS2",
                                             "iconDomain":  "msys2.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=msys2.org"
-                                        },
-                                        {
-                                            "name":  "Amazon Corretto 21",
-                                            "wingetId":  "Amazon.Corretto.21",
-                                            "iconDomain":  "corretto.aws",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=corretto.aws"
                                         },
                                         {
                                             "name":  "Amazon Corretto 11 (LTS)",
@@ -3242,7 +3044,7 @@
                        },
                        {
                            "name":  "System Utilities",
-                           "count":  54,
+                           "count":  50,
                            "apps":  [
                                         {
                                             "name":  "PowerToys",
@@ -3366,7 +3168,7 @@
                                         },
                                         {
                                             "name":  "Winaero Tweaker",
-                                            "wingetId":  "Winaero.Tweaker",
+                                            "wingetId":  "winaero.tweaker",
                                             "iconDomain":  "winaero.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=winaero.com"
                                         },
@@ -3395,18 +3197,6 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
                                         },
                                         {
-                                            "name":  "NirCmd",
-                                            "wingetId":  "NirSoft.NirCmd",
-                                            "iconDomain":  "nirsoft.net",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=nirsoft.net"
-                                        },
-                                        {
-                                            "name":  "NirLauncher",
-                                            "wingetId":  "NirSoft.NirLauncher",
-                                            "iconDomain":  "nirsoft.net",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=nirsoft.net"
-                                        },
-                                        {
                                             "name":  "TCPView",
                                             "wingetId":  "Microsoft.Sysinternals.TCPView",
                                             "iconDomain":  "microsoft.com",
@@ -3415,12 +3205,6 @@
                                         {
                                             "name":  "BGInfo",
                                             "wingetId":  "Microsoft.Sysinternals.BGInfo",
-                                            "iconDomain":  "microsoft.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=microsoft.com"
-                                        },
-                                        {
-                                            "name":  "Junction",
-                                            "wingetId":  "Microsoft.Sysinternals.Junction",
                                             "iconDomain":  "microsoft.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=microsoft.com"
                                         },
@@ -3451,12 +3235,6 @@
                                         {
                                             "name":  "Sysinternals Suite",
                                             "wingetId":  "Microsoft.Sysinternals.Suite",
-                                            "iconDomain":  "microsoft.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=microsoft.com"
-                                        },
-                                        {
-                                            "name":  "Disk2VHD",
-                                            "wingetId":  "Microsoft.Sysinternals.Disk2vhd",
                                             "iconDomain":  "microsoft.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=microsoft.com"
                                         },
@@ -3572,7 +3350,7 @@
                        },
                        {
                            "name":  "Hardware \u0026 Diagnostics",
-                           "count":  32,
+                           "count":  31,
                            "apps":  [
                                         {
                                             "name":  "HWiNFO",
@@ -3624,13 +3402,13 @@
                                         },
                                         {
                                             "name":  "FurMark",
-                                            "wingetId":  "Geeks3D.FurMark",
+                                            "wingetId":  "Geeks3D.FurMark.2",
                                             "iconDomain":  "geeks3d.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=geeks3d.com"
                                         },
                                         {
                                             "name":  "OCCT",
-                                            "wingetId":  "OCBASE.OCCT",
+                                            "wingetId":  "OCBase.OCCT.Personal",
                                             "iconDomain":  "ocbase.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=ocbase.com"
                                         },
@@ -3690,7 +3468,7 @@
                                         },
                                         {
                                             "name":  "Intel-PresentMon",
-                                            "wingetId":  "Intel.PresentMon.Beta",
+                                            "wingetId":  "Intel.PresentMon",
                                             "iconDomain":  "game.intel.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=game.intel.com"
                                         },
@@ -3711,12 +3489,6 @@
                                             "wingetId":  "emoacht.Monitorian",
                                             "iconDomain":  "github.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
-                                        },
-                                        {
-                                            "name":  "WirelessNetView",
-                                            "wingetId":  "NirSoft.WirelessNetView",
-                                            "iconDomain":  "nirsoft.net",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=nirsoft.net"
                                         },
                                         {
                                             "name":  "Logitech G HUB",
@@ -3770,19 +3542,13 @@
                        },
                        {
                            "name":  "Virtualization",
-                           "count":  7,
+                           "count":  4,
                            "apps":  [
                                         {
                                             "name":  "VirtualBox",
                                             "wingetId":  "Oracle.VirtualBox",
                                             "iconDomain":  "virtualbox.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=virtualbox.org"
-                                        },
-                                        {
-                                            "name":  "VMware Workstation Player",
-                                            "wingetId":  "VMware.WorkstationPlayer",
-                                            "iconDomain":  "vmware.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=vmware.com"
                                         },
                                         {
                                             "name":  "Multipass",
@@ -3801,24 +3567,12 @@
                                             "wingetId":  "Sandboxie.Plus",
                                             "iconDomain":  "sandboxie-plus.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=sandboxie-plus.com"
-                                        },
-                                        {
-                                            "name":  "VMware Workstation Pro",
-                                            "wingetId":  "VMware.WorkstationPro",
-                                            "iconDomain":  "vmware.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=vmware.com"
-                                        },
-                                        {
-                                            "name":  "Open Hardware Monitor",
-                                            "wingetId":  "OpenHardwareMonitor.OpenHardwareMonitor",
-                                            "iconDomain":  "openhardwaremonitor.org",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=openhardwaremonitor.org"
                                         }
                                     ]
                        },
                        {
                            "name":  "Gaming",
-                           "count":  28,
+                           "count":  26,
                            "apps":  [
                                         {
                                             "name":  "Steam",
@@ -3887,12 +3641,6 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=prismlauncher.org"
                                         },
                                         {
-                                            "name":  "DS4Windows",
-                                            "wingetId":  "Ryochan7.DS4Windows",
-                                            "iconDomain":  "ds4-windows.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=ds4-windows.com"
-                                        },
-                                        {
                                             "name":  "Moonlight",
                                             "wingetId":  "MoonlightGameStreamingProject.Moonlight",
                                             "iconDomain":  "moonlight-stream.org",
@@ -3906,7 +3654,7 @@
                                         },
                                         {
                                             "name":  "itch.io",
-                                            "wingetId":  "ItchIo.itch",
+                                            "wingetId":  "ItchIo.Itch",
                                             "iconDomain":  "itch.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=itch.io"
                                         },
@@ -3915,12 +3663,6 @@
                                             "wingetId":  "ScummVM.ScummVM",
                                             "iconDomain":  "scummvm.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=scummvm.org"
-                                        },
-                                        {
-                                            "name":  "RPCS3",
-                                            "wingetId":  "RPCS3.RPCS3",
-                                            "iconDomain":  "rpcs3.net",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=rpcs3.net"
                                         },
                                         {
                                             "name":  "OpenMW",
@@ -3992,7 +3734,7 @@
                        },
                        {
                            "name":  "AI \u0026 LLM Tools",
-                           "count":  11,
+                           "count":  9,
                            "apps":  [
                                         {
                                             "name":  "Ollama",
@@ -4008,33 +3750,21 @@
                                         },
                                         {
                                             "name":  "Jan",
-                                            "wingetId":  "Homebrew.jan",
+                                            "wingetId":  "Jan.Jan",
                                             "iconDomain":  "jan.ai",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=jan.ai"
                                         },
                                         {
                                             "name":  "GPT4All",
-                                            "wingetId":  "NomicAI.GPT4All",
+                                            "wingetId":  "nomic.gpt4all",
                                             "iconDomain":  "gpt4all.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=gpt4all.io"
-                                        },
-                                        {
-                                            "name":  "AnythingLLM",
-                                            "wingetId":  "MintplexLabs.AnythingLLM",
-                                            "iconDomain":  "anythingllm.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=anythingllm.com"
                                         },
                                         {
                                             "name":  "Open WebUI",
                                             "wingetId":  "OpenWebUI.OpenWebUI",
                                             "iconDomain":  "openwebui.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=openwebui.com"
-                                        },
-                                        {
-                                            "name":  "KoboldCPP",
-                                            "wingetId":  "LostRuins.KoboldCpp",
-                                            "iconDomain":  "github.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
                                         },
                                         {
                                             "name":  "Claude Desktop",
@@ -4064,7 +3794,7 @@
                        },
                        {
                            "name":  "Audio Production",
-                           "count":  11,
+                           "count":  9,
                            "apps":  [
                                         {
                                             "name":  "REAPER",
@@ -4091,12 +3821,6 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=vb-audio.com"
                                         },
                                         {
-                                            "name":  "VB-Cable Virtual Audio",
-                                            "wingetId":  "VB-Audio.VBVirtualCable",
-                                            "iconDomain":  "vb-audio.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=vb-audio.com"
-                                        },
-                                        {
                                             "name":  "Mixxx",
                                             "wingetId":  "Mixxx.Mixxx",
                                             "iconDomain":  "mixxx.org",
@@ -4104,7 +3828,7 @@
                                         },
                                         {
                                             "name":  "Tenacity",
-                                            "wingetId":  "Tenacity.Tenacity",
+                                            "wingetId":  "TenacityTeam.Tenacity",
                                             "iconDomain":  "tenacityaudio.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=tenacityaudio.org"
                                         },
@@ -4116,7 +3840,7 @@
                                         },
                                         {
                                             "name":  "Mp3tag (Metadata Audio Editor)",
-                                            "wingetId":  "Mp3tag.Mp3tag",
+                                            "wingetId":  "FlorianHeidenreich.Mp3tag",
                                             "iconDomain":  "mp3tag.de",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=mp3tag.de"
                                         },
@@ -4125,12 +3849,6 @@
                                             "wingetId":  "SergeySerkov.TagScanner",
                                             "iconDomain":  "xdlab.ru",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=xdlab.ru"
-                                        },
-                                        {
-                                            "name":  "Equalizer APO",
-                                            "wingetId":  "PeterStiworthy.EqualizerAPO",
-                                            "iconDomain":  "sourceforge.net",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=sourceforge.net"
                                         }
                                     ]
                        },
@@ -4140,7 +3858,7 @@
                            "apps":  [
                                         {
                                             "name":  "UltiMaker Cura",
-                                            "wingetId":  "UltiMaker.Cura",
+                                            "wingetId":  "Ultimaker.Cura",
                                             "iconDomain":  "ultimaker.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=ultimaker.com"
                                         },
@@ -4194,7 +3912,7 @@
                                         },
                                         {
                                             "name":  "MeshLab",
-                                            "wingetId":  "ISTI-CNR.MeshLab",
+                                            "wingetId":  "CNRISTI.MeshLab",
                                             "iconDomain":  "meshlab.net",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=meshlab.net"
                                         }
@@ -4202,7 +3920,7 @@
                        },
                        {
                            "name":  "Desktop Customization",
-                           "count":  23,
+                           "count":  21,
                            "apps":  [
                                         {
                                             "name":  "Rainmeter",
@@ -4236,7 +3954,7 @@
                                         },
                                         {
                                             "name":  "ModernFlyouts",
-                                            "wingetId":  "ModernFlyouts-Community.ModernFlyouts",
+                                            "wingetId":  "ModernFlyouts.ModernFlyouts",
                                             "iconDomain":  "github.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
                                         },
@@ -4278,7 +3996,7 @@
                                         },
                                         {
                                             "name":  "Files App",
-                                            "wingetId":  "Files-community.Files",
+                                            "wingetId":  "FilesCommunity.Files",
                                             "iconDomain":  "files.community",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=files.community"
                                         },
@@ -4289,14 +4007,8 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=startallback.com"
                                         },
                                         {
-                                            "name":  "TaskbarX",
-                                            "wingetId":  "ChrisAndriessen.TaskbarX",
-                                            "iconDomain":  "github.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
-                                        },
-                                        {
                                             "name":  "SoundSwitch",
-                                            "wingetId":  "AntoineAflworker.SoundSwitch",
+                                            "wingetId":  "AntoineAflalo.SoundSwitch",
                                             "iconDomain":  "soundswitch.aaflalo.me",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=soundswitch.aaflalo.me"
                                         },
@@ -4308,13 +4020,7 @@
                                         },
                                         {
                                             "name":  "Windows Auto Dark Mode",
-                                            "wingetId":  "Armin2208.WindowsAutoNightMode",
-                                            "iconDomain":  "github.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
-                                        },
-                                        {
-                                            "name":  "Borderless Gaming",
-                                            "wingetId":  "Codeusa.BorderlessGaming",
+                                            "wingetId":  "ArminOsaj.AutoDarkMode",
                                             "iconDomain":  "github.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
                                         },
@@ -4346,11 +4052,11 @@
                        },
                        {
                            "name":  "Backup \u0026 Sync",
-                           "count":  9,
+                           "count":  8,
                            "apps":  [
                                         {
                                             "name":  "AOMEI Backupper",
-                                            "wingetId":  "AOMEITechnology.AOMEIBackupper",
+                                            "wingetId":  "AOMEI.Backupper.Standard",
                                             "iconDomain":  "aomei.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=aomei.com"
                                         },
@@ -4368,7 +4074,7 @@
                                         },
                                         {
                                             "name":  "Kopia",
-                                            "wingetId":  "KopiaUI.KopiaUI",
+                                            "wingetId":  "Kopia.KopiaUI",
                                             "iconDomain":  "kopia.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=kopia.io"
                                         },
@@ -4377,12 +4083,6 @@
                                             "wingetId":  "2BrightSparks.SyncBackFree",
                                             "iconDomain":  "2brightsparks.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=2brightsparks.com"
-                                        },
-                                        {
-                                            "name":  "Resilio Sync",
-                                            "wingetId":  "ResilioInc.ResilioSync",
-                                            "iconDomain":  "resilio.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=resilio.com"
                                         },
                                         {
                                             "name":  "Syncthingtray",
@@ -4446,13 +4146,13 @@
                                         },
                                         {
                                             "name":  "Beekeeper Studio",
-                                            "wingetId":  "baborosch.beekeeperstudio",
+                                            "wingetId":  "beekeeper-studio.beekeeper-studio",
                                             "iconDomain":  "beekeeperstudio.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=beekeeperstudio.io"
                                         },
                                         {
                                             "name":  "RedisInsight",
-                                            "wingetId":  "Redis.RedisInsight",
+                                            "wingetId":  "RedisInsight.RedisInsight",
                                             "iconDomain":  "redis.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=redis.io"
                                         }
@@ -4460,7 +4160,7 @@
                        },
                        {
                            "name":  "Emulators",
-                           "count":  12,
+                           "count":  10,
                            "apps":  [
                                         {
                                             "name":  "PCSX2",
@@ -4476,7 +4176,7 @@
                                         },
                                         {
                                             "name":  "DuckStation",
-                                            "wingetId":  "stenzek.DuckStation",
+                                            "wingetId":  "Stenzek.DuckStation",
                                             "iconDomain":  "github.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=github.com"
                                         },
@@ -4487,22 +4187,10 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=cemu.info"
                                         },
                                         {
-                                            "name":  "Dolphin Emulator",
-                                            "wingetId":  "DolphinEmulator.DolphinBeta",
-                                            "iconDomain":  "dolphin-emu.org",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=dolphin-emu.org"
-                                        },
-                                        {
                                             "name":  "MAME",
-                                            "wingetId":  "MAME.MAME",
+                                            "wingetId":  "MAMEdev.MAME",
                                             "iconDomain":  "mamedev.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=mamedev.org"
-                                        },
-                                        {
-                                            "name":  "Ryujinx",
-                                            "wingetId":  "Ryujinx.Ryujinx",
-                                            "iconDomain":  "ryujinx.org",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=ryujinx.org"
                                         },
                                         {
                                             "name":  "xemu",
@@ -4524,7 +4212,7 @@
                                         },
                                         {
                                             "name":  "mGBA",
-                                            "wingetId":  "mGBA.mGBA",
+                                            "wingetId":  "JeffreyPfau.mGBA",
                                             "iconDomain":  "mgba.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=mgba.io"
                                         },
@@ -4577,14 +4265,14 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=geogebra.org"
                                         },
                                         {
-                                            "name":  "Mendeley Desktop",
-                                            "wingetId":  "Elsevier.MendeleyDesktop",
+                                            "name":  "Mendeley Reference Manager",
+                                            "wingetId":  "Elsevier.MendeleyReferenceManager",
                                             "iconDomain":  "mendeley.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=mendeley.com"
                                         },
                                         {
                                             "name":  "JupyterLab Desktop",
-                                            "wingetId":  "JupyterLab.JupyterLabDesktop",
+                                            "wingetId":  "ProjectJupyter.JupyterLab",
                                             "iconDomain":  "jupyter.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=jupyter.org"
                                         },
@@ -4614,13 +4302,13 @@
                                         },
                                         {
                                             "name":  "Maxima",
-                                            "wingetId":  "Maxima.Maxima",
+                                            "wingetId":  "MaximaTeam.Maxima",
                                             "iconDomain":  "maxima.sourceforge.io",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=maxima.sourceforge.io"
                                         },
                                         {
                                             "name":  "Celestia",
-                                            "wingetId":  "CelestiaProject.Celestia",
+                                            "wingetId":  "Celestia.Celestia",
                                             "iconDomain":  "celestiaproject.space",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=celestiaproject.space"
                                         },
@@ -4634,7 +4322,7 @@
                        },
                        {
                            "name":  "Productivity",
-                           "count":  14,
+                           "count":  12,
                            "apps":  [
                                         {
                                             "name":  "Todoist",
@@ -4650,7 +4338,7 @@
                                         },
                                         {
                                             "name":  "Camo",
-                                            "wingetId":  "Reincubate.Camo",
+                                            "wingetId":  "ReincubateLtd.CamoStudio",
                                             "iconDomain":  "reincubate.com",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=reincubate.com"
                                         },
@@ -4673,14 +4361,8 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=espanso.org"
                                         },
                                         {
-                                            "name":  "Raycast",
-                                            "wingetId":  "Raycast.Raycast",
-                                            "iconDomain":  "raycast.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=raycast.com"
-                                        },
-                                        {
                                             "name":  "Stretchly",
-                                            "wingetId":  "hovancik.Stretchly",
+                                            "wingetId":  "Stretchly.Stretchly",
                                             "iconDomain":  "hovancik.net",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=hovancik.net"
                                         },
@@ -4703,12 +4385,6 @@
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=microsoft.com"
                                         },
                                         {
-                                            "name":  "Fritzing",
-                                            "wingetId":  "Fritzing.Fritzing",
-                                            "iconDomain":  "fritzing.org",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=fritzing.org"
-                                        },
-                                        {
                                             "name":  "Grammarly",
                                             "wingetId":  "Grammarly.Grammarly",
                                             "iconDomain":  "grammarly.com",
@@ -4724,19 +4400,13 @@
                        },
                        {
                            "name":  "Package Managers",
-                           "count":  3,
+                           "count":  2,
                            "apps":  [
                                         {
                                             "name":  "UniGetUI",
-                                            "wingetId":  "MartiCliment.UniGetUI",
-                                            "iconDomain":  "marticliment.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=marticliment.com"
-                                        },
-                                        {
-                                            "name":  "Scoop",
-                                            "wingetId":  "Scoop.Scoop",
-                                            "iconDomain":  "scoop.sh",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=scoop.sh"
+                                            "wingetId":  "Devolutions.UniGetUI",
+                                            "iconDomain":  "devolutions.net",
+                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=devolutions.net"
                                         },
                                         {
                                             "name":  "Chocolatey",
@@ -4794,7 +4464,7 @@
                                         },
                                         {
                                             "name":  "KeeWeb",
-                                            "wingetId":  "AntellePtyLtd.KeeWeb",
+                                            "wingetId":  "KeeWeb.KeeWeb",
                                             "iconDomain":  "keeweb.info",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=keeweb.info"
                                         },
@@ -4812,7 +4482,7 @@
                                         },
                                         {
                                             "name":  "KMyMoney",
-                                            "wingetId":  "KDE.KMyMoney",
+                                            "wingetId":  "KDE.kmymoney",
                                             "iconDomain":  "kmymoney.org",
                                             "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=kmymoney.org"
                                         },

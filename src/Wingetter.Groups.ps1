@@ -801,36 +801,35 @@ $Script:BuiltInGroups = [ordered]@{
     )
     "Python Developer" = @(
         "Microsoft.VisualStudioCode","Git.Git","Python.Python.3.13","Anaconda.Miniconda3","Docker.DockerDesktop",
-        "Postman.Postman","JetBrains.PyCharm.Community","Microsoft.WindowsTerminal","DBeaver.DBeaver"
+        "Postman.Postman","JetBrains.PyCharm.Community","Microsoft.WindowsTerminal","DBeaver.DBeaver.Community"
     )
     "Creative Suite" = @(
         "GIMP.GIMP","KDE.Krita","Inkscape.Inkscape","BlenderFoundation.Blender","OBSProject.OBSStudio",
-        "HandBrake.HandBrake","Audacity.Audacity","KDE.Kdenlive","Meltytech.Shotcut","ShareX.ShareX",
-        "BlackmagicDesign.DaVinciResolve"
+        "HandBrake.HandBrake","Audacity.Audacity","KDE.Kdenlive","Meltytech.Shotcut","ShareX.ShareX"
     )
     "Gaming PC" = @(
         "Valve.Steam","EpicGames.EpicGamesLauncher","GOG.Galaxy","Discord.Discord","Playnite.Playnite",
         "MoonlightGameStreamingProject.Moonlight","LizardByte.Sunshine","7zip.7zip","Guru3D.Afterburner","TechPowerUp.NVCleanstall"
     )
     "Privacy & Security" = @(
-        "Mozilla.Firefox","MullvadVPN.MullvadBrowser","Bitwarden.Bitwarden","ProtonTechnologies.ProtonVPN","LibreWolf.LibreWolf",
-        "OpenWhisperSystems.Signal","IDRIX.VeraCrypt","Cryptomator.Cryptomator","henrypp.simplewall","MullvadVPN.MullvadVPN"
+        "Mozilla.Firefox","MullvadVPN.MullvadBrowser","Bitwarden.Bitwarden","Proton.ProtonVPN","LibreWolf.LibreWolf",
+        "OpenWhisperSystems.Signal","IDRIX.VeraCrypt","Cryptomator.Cryptomator","Henry++.simplewall","MullvadVPN.MullvadVPN"
     )
     "System Admin" = @(
         "PuTTY.PuTTY","WinSCP.WinSCP","Mobatek.MobaXterm","WiresharkFoundation.Wireshark","Insecure.Nmap",
         "Microsoft.WindowsTerminal","Microsoft.PowerShell","voidtools.Everything","Notepad++.Notepad++","mRemoteNG.mRemoteNG",
-        "angryip.ipscan","Microsoft.Sysinternals.ProcessExplorer"
+        "angryziber.AngryIPScanner","Microsoft.Sysinternals.ProcessExplorer"
     )
     "Streaming Setup" = @(
-        "OBSProject.OBSStudio","Streamlabs.Streamlabs","VB-Audio.Voicemeeter.Banana","VB-Audio.VBVirtualCable","Discord.Discord",
-        "ShareX.ShareX","HandBrake.HandBrake","Gyan.FFmpeg","File-New-Project.EarTrumpet"
+        "OBSProject.OBSStudio","Streamlabs.Streamlabs","VB-Audio.Voicemeeter.Banana","Discord.Discord","ShareX.ShareX",
+        "HandBrake.HandBrake","Gyan.FFmpeg","File-New-Project.EarTrumpet"
     )
     "Office & Productivity" = @(
         "TheDocumentFoundation.LibreOffice","Mozilla.Thunderbird","Bitwarden.Bitwarden","Doist.Todoist","Obsidian.Obsidian",
-        "7zip.7zip","Adobe.Acrobat.Reader.64-bit","geek.PDF24Creator","Notion.Notion","VideoLAN.VLC"
+        "7zip.7zip","Adobe.Acrobat.Reader.64-bit","geeksoftwareGmbH.PDF24Creator","Notion.Notion","VideoLAN.VLC"
     )
     "3D Printing Workshop" = @(
-        "UltiMaker.Cura","Prusa3D.PrusaSlicer","Bambulab.Bambustudio","SoftFever.OrcaSlicer","FreeCAD.FreeCAD",
+        "Ultimaker.Cura","Prusa3D.PrusaSlicer","Bambulab.Bambustudio","SoftFever.OrcaSlicer","FreeCAD.FreeCAD",
         "OpenSCAD.OpenSCAD","BlenderFoundation.Blender"
     )
 }

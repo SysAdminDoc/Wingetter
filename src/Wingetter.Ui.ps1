@@ -2101,7 +2101,7 @@ function Show-WinGetInstallerGUI {
                 <Grid Grid.Row="0" Margin="0,0,0,14">
                     <StackPanel>
                         <TextBlock x:Name="WorkspaceTitle" Text="Discover apps" FontSize="22" FontWeight="SemiBold" Foreground="#f1f4fb"/>
-                        <TextBlock x:Name="WorkspaceSubtitle" Text="Browse and select from 765 curated packages ready for WinGet." FontSize="12" Foreground="#aebbd0" Margin="0,4,0,0"/>
+                        <TextBlock x:Name="WorkspaceSubtitle" Text="Browse and select from 710 curated packages ready for WinGet." FontSize="12" Foreground="#aebbd0" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Grid>
                 <Grid Grid.Row="1">
@@ -2125,7 +2125,7 @@ function Show-WinGetInstallerGUI {
                         </Grid>
                     </Border>
                     <Border x:Name="VisibleCountBorder" Grid.Column="1" Background="#102133" BorderBrush="#223247" BorderThickness="1" CornerRadius="10" Padding="12,9" VerticalAlignment="Center">
-                        <TextBlock x:Name="VisibleCountText" Text="765 apps available" FontSize="12" FontWeight="SemiBold" Foreground="#dce8f3"/>
+                        <TextBlock x:Name="VisibleCountText" Text="710 apps available" FontSize="12" FontWeight="SemiBold" Foreground="#dce8f3"/>
                     </Border>
                     <Border x:Name="ToolbarHintBorder" Grid.Column="3" Background="#102133" BorderBrush="#223247" BorderThickness="1" CornerRadius="10" Padding="12,9" VerticalAlignment="Center">
                         <TextBlock x:Name="ToolbarHintText" Text="Select an app to inspect package trust details." FontSize="11.5" Foreground="#94a7bc"/>

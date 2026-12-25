@@ -2,6 +2,13 @@
 
 All notable changes to Wingetter will be documented in this file.
 
+## Unreleased
+
+- Fixed: 136 catalog apps pointed at winget IDs that no longer exist. They were planned as ready and then failed with "No package found". 81 of them now use the ID their publisher ships under today, including UniGetUI, Proton VPN, Zed, DBeaver, PDF24 Creator, AnyDesk and simplewall. The other 55 have left the winget source and were removed, Skype, RustDesk and FileZilla among them. The catalog is now 710 apps.
+- Fixed: 17 more IDs had the wrong letter case, for example `tailscale.tailscale` for `Tailscale.Tailscale`. winget's exact match is case-sensitive, so those installs failed too.
+- Fixed: Six built-in groups and the Privacy Baseline gallery profile listed dead IDs. Python Developer, Privacy & Security, System Admin and Office & Productivity point at the current IDs, and Creative Suite and Streaming Setup lost DaVinci Resolve and VB-Cable, which winget no longer carries.
+- Changed: ArmCord is listed as Legcord, Revolt as Stoat and Mendeley Desktop as Mendeley Reference Manager, following their publishers' renames. PHP now installs PHP 8.6 and Beyond Compare installs version 5.
+
 ## [v6.3.0] - 2026-12-07
 
 - Fixed: `Wingetter.exe` opens again. Since at least v6.2.0 it showed "Could not locate Wingetter module directory for background operation worker." at startup and closed without a window. The background workers load the app's modules from files, and the exe had none to give them. It now carries its modules and unpacks them once per session into your temp folder.

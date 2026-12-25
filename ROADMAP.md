@@ -14,22 +14,6 @@ Actionable work only. Historical and completed roadmap material is archived in C
 
 Research pass of 2026-12-24. The evidence is in RESEARCH.md.
 
-### P0
-
-- [ ] P0 — Replace or remove the 136 catalog IDs that no longer exist in the winget community source
-  Why: 136 of the 765 apps (17.8%) are planned as READY and then fail with "no package found", because `New-WingetterRunPlan` only marks an empty ID as UNRESOLVED. Six of the ten built-in groups and the `privacy-baseline` gallery profile include at least one of these IDs. Another 17 IDs differ from the index only in letter case, and Microsoft Learn documents `--exact` as case-sensitive.
-  Evidence:
-  - The ID cross-check against `Public/index.db` in `https://cdn.winget.microsoft.com/cache/source2.msix` (2026-12-24, 17,604 packages) finds the 136 missing IDs.
-  - About 71 have a renamed successor. Examples: `MartiCliment.UniGetUI` → `Devolutions.UniGetUI`, `ProtonTechnologies.ProtonVPN` → `Proton.ProtonVPN`, `henrypp.simplewall` → `Henry++.simplewall`, `Zed.Zed` → `ZedIndustries.Zed`, `dbeaver.dbeaver` and the group's `DBeaver.DBeaver` → `DBeaver.DBeaver.Community`, `geek.PDF24Creator` → `geeksoftwareGmbH.PDF24Creator`, `angryip.ipscan` → `angryziber.AngryIPScanner`.
-  - About 65 are gone, for example `Microsoft.Skype` (Skype retired 2025-05-05) and `RustDesk.RustDesk` (removed after a PUA flag, winget-cli #6107).
-  - microsoft/winget-pkgs has no manifest folder for RustDesk, Zed, Gradle, Scoop, FileZilla or Skype.
-  Touches: `catalog/winget.json`, `catalog/groups.json`, `profiles/gallery/privacy-baseline.wingetter.json` plus its hash in `profiles/gallery.json`, README counts and category table (pinned by `tools/Test-Catalog.ps1`), `tools/Sync-EmbeddedCatalog.ps1`, `tools/Sync-LauncherManifest.ps1` (catalog hash), CHANGELOG.
-  Acceptance:
-  - Every `wingetId` in the catalog, the groups and the gallery profiles exists in the current `source2.msix` index, with letter case matching the index's `id` column.
-  - Each rename is checked by publisher and homepage, not by name alone. Spurious name matches such as Maven, PHP, Scala and FileZilla are resolved by hand.
-  - Removed apps are dropped, and the README badge, totals and category counts match the new numbers.
-  Complexity: M
-
 ### P1
 
 - [ ] P1 — Classify winget exit codes from the upstream return-code table

@@ -52,12 +52,12 @@
                                           "Postman.Postman",
                                           "JetBrains.PyCharm.Community",
                                           "Microsoft.WindowsTerminal",
-                                          "DBeaver.DBeaver"
+                                          "DBeaver.DBeaver.Community"
                                       ]
                    },
                    {
                        "name":  "Creative Suite",
-                       "appCount":  11,
+                       "appCount":  10,
                        "packageIds":  [
                                           "GIMP.GIMP",
                                           "KDE.Krita",
@@ -68,8 +68,7 @@
                                           "Audacity.Audacity",
                                           "KDE.Kdenlive",
                                           "Meltytech.Shotcut",
-                                          "ShareX.ShareX",
-                                          "BlackmagicDesign.DaVinciResolve"
+                                          "ShareX.ShareX"
                                       ]
                    },
                    {
@@ -95,12 +94,12 @@
                                           "Mozilla.Firefox",
                                           "MullvadVPN.MullvadBrowser",
                                           "Bitwarden.Bitwarden",
-                                          "ProtonTechnologies.ProtonVPN",
+                                          "Proton.ProtonVPN",
                                           "LibreWolf.LibreWolf",
                                           "OpenWhisperSystems.Signal",
                                           "IDRIX.VeraCrypt",
                                           "Cryptomator.Cryptomator",
-                                          "henrypp.simplewall",
+                                          "Henry++.simplewall",
                                           "MullvadVPN.MullvadVPN"
                                       ]
                    },
@@ -118,18 +117,17 @@
                                           "voidtools.Everything",
                                           "Notepad++.Notepad++",
                                           "mRemoteNG.mRemoteNG",
-                                          "angryip.ipscan",
+                                          "angryziber.AngryIPScanner",
                                           "Microsoft.Sysinternals.ProcessExplorer"
                                       ]
                    },
                    {
                        "name":  "Streaming Setup",
-                       "appCount":  9,
+                       "appCount":  8,
                        "packageIds":  [
                                           "OBSProject.OBSStudio",
                                           "Streamlabs.Streamlabs",
                                           "VB-Audio.Voicemeeter.Banana",
-                                          "VB-Audio.VBVirtualCable",
                                           "Discord.Discord",
                                           "ShareX.ShareX",
                                           "HandBrake.HandBrake",
@@ -148,7 +146,7 @@
                                           "Obsidian.Obsidian",
                                           "7zip.7zip",
                                           "Adobe.Acrobat.Reader.64-bit",
-                                          "geek.PDF24Creator",
+                                          "geeksoftwareGmbH.PDF24Creator",
                                           "Notion.Notion",
                                           "VideoLAN.VLC"
                                       ]
@@ -157,7 +155,7 @@
                        "name":  "3D Printing Workshop",
                        "appCount":  7,
                        "packageIds":  [
-                                          "UltiMaker.Cura",
+                                          "Ultimaker.Cura",
                                           "Prusa3D.PrusaSlicer",
                                           "Bambulab.Bambustudio",
                                           "SoftFever.OrcaSlicer",

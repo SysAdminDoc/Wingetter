@@ -1,10 +1,10 @@
 # Wingetter
 
-A PowerShell GUI for picking Windows software and installing it in bulk with [Windows Package Manager (winget)](https://learn.microsoft.com/en-us/windows/package-manager/winget/). Think Ninite, but with 765 apps and full winget integration.
+A PowerShell GUI for picking Windows software and installing it in bulk with [Windows Package Manager (winget)](https://learn.microsoft.com/en-us/windows/package-manager/winget/). Think Ninite, but with 710 apps and full winget integration.
 
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1+-blue?logo=powershell&logoColor=white)
 ![Version](https://img.shields.io/badge/version-v6.3.0-blue)
-![Apps](https://img.shields.io/badge/Apps-765-green)
+![Apps](https://img.shields.io/badge/Apps-710-green)
 ![Categories](https://img.shields.io/badge/Categories-39-orange)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
@@ -30,7 +30,7 @@ It's one file either way, so open it and take a look before you run it. Double-c
 
 ## Features
 
-Wingetter ships **765 applications** across **39 categories**.
+Wingetter ships **710 applications** across **39 categories**.
 
 ### Finding apps
 
@@ -90,7 +90,7 @@ Pre-configured package groups for common use cases:
 | Essential PC Setup | Chrome, Firefox, 7-Zip, VLC, Notepad++, Everything, and more |
 | Web Developer | VS Code, Git, Node.js, Docker, Postman, Windows Terminal |
 | Python Developer | VS Code, Git, Python 3.13, Miniconda, PyCharm, DBeaver |
-| Creative Suite | GIMP, Krita, Inkscape, Blender, OBS, DaVinci Resolve |
+| Creative Suite | GIMP, Krita, Inkscape, Blender, OBS, Kdenlive |
 | Gaming PC | Steam, Discord, Epic, GOG, Playnite, Moonlight, Sunshine |
 | Privacy & Security | Firefox, Mullvad Browser, Bitwarden, ProtonVPN, VeraCrypt, simplewall |
 | System Admin | PowerShell 7, Windows Terminal, WinSCP, PuTTY, Sysinternals |
@@ -102,26 +102,26 @@ Pre-configured package groups for common use cases:
 
 | Category | Apps | | Category | Apps |
 |---|---:|---|---|---:|
-| System Utilities | 54 | | Runtimes & SDKs | 52 |
-| Messaging & Email | 39 | | Developer Tools | 37 |
-| CLI Tools | 37 | | Code Editors & IDEs | 36 |
-| Networking & Remote | 33 | | Hardware & Diagnostics | 32 |
-| File Management | 31 | | Gaming | 28 |
-| Desktop Customization | 23 | | Video Tools | 23 |
-| Imaging & Design | 22 | | Note-Taking | 20 |
-| Web Browsers | 20 | | Music & Audio | 18 |
-| Media Players | 17 | | Cloud & DevOps | 16 |
-| Security | 16 | | Science & Education | 15 |
-| Productivity | 14 | | VPN & Privacy | 14 |
-| PDF & E-Books | 14 | | Passwords & Encryption | 13 |
-| Documents & Office | 13 | | Other | 13 |
-| Emulators | 12 | | Audio Production | 11 |
-| Cloud Storage | 11 | | AI & LLM Tools | 11 |
-| 3D Printing & CAD | 10 | | Screenshot & Recording | 10 |
-| Terminals & Shells | 10 | | Backup & Sync | 9 |
-| VC++ Redistributables | 8 | | Database Tools | 8 |
-| Virtualization | 7 | | Compression | 5 |
-| Package Managers | 3 | | | |
+| System Utilities | 50 | | Runtimes & SDKs | 46 |
+| Developer Tools | 37 | | Messaging & Email | 36 |
+| CLI Tools | 35 | | Code Editors & IDEs | 33 |
+| Hardware & Diagnostics | 31 | | File Management | 30 |
+| Networking & Remote | 30 | | Gaming | 26 |
+| Imaging & Design | 22 | | Desktop Customization | 21 |
+| Web Browsers | 20 | | Video Tools | 20 |
+| Note-Taking | 20 | | Music & Audio | 16 |
+| Cloud & DevOps | 16 | | Media Players | 15 |
+| Science & Education | 15 | | VPN & Privacy | 14 |
+| Documents & Office | 13 | | PDF & E-Books | 13 |
+| Passwords & Encryption | 13 | | Other | 13 |
+| Productivity | 12 | | Security | 11 |
+| Screenshot & Recording | 10 | | Cloud Storage | 10 |
+| 3D Printing & CAD | 10 | | Emulators | 10 |
+| Terminals & Shells | 9 | | AI & LLM Tools | 9 |
+| Audio Production | 9 | | VC++ Redistributables | 8 |
+| Backup & Sync | 8 | | Database Tools | 8 |
+| Compression | 5 | | Virtualization | 4 |
+| Package Managers | 2 | | | |
 
 ## Requirements
 

@@ -44,7 +44,7 @@
         "security"
       ],
       "ProfilePath": "profiles/gallery/privacy-baseline.wingetter.json",
-      "Sha256": "3BDD6906EC9945F44B2BD324E225BF5324E17633D16BD189EDFEF6D518258524",
+      "Sha256": "8FCCF406550F9E46453FE96719A276BBB7187CE5A06959AFA7F7D3DF90153E97",
       "PackageCount": 8,
       "SourceNames": [
         "winget"

@@ -22,7 +22,7 @@
     },
     {
       "Name": "Proton VPN",
-      "PackageIdentifier": "ProtonTechnologies.ProtonVPN",
+      "PackageIdentifier": "Proton.ProtonVPN",
       "SourceName": "winget"
     },
     {
