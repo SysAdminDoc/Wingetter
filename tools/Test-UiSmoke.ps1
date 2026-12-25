@@ -194,10 +194,11 @@ if ($failures.Count -eq 0) {
                 Add-Failure "UI smoke timed $($keystrokeMs.Count) search keystrokes; expected the typed query."
             } else {
                 Write-Host ("Search keystrokes (ms, filter plus layout): {0}" -f ($keystrokeMs -join ", "))
+                Write-Host ("Search keystrokes (ms of UI-thread CPU): {0}" -f (([long[]]@($result[0].SearchKeystrokeCpuMs)) -join ", "))
             }
             Write-Host ("The first key moved {0}" -f $result[0].FirstKeyRowsMoved)
             Write-Host ("Typed search shows results {0} ms after the last key" -f $result[0].TypedSearchMs)
-            Write-Host ("Select Visible on the whole catalog: {0} ms" -f $result[0].SelectAllMs)
+            Write-Host ("Select Visible on the whole catalog: {0} ms ({1} ms of UI-thread CPU)" -f $result[0].SelectAllMs, $result[0].SelectAllCpuMs)
 
             if ([string]$result[0].RunOptionsAtStart -ne "Silent=False;Accept=False;IncludePinned=False") {
                 Add-Failure "The run options didn't load from the seeded settings file: $($result[0].RunOptionsAtStart)."

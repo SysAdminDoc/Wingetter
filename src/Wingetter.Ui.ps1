@@ -1964,6 +1964,17 @@ function Add-WingetterUiSmokeFailure {
     }
 }
 
+function Get-WingetterUiSmokeThreadCpuMs {
+    # CPU time the calling (UI) thread has used. The smoke's speed budgets use
+    # it instead of the wall clock, which a busy PC stretches several times
+    # over. Returns -1 when the thread can't be found.
+    $threadId = [System.AppDomain]::GetCurrentThreadId()
+    foreach ($thread in [System.Diagnostics.Process]::GetCurrentProcess().Threads) {
+        if ($thread.Id -eq $threadId) { return [long]$thread.TotalProcessorTime.TotalMilliseconds }
+    }
+    return [long]-1
+}
+
 function Save-WingetterUiSmokeScreenshot {
     param(
         [hashtable]$Ui,
@@ -2359,6 +2370,25 @@ function Show-WinGetInstallerGUI {
         <SolidColorBrush x:Key="HoverOverlay" Color="#ffffff"/>
         <SolidColorBrush x:Key="FocusRingBrush" Color="#9db5ff"/>
         <SolidColorBrush x:Key="ChkFill" Color="#9db5ff"/>
+        <SolidColorBrush x:Key="AppRowHoverBg" Color="#192744"/>
+        <SolidColorBrush x:Key="AppRowSelectedBg" Color="#1d3058"/>
+        <LinearGradientBrush x:Key="PanelFade" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#000e1526" Offset="0"/>
+            <GradientStop Color="#0e1526" Offset="1"/>
+        </LinearGradientBrush>
+        <!-- Catalog rows: the highlight comes from the row's own checkbox (Tag), so ticking
+             a row runs no PowerShell. Selected wins over hover. -->
+        <Style x:Key="AppRowBorder" TargetType="Border">
+            <Setter Property="Background" Value="Transparent"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource AppRowHoverBg}"/>
+                </Trigger>
+                <DataTrigger Binding="{Binding Path=Tag.IsChecked, RelativeSource={RelativeSource Self}}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource AppRowSelectedBg}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
         <SolidColorBrush x:Key="ChkMarkOnFill" Color="#0b1020"/>
         <SolidColorBrush x:Key="SectionLabelText" Color="#9cabc2"/>
         <SolidColorBrush x:Key="HeaderPillBg" Color="#151f35"/>
@@ -3001,65 +3031,68 @@ function Show-WinGetInstallerGUI {
                     <Button x:Name="ClearSelectionBtn" Grid.Column="1" Style="{StaticResource ToolBtn}" Content="Clear" Padding="10,6" FontSize="11" Cursor="Hand" IsEnabled="False" ToolTip="Clear every selected package" AutomationProperties.Name="Clear every selected package"/>
                 </Grid>
 
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,18,0,18">
-                    <StackPanel>
-                        <Border Background="{DynamicResource SurfaceRaisedBg}" BorderBrush="{DynamicResource SurfaceBorder}" BorderThickness="1" CornerRadius="10" Padding="12">
-                            <StackPanel>
-                                <TextBlock Text="Review queue" Foreground="{DynamicResource AccentText}" FontSize="11.5" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="SelectionEmptyText" Text="Select apps from the catalog to build a reviewed install plan." Foreground="{DynamicResource SecondaryText}" FontSize="11.5" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                                <StackPanel x:Name="SelectionPreviewPanel" Margin="0,4,0,0"/>
+                <Grid Grid.Row="1" Margin="0,14,0,14">
+                    <ScrollViewer x:Name="SelectionScroll" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Background="{DynamicResource SurfaceRaisedBg}" BorderBrush="{DynamicResource SurfaceBorder}" BorderThickness="1" CornerRadius="10" Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="Review queue" Foreground="{DynamicResource AccentText}" FontSize="11.5" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="SelectionEmptyText" Text="Select apps from the catalog to build a reviewed install plan." Foreground="{DynamicResource SecondaryText}" FontSize="11.5" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                    <StackPanel x:Name="SelectionPreviewPanel" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock x:Name="ViewSwitchTitle" Text="Updates" Foreground="{DynamicResource PrimaryText}" FontSize="12.5" FontWeight="SemiBold" Margin="0,14,0,8"/>
+                            <Button x:Name="UpdateAllBtn" Content="Browse installed apps" FontSize="11.5" FontWeight="SemiBold" Padding="14,9" Cursor="Hand" Foreground="{DynamicResource UpdateBtnText}" FocusVisualStyle="{StaticResource FocusRing}" ToolTip="Show installed apps from this catalog so you can choose what to update.">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="updateAllBorder" CornerRadius="10" Padding="{TemplateBinding Padding}" Background="{DynamicResource UpdateBtnBg}" BorderBrush="{DynamicResource UpdateBtnBorder}" BorderThickness="1">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="updateAllBorder" Property="Background" Value="{DynamicResource UpdateBtnHover}"/></Trigger>
+                                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="updateAllBorder" Property="Background" Value="{DynamicResource BtnDisabledBg}"/><Setter TargetName="updateAllBorder" Property="Opacity" Value="0.72"/></Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <TextBlock Text="Run options" Foreground="{DynamicResource PrimaryText}" FontSize="12.5" FontWeight="SemiBold" Margin="0,14,0,8"/>
+                            <Border Background="{DynamicResource SurfaceRaisedBg}" BorderBrush="{DynamicResource SurfaceBorder}" BorderThickness="1" CornerRadius="10" Padding="12">
+                                <StackPanel>
+                                    <CheckBox x:Name="SilentCheck" Content="Install silently when supported" IsChecked="True" FontSize="12" Margin="0,0,0,12"/>
+                                    <CheckBox x:Name="AcceptCheck" Content="Accept package and source agreements" IsChecked="True" FontSize="12" Margin="0,0,0,12"/>
+                                    <CheckBox x:Name="RemoveShortcutsCheck" Content="Remove new desktop shortcuts" IsChecked="False" FontSize="12" ToolTip="After an install or update run, deletes desktop shortcuts that appeared during the run and point at an app the run wrote. Shortcuts you already had are never touched, and each removal is listed in the log."/>
+                                    <CheckBox x:Name="IncludePinnedCheck" Content="Include pinned updates" IsChecked="False" FontSize="12" Margin="0,12,0,0" Visibility="Collapsed" ToolTip="Applies --include-pinned to update runs. Blocking pins still cannot be overridden."/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="Trust and privacy" Foreground="{DynamicResource PrimaryText}" FontSize="12.5" FontWeight="SemiBold" Margin="0,14,0,8"/>
+                            <Border Background="{DynamicResource SurfaceRaisedBg}" BorderBrush="{DynamicResource SurfaceBorder}" BorderThickness="1" CornerRadius="10" Padding="12">
+                                <StackPanel>
+                                    <CheckBox x:Name="DownloadIconsCheck" Content="Fetch missing app icons from Google" IsChecked="False" FontSize="12" Margin="0,0,0,12" ToolTip="Most app icons ship with Wingetter. When this is on, the few it doesn't include are fetched from Google's favicon service on the next launch."/>
+                                    <CheckBox x:Name="CorporateModeCheck" Content="Enforce trusted source policy" IsChecked="False" FontSize="12" ToolTip="Refuse packages whose source is not listed in the Wingetter source policy."/>
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Margin="0,14,0,0">
+                                <Grid>
+                                    <TextBlock x:Name="ProgressText" Text="Choose apps to install or load a saved group to get started." Foreground="#94a7bc" FontSize="11.5" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="ProgressPercent" Text="" Foreground="#c8d8e8" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+                                </Grid>
+                                <ProgressBar x:Name="ProgressBar" Height="7" Value="0" Maximum="100" Background="#132132" BorderThickness="0" Margin="0,8,0,0">
+                                    <ProgressBar.Foreground>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#4c63d2" Offset="0"/>
+                                            <GradientStop Color="#7790ff" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </ProgressBar.Foreground>
+                                </ProgressBar>
                             </StackPanel>
-                        </Border>
-
-                        <TextBlock x:Name="ViewSwitchTitle" Text="Updates" Foreground="{DynamicResource PrimaryText}" FontSize="12.5" FontWeight="SemiBold" Margin="0,18,0,8"/>
-                        <Button x:Name="UpdateAllBtn" Content="Browse installed apps" FontSize="11.5" FontWeight="SemiBold" Padding="14,9" Cursor="Hand" Foreground="{DynamicResource UpdateBtnText}" FocusVisualStyle="{StaticResource FocusRing}" ToolTip="Show installed apps from this catalog so you can choose what to update.">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border x:Name="updateAllBorder" CornerRadius="10" Padding="{TemplateBinding Padding}" Background="{DynamicResource UpdateBtnBg}" BorderBrush="{DynamicResource UpdateBtnBorder}" BorderThickness="1">
-                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="updateAllBorder" Property="Background" Value="{DynamicResource UpdateBtnHover}"/></Trigger>
-                                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="updateAllBorder" Property="Background" Value="{DynamicResource BtnDisabledBg}"/><Setter TargetName="updateAllBorder" Property="Opacity" Value="0.72"/></Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Button.Template>
-                        </Button>
-
-                        <TextBlock Text="Run options" Foreground="{DynamicResource PrimaryText}" FontSize="12.5" FontWeight="SemiBold" Margin="0,18,0,8"/>
-                        <Border Background="{DynamicResource SurfaceRaisedBg}" BorderBrush="{DynamicResource SurfaceBorder}" BorderThickness="1" CornerRadius="10" Padding="12">
-                            <StackPanel>
-                                <CheckBox x:Name="SilentCheck" Content="Install silently when supported" IsChecked="True" FontSize="12" Margin="0,0,0,12"/>
-                                <CheckBox x:Name="AcceptCheck" Content="Accept package and source agreements" IsChecked="True" FontSize="12" Margin="0,0,0,12"/>
-                                <CheckBox x:Name="RemoveShortcutsCheck" Content="Remove new desktop shortcuts" IsChecked="False" FontSize="12" ToolTip="After an install or update run, deletes desktop shortcuts that appeared during the run and point at an app the run wrote. Shortcuts you already had are never touched, and each removal is listed in the log."/>
-                                <CheckBox x:Name="IncludePinnedCheck" Content="Include pinned updates" IsChecked="False" FontSize="12" Margin="0,12,0,0" Visibility="Collapsed" ToolTip="Applies --include-pinned to update runs. Blocking pins still cannot be overridden."/>
-                            </StackPanel>
-                        </Border>
-
-                        <TextBlock Text="Trust and privacy" Foreground="{DynamicResource PrimaryText}" FontSize="12.5" FontWeight="SemiBold" Margin="0,18,0,8"/>
-                        <Border Background="{DynamicResource SurfaceRaisedBg}" BorderBrush="{DynamicResource SurfaceBorder}" BorderThickness="1" CornerRadius="10" Padding="12">
-                            <StackPanel>
-                                <CheckBox x:Name="DownloadIconsCheck" Content="Fetch missing app icons from Google" IsChecked="False" FontSize="12" Margin="0,0,0,12" ToolTip="Most app icons ship with Wingetter. When this is on, the few it doesn't include are fetched from Google's favicon service on the next launch."/>
-                                <CheckBox x:Name="CorporateModeCheck" Content="Enforce trusted source policy" IsChecked="False" FontSize="12" ToolTip="Refuse packages whose source is not listed in the Wingetter source policy."/>
-                            </StackPanel>
-                        </Border>
-
-                        <StackPanel Margin="0,18,0,0">
-                            <Grid>
-                                <TextBlock x:Name="ProgressText" Text="Choose apps to install or load a saved group to get started." Foreground="#94a7bc" FontSize="11.5" TextWrapping="Wrap"/>
-                                <TextBlock x:Name="ProgressPercent" Text="" Foreground="#c8d8e8" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
-                            </Grid>
-                            <ProgressBar x:Name="ProgressBar" Height="7" Value="0" Maximum="100" Background="#132132" BorderThickness="0" Margin="0,8,0,0">
-                                <ProgressBar.Foreground>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                        <GradientStop Color="#4c63d2" Offset="0"/>
-                                        <GradientStop Color="#7790ff" Offset="1"/>
-                                    </LinearGradientBrush>
-                                </ProgressBar.Foreground>
-                            </ProgressBar>
                         </StackPanel>
-                    </StackPanel>
-                </ScrollViewer>
+                    </ScrollViewer>
+                    <Border x:Name="SelectionScrollFade" Height="40" VerticalAlignment="Bottom" Margin="0,0,12,0" Background="{DynamicResource PanelFade}" IsHitTestVisible="False" Visibility="Collapsed" AutomationProperties.Name="More options below"/>
+                </Grid>
 
                 <StackPanel Grid.Row="2">
                     <Button x:Name="InstallWinGetBtn" Style="{StaticResource ToolBtn}" Content="Install WinGet" Margin="0,0,0,8" FontSize="11.5" Cursor="Hand" Visibility="Collapsed"/>
@@ -3138,6 +3171,15 @@ function Show-WinGetInstallerGUI {
     } catch {}
     # Named controls
     $CategoriesPanel  = $Window.FindName("CategoriesPanel")
+    $SelectionScroll  = $Window.FindName("SelectionScroll")
+    $SelectionScrollFade = $Window.FindName("SelectionScrollFade")
+    # The fade at the bottom of the selection panel shows only while more of it
+    # sits below the fold, so a half-hidden card reads as "scroll for more".
+    $SelectionScroll.Add_ScrollChanged({
+        param($source, $scrollInfo)
+        $moreBelow = ($source.ScrollableHeight - $source.VerticalOffset) -gt 1
+        $SelectionScrollFade.Visibility = if ($moreBelow) { [System.Windows.Visibility]::Visible } else { [System.Windows.Visibility]::Collapsed }
+    }.GetNewClosure())
     $SelectedCount    = $Window.FindName("SelectedCount")
     $WinGetStatus     = $Window.FindName("WinGetStatus")
     $WinGetDot        = $Window.FindName("WinGetDot")
@@ -3488,9 +3530,31 @@ function Show-WinGetInstallerGUI {
         }
     }
     # Every checkbox change lands here, and one pass walks all checkboxes and
-    # rebuilds the preview. A bulk change (select all, load a group, enter update
-    # view) raises SelectionBatchDepth so its rows skip this, then calls it once.
+    # rebuilds the preview. Row checkboxes reach it through one Checked and
+    # Unchecked handler on the catalog panel. A bulk change (select all, load a
+    # group, enter update view) runs between EnterSelectionBatch and
+    # ExitSelectionBatch: the panel handler is detached meanwhile, so flipping
+    # 710 rows runs no PowerShell per row, and the caller recounts once.
     $ui["SelectionBatchDepth"] = 0
+    $ui["RowCheckAttached"] = $false
+    $EnterSelectionBatch = {
+        $handler = $ui["RowCheckHandler"]
+        if ([int]$ui["SelectionBatchDepth"] -le 0 -and $null -ne $handler -and [bool]$ui["RowCheckAttached"]) {
+            $ui["RowCheckHost"].RemoveHandler([System.Windows.Controls.Primitives.ToggleButton]::CheckedEvent, $handler)
+            $ui["RowCheckHost"].RemoveHandler([System.Windows.Controls.Primitives.ToggleButton]::UncheckedEvent, $handler)
+            $ui["RowCheckAttached"] = $false
+        }
+        $ui["SelectionBatchDepth"] = [int]$ui["SelectionBatchDepth"] + 1
+    }
+    $ExitSelectionBatch = {
+        $ui["SelectionBatchDepth"] = [math]::Max(0, [int]$ui["SelectionBatchDepth"] - 1)
+        $handler = $ui["RowCheckHandler"]
+        if ([int]$ui["SelectionBatchDepth"] -eq 0 -and $null -ne $handler -and -not [bool]$ui["RowCheckAttached"]) {
+            $ui["RowCheckHost"].AddHandler([System.Windows.Controls.Primitives.ToggleButton]::CheckedEvent, $handler)
+            $ui["RowCheckHost"].AddHandler([System.Windows.Controls.Primitives.ToggleButton]::UncheckedEvent, $handler)
+            $ui["RowCheckAttached"] = $true
+        }
+    }
     $UpdateSelectedCount = {
         if ([int]$ui["SelectionBatchDepth"] -gt 0) { return }
         $count = 0
@@ -3766,13 +3830,6 @@ function Show-WinGetInstallerGUI {
         $t = $ui["Themes"][$themeName]
         $bc = [System.Windows.Media.BrushConverter]::new()
 
-        # Row hover and selection share one frozen brush per theme, so bulk
-        # selection doesn't parse a color string for every row it touches.
-        $hoverBrush = $bc.ConvertFromString($t["AppHoverBg"]); $hoverBrush.Freeze()
-        $selectedBrush = $bc.ConvertFromString($t["AppSelectedBg"]); $selectedBrush.Freeze()
-        $ui["HoverBrush"]    = $hoverBrush
-        $ui["SelectedBrush"] = $selectedBrush
-
         $ui["Window"].Background              = $bc.ConvertFromString($t["WindowBg"])
         $ui["HeaderBorder"].Background        = $bc.ConvertFromString($t["HeaderBg"])
         # Header title gradient (matches splash screen)
@@ -3856,6 +3913,17 @@ function Show-WinGetInstallerGUI {
         $res["HoverOverlay"]     = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["HoverOverlay"]))
         $res["FocusRingBrush"]   = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["FocusRing"]))
         $res["ChkFill"]          = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["ChkFill"]))
+        $res["AppRowHoverBg"]    = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["AppHoverBg"]))
+        $res["AppRowSelectedBg"] = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["AppSelectedBg"]))
+        $footerColor = & $toColor $t["FooterBg"]
+        # ::new(), not New-Object: the resource indexer takes [object], so a
+        # New-Object result would be stored as its PSObject wrapper.
+        $panelFade = [System.Windows.Media.LinearGradientBrush]::new()
+        $panelFade.StartPoint = [System.Windows.Point]::new(0, 0)
+        $panelFade.EndPoint = [System.Windows.Point]::new(0, 1)
+        $panelFade.GradientStops.Add([System.Windows.Media.GradientStop]::new([System.Windows.Media.Color]::FromArgb(0, $footerColor.R, $footerColor.G, $footerColor.B), 0))
+        $panelFade.GradientStops.Add([System.Windows.Media.GradientStop]::new($footerColor, 1))
+        $res["PanelFade"]        = $panelFade
         $res["ChkMarkOnFill"]    = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["ChkMarkOnFill"]))
         $res["SectionLabelText"] = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["SectionLabel"]))
         $res["HeaderPillBg"]     = [System.Windows.Media.SolidColorBrush]::new((& $toColor $t["HeaderPillBg"]))
@@ -3906,12 +3974,6 @@ function Show-WinGetInstallerGUI {
             $pinBadge.Background = $bc.ConvertFromString($t["PinBadgeBg"])
             $pinBadge.BorderBrush = $bc.ConvertFromString($t["PinBadgeBorder"])
             if ($pinBadge.Child) { $pinBadge.Child.Foreground = $bc.ConvertFromString($t["PinBadgeText"]) }
-        }
-        for ($i = 0; $i -lt $el["AppBorders"].Count; $i++) {
-            $ab = $el["AppBorders"][$i]
-            $cb = $ab.Child.Children[0]
-            if ($cb.IsChecked) { $ab.Background = $selectedBrush }
-            else { $ab.Background = [System.Windows.Media.Brushes]::Transparent }
         }
         foreach ($chk in $el["FooterChecks"]) { $chk.Foreground = $bc.ConvertFromString($t["CheckboxText"]) }
         try {
@@ -4305,6 +4367,11 @@ function Show-WinGetInstallerGUI {
 
         $appsStack = New-Object System.Windows.Controls.StackPanel
         $appsStack.Margin = [System.Windows.Thickness]::new(8, 6, 8, 8)
+        # One Tab stop per category: Tab moves between cards, the arrow keys
+        # move between its rows, and Space ticks the focused row.
+        [System.Windows.Input.KeyboardNavigation]::SetTabNavigation($appsStack, [System.Windows.Input.KeyboardNavigationMode]::Once)
+        [System.Windows.Input.KeyboardNavigation]::SetDirectionalNavigation($appsStack, [System.Windows.Input.KeyboardNavigationMode]::Contained)
+        $appRowStyle = $ui["Window"].FindResource("AppRowBorder")
         $catData["AppsStack"] = $appsStack
         $categoryCheckboxList = [System.Collections.ArrayList]::new()
 
@@ -4316,7 +4383,6 @@ function Show-WinGetInstallerGUI {
             $appBorder.Padding = [System.Windows.Thickness]::new(8, 6, 8, 6)
             $appBorder.Margin = [System.Windows.Thickness]::new(0, 2, 0, 2)
             $appBorder.Cursor = [System.Windows.Input.Cursors]::Hand
-            $appBorder.Focusable = $true
             [System.Windows.Automation.AutomationProperties]::SetName($appBorder, "Select $($app.Name) and inspect package details")
             [void]$ui["Elements"]["AppBorders"].Add($appBorder)
 
@@ -4330,6 +4396,7 @@ function Show-WinGetInstallerGUI {
             $checkbox = New-Object System.Windows.Controls.CheckBox
             $checkbox.VerticalAlignment = [System.Windows.VerticalAlignment]::Center
             $checkbox.Tag = $app
+            $checkbox.Uid = "AppRowCheck"
             [System.Windows.Automation.AutomationProperties]::SetName($checkbox, "Select $($app.Name)")
             [System.Windows.Automation.AutomationProperties]::SetHelpText($checkbox, [string]$app.WingetId)
             [System.Windows.Controls.Grid]::SetColumn($checkbox, 0)
@@ -4428,6 +4495,8 @@ function Show-WinGetInstallerGUI {
             [void]$appStack.Children.Add($statusStack)
 
             $appBorder.Child = $appStack
+            $appBorder.Tag = $checkbox
+            $appBorder.Style = $appRowStyle
 
             # Enhanced tooltip with WingetId
             $tipStack = New-Object System.Windows.Controls.StackPanel
@@ -4451,7 +4520,7 @@ function Show-WinGetInstallerGUI {
                         $endIdx = [math]::Max($ui["LastClickedIndex"], $localAppNum)
                         $newState = -not $cb.IsChecked
                         $idx = 0
-                        $ui["SelectionBatchDepth"]++
+                        & $EnterSelectionBatch
                         try {
                             foreach ($cat in $ui["Categories"]) {
                                 foreach ($appEntry in $cat["Apps"]) {
@@ -4462,7 +4531,7 @@ function Show-WinGetInstallerGUI {
                                 }
                             }
                         } finally {
-                            $ui["SelectionBatchDepth"]--
+                            & $ExitSelectionBatch
                             & $UpdateSelectedCount
                         }
                     } else {
@@ -4484,10 +4553,6 @@ function Show-WinGetInstallerGUI {
                 & $ShowPackageDetails $localApp
                 $e.Handled = $true
             }.GetNewClosure())
-            $appBorder.Add_MouseEnter({ param($source) $hb=$ui["HoverBrush"]; if($hb){ $source.Background=$hb } }.GetNewClosure())
-            $appBorder.Add_MouseLeave({ param($source) $cb=$source.Child.Children[0]; if($cb.IsChecked){ $sb=$ui["SelectedBrush"]; if($sb){$source.Background=$sb}}else{$source.Background=[System.Windows.Media.Brushes]::Transparent} }.GetNewClosure())
-            $checkbox.Add_Checked({ param($source) $sb=$ui["SelectedBrush"]; if($sb){$source.Parent.Parent.Background=$sb}; if ([int]$ui["SelectionBatchDepth"] -eq 0) { & $UpdateSelectedCount } }.GetNewClosure())
-            $checkbox.Add_Unchecked({ param($source) $source.Parent.Parent.Background=[System.Windows.Media.Brushes]::Transparent; if ([int]$ui["SelectionBatchDepth"] -eq 0) { & $UpdateSelectedCount } }.GetNewClosure())
 
             [void]$appsStack.Children.Add($appBorder)
             $ui["AllCheckboxes"][$app.WingetId] = $checkbox
@@ -4509,11 +4574,11 @@ function Show-WinGetInstallerGUI {
             param($source)
             $isChecked = $source.IsChecked
             if ($ui["SearchDebounceTimer"].IsEnabled) { & $ApplyFilter }
-            $ui["SelectionBatchDepth"]++
+            & $EnterSelectionBatch
             try {
                 foreach ($cb in $catCbList) { if ($cb.Parent.Parent.Visibility -eq 'Visible') { $cb.IsChecked = $isChecked } }
             } finally {
-                $ui["SelectionBatchDepth"]--
+                & $ExitSelectionBatch
                 & $UpdateSelectedCount
             }
         }.GetNewClosure())
@@ -4815,14 +4880,25 @@ function Show-WinGetInstallerGUI {
     $Window.Add_ContentRendered({ & $UpdateCardLayout; $Window.UpdateLayout() }.GetNewClosure())
     $GroupCombo.Add_SelectionChanged({ & $UpdateGroupActionState }.GetNewClosure())
 
+    # A single click, or code that ticks one row, recounts through this one
+    # handler on the catalog panel instead of a handler on every row.
+    $ui["RowCheckHost"] = $CategoriesPanel
+    $ui["RowCheckHandler"] = [System.Windows.RoutedEventHandler]({
+        param($sender, $routedArgs)
+        if ([string]$routedArgs.OriginalSource.Uid -eq "AppRowCheck") { & $UpdateSelectedCount }
+    }.GetNewClosure())
+    $CategoriesPanel.AddHandler([System.Windows.Controls.Primitives.ToggleButton]::CheckedEvent, $ui["RowCheckHandler"])
+    $CategoriesPanel.AddHandler([System.Windows.Controls.Primitives.ToggleButton]::UncheckedEvent, $ui["RowCheckHandler"])
+    $ui["RowCheckAttached"] = $true
+
     # Dark mode
     $ModeBtn.Add_Click({ $ui["IsDark"] = -not $ui["IsDark"]; & $ApplyTheme; & $UpdateSelectedCount }.GetNewClosure())
     $ClearSelectionBtn.Add_Click({
-        $ui["SelectionBatchDepth"]++
+        & $EnterSelectionBatch
         try {
             foreach ($cb in @($ui["AllCheckboxes"].Values)) { $cb.IsChecked = $false }
         } finally {
-            $ui["SelectionBatchDepth"]--
+            & $ExitSelectionBatch
             & $UpdateSelectedCount
         }
     }.GetNewClosure())
@@ -4841,7 +4917,7 @@ function Show-WinGetInstallerGUI {
     # Select/deselect only visible apps
     $SelectAllBtn.Add_Click({
         if ($ui["SearchDebounceTimer"].IsEnabled) { & $ApplyFilter }
-        $ui["SelectionBatchDepth"]++
+        & $EnterSelectionBatch
         try {
             foreach ($cat in $ui["Categories"]) {
                 foreach ($appEntry in $cat["Apps"]) {
@@ -4851,14 +4927,14 @@ function Show-WinGetInstallerGUI {
                 }
             }
         } finally {
-            $ui["SelectionBatchDepth"]--
+            & $ExitSelectionBatch
             & $UpdateSelectedCount
         }
     }.GetNewClosure())
 
     $DeselectAllBtn.Add_Click({
         if ($ui["SearchDebounceTimer"].IsEnabled) { & $ApplyFilter }
-        $ui["SelectionBatchDepth"]++
+        & $EnterSelectionBatch
         try {
             foreach ($cat in $ui["Categories"]) {
                 foreach ($appEntry in $cat["Apps"]) {
@@ -4868,7 +4944,7 @@ function Show-WinGetInstallerGUI {
                 }
             }
         } finally {
-            $ui["SelectionBatchDepth"]--
+            & $ExitSelectionBatch
             & $UpdateSelectedCount
         }
     }.GetNewClosure())
@@ -4971,7 +5047,7 @@ function Show-WinGetInstallerGUI {
     $ApplyPackageList = {
         param([object[]]$Packages)
         $loaded = 0
-        $ui["SelectionBatchDepth"]++
+        & $EnterSelectionBatch
         try {
             foreach ($cb in $ui["AllCheckboxes"].Values) { $cb.IsChecked = $false }
             $ui["SelectedInstallOptionsById"] = @{}
@@ -4987,7 +5063,7 @@ function Show-WinGetInstallerGUI {
                 }
             }
         } finally {
-            $ui["SelectionBatchDepth"]--
+            & $ExitSelectionBatch
             $null = & $UpdateSelectedCount
         }
         return $loaded
@@ -6216,7 +6292,7 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
         # Show only installed apps, hide everything else
         $appIdx = 0; $installedCount = 0; $catIdx2 = 0
         $activeTheme = if ($ui["IsDark"]) { $ui["Themes"]["Dark"] } else { $ui["Themes"]["Light"] }
-        $ui["SelectionBatchDepth"]++
+        & $EnterSelectionBatch
         try {
             foreach ($catName in $Script:SoftwareDatabase.Keys) {
                 $card = $ui["Elements"]["CategoryCards"][$catIdx2]
@@ -6262,7 +6338,7 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
                 $catIdx2++
             }
         } finally {
-            $ui["SelectionBatchDepth"]--
+            & $ExitSelectionBatch
         }
 
         $UpdateAllBtn.Content = "Back to catalog"
@@ -6311,7 +6387,7 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
 
         # Show all apps, restore installed dimming and card styling
         $appIdx = 0; $catIdx2 = 0
-        $ui["SelectionBatchDepth"]++
+        & $EnterSelectionBatch
         try {
             foreach ($catName in $Script:SoftwareDatabase.Keys) {
                 $card = $ui["Elements"]["CategoryCards"][$catIdx2]
@@ -6345,7 +6421,7 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
                 $catIdx2++
             }
         } finally {
-            $ui["SelectionBatchDepth"]--
+            & $ExitSelectionBatch
         }
 
         $UpdateAllBtn.Content = "Browse installed apps"
@@ -7733,15 +7809,19 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
         # rank and lay out the whole catalog well inside a typing rhythm.
         $searchClock = New-Object System.Diagnostics.Stopwatch
         $ui["SmokeSearchTimings"] = New-Object System.Collections.Generic.List[long]
+        $ui["SmokeSearchCpuTimings"] = New-Object System.Collections.Generic.List[long]
         $typedQuery = ""
         $ui["SearchRowsMoved"] = 0
         foreach ($typedChar in "microsoft".ToCharArray()) {
             $typedQuery += $typedChar
+            $searchCpuBefore = Get-WingetterUiSmokeThreadCpuMs
             $searchClock.Restart()
             $SearchBox.Text = $typedQuery
             $Window.UpdateLayout()
             $searchClock.Stop()
+            $searchCpuAfter = Get-WingetterUiSmokeThreadCpuMs
             $ui["SmokeSearchTimings"].Add($searchClock.ElapsedMilliseconds)
+            $ui["SmokeSearchCpuTimings"].Add($(if ($searchCpuBefore -ge 0) { $searchCpuAfter - $searchCpuBefore } else { $searchClock.ElapsedMilliseconds }))
             $shownMatches = Test-WingetterUiSmokeSearchResults -Ui $ui -Query $typedQuery
             if ($typedQuery.Length -eq 1) {
                 $ui["SmokeFirstKeyRowsMoved"] = "$([int]$ui["SearchRowsMoved"]) of $shownMatches shown rows"
@@ -7754,11 +7834,11 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
         if ($shownMatches -lt 1) {
             Add-WingetterUiSmokeFailure -Ui $ui -Message "Search 'microsoft' matched nothing in the catalog."
         }
-        $sortedSearchTimings = $ui["SmokeSearchTimings"].ToArray()
+        $sortedSearchTimings = $ui["SmokeSearchCpuTimings"].ToArray()
         [Array]::Sort($sortedSearchTimings)
         $medianSearchMs = $sortedSearchTimings[[int][math]::Floor($sortedSearchTimings.Length / 2)]
         if ($medianSearchMs -gt 400) {
-            Add-WingetterUiSmokeFailure -Ui $ui -Message "Search takes $medianSearchMs ms per keystroke (median of $($sortedSearchTimings.Length)); the budget is 400 ms."
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Search takes $medianSearchMs ms of UI-thread CPU per keystroke (median of $($sortedSearchTimings.Length)); the budget is 400 ms."
         }
         $SearchBox.Clear()
         $Window.UpdateLayout()
@@ -7818,19 +7898,68 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
 
         # Bulk selection recounts once, not once per row: selecting the whole
         # catalog has to finish in well under the seconds it used to freeze for.
+        $selectCpuBefore = Get-WingetterUiSmokeThreadCpuMs
         $selectClock = [System.Diagnostics.Stopwatch]::StartNew()
         Invoke-WingetterUiSmokeButtonClick -Ui $ui -Button $SelectAllBtn
         $selectClock.Stop()
+        $selectCpuAfter = Get-WingetterUiSmokeThreadCpuMs
         $ui["SmokeSelectAllMs"] = $selectClock.ElapsedMilliseconds
+        $ui["SmokeSelectAllCpuMs"] = if ($selectCpuBefore -ge 0) { $selectCpuAfter - $selectCpuBefore } else { $selectClock.ElapsedMilliseconds }
         if ($SelectedCount.Text -ne [string]$ui["TotalApps"] -or -not $InstallBtn.IsEnabled) {
             Add-WingetterUiSmokeFailure -Ui $ui -Message "Select Visible left the count at '$($SelectedCount.Text)' of $($ui["TotalApps"]) (install enabled: $($InstallBtn.IsEnabled))."
         }
-        if ($selectClock.ElapsedMilliseconds -gt 1500) {
-            Add-WingetterUiSmokeFailure -Ui $ui -Message "Select Visible took $($selectClock.ElapsedMilliseconds) ms for $($ui["TotalApps"]) rows; the budget is 1500 ms."
+        if ([long]$ui["SmokeSelectAllCpuMs"] -gt 500) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Select Visible used $($ui["SmokeSelectAllCpuMs"]) ms of UI-thread CPU for $($ui["TotalApps"]) rows; the budget is 500 ms."
         }
         Invoke-WingetterUiSmokeButtonClick -Ui $ui -Button $DeselectAllBtn
         if ($SelectedCount.Text -ne "0" -or $InstallBtn.IsEnabled) {
             Add-WingetterUiSmokeFailure -Ui $ui -Message "Clear Visible left the count at '$($SelectedCount.Text)' (install enabled: $($InstallBtn.IsEnabled))."
+        }
+
+        # Rows recount through the catalog panel's handler, and a bulk change
+        # leaves that handler attached again when it ends.
+        $firstAppsStack = $ui["CategoryAppsStacks"][0]
+        $rowChecks = @(foreach ($rowBorder in $firstAppsStack.Children) {
+            $rowCheck = $rowBorder.Child.Children[0]
+            if ($rowBorder.IsVisible -and $rowCheck.IsEnabled) { $rowCheck }
+        })
+        if ($rowChecks.Count -lt 2) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "The first category shows $($rowChecks.Count) enabled rows; the keyboard checks need two."
+        } else {
+            $rowChecks[0].IsChecked = $true
+            $tickedRowBg = $rowChecks[0].Parent.Parent.Background
+            if ($SelectedCount.Text -ne "1" -or -not [bool]$ui["RowCheckAttached"]) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "Ticking one row left the count at '$($SelectedCount.Text)' (panel handler attached: $($ui["RowCheckAttached"]))."
+            }
+            if ($null -eq $tickedRowBg -or $tickedRowBg.Color -ne $Window.Resources["AppRowSelectedBg"].Color) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "A ticked row didn't take the selected row color."
+            }
+            $rowChecks[0].IsChecked = $false
+            if ($SelectedCount.Text -ne "0") {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "Unticking the row left the count at '$($SelectedCount.Text)'."
+            }
+
+            # One Tab stop per category: the arrow keys move between its rows,
+            # Tab leaves the card, and the row itself is no second stop.
+            $predicted = $rowChecks[0].PredictFocus([System.Windows.Input.FocusNavigationDirection]::Down)
+            if (-not [object]::ReferenceEquals($predicted, $rowChecks[1])) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "Down arrow from the first row doesn't move to the next row (it goes to '$predicted')."
+            }
+            if ($firstAppsStack.Children[0].Focusable) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "Catalog rows are a second Tab stop beside their checkbox."
+            }
+            [void]$rowChecks[1].Focus()
+            if (-not $rowChecks[1].IsKeyboardFocused) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "A catalog row checkbox didn't take keyboard focus, so Tab couldn't be checked."
+            } else {
+                [void]$rowChecks[1].MoveFocus([System.Windows.Input.TraversalRequest]::new([System.Windows.Input.FocusNavigationDirection]::Next))
+                $tabbedTo = [System.Windows.Input.Keyboard]::FocusedElement
+                if ([object]::ReferenceEquals($tabbedTo, $rowChecks[1]) -or $rowChecks -contains $tabbedTo) {
+                    Add-WingetterUiSmokeFailure -Ui $ui -Message "Tab from a catalog row stayed inside the category instead of moving on."
+                }
+            }
+            [System.Windows.Input.FocusManager]::SetFocusedElement($Window, $null)
+            [System.Windows.Input.Keyboard]::ClearFocus()
         }
         $loadedPackages = & $ApplyPackageList @("VideoLAN.VLC", "Discord.Discord", "7zip.7zip")
         if ($loadedPackages -ne 3 -or $SelectedCount.Text -ne "3") {
@@ -8022,11 +8151,11 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
         if (($smokeTicked -join ",") -ne "Brave.Brave,VideoLAN.VLC") {
             Add-WingetterUiSmokeFailure -Ui $ui -Message "Select missing should tick Brave.Brave and VideoLAN.VLC only; ticked: $($smokeTicked -join ', ')."
         }
-        $ui["SelectionBatchDepth"]++
+        & $EnterSelectionBatch
         try {
             foreach ($smokeCheckbox in @($ui["AllCheckboxes"].Values)) { $smokeCheckbox.IsChecked = $false }
         } finally {
-            $ui["SelectionBatchDepth"]--
+            & $ExitSelectionBatch
             $null = & $UpdateSelectedCount
         }
 
@@ -8135,6 +8264,8 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
             SearchKeystrokeMs = [long[]]$ui["SmokeSearchTimings"].ToArray()
             FirstKeyRowsMoved = [string]$ui["SmokeFirstKeyRowsMoved"]
             SelectAllMs = [long]$ui["SmokeSelectAllMs"]
+            SelectAllCpuMs = [long]$ui["SmokeSelectAllCpuMs"]
+            SearchKeystrokeCpuMs = [long[]]$ui["SmokeSearchCpuTimings"].ToArray()
             TypedSearchMs = [long]$ui["SmokeTypedSearchMs"]
             RunOptionsAtStart = [string]$ui["SmokeRunOptionsAtStart"]
         }

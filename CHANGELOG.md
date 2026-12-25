@@ -63,7 +63,9 @@ All notable changes to Wingetter will be documented in this file.
 - Changed: A search with no results names what you searched for and suggests what to try.
 - Changed: Run plan rows sit straight on the window background, and the compare list and the profile gallery's lists have rounded frames.
 - Changed: Category counts and the Installed and pinned badges use slightly larger text and less rounded corners, and the progress bar has square ends.
-- Changed: Select visible and Clear visible do less work for each row they change. Rows share one highlight color per theme instead of building their own every time.
+- Changed: Select visible, Clear visible, the category checkboxes and loading a group no longer run any script for each row they tick. A row's highlight follows its checkbox on its own, and the selection count updates once when the change is done. Selecting the whole catalog now takes about 60 ms of processor time in the UI test.
+- Changed: The catalog is one Tab stop per category. The arrow keys move between that category's apps, Space ticks the focused one, and Tab moves on to the next category. Each app used to be two Tab stops, so getting past a category took dozens of presses.
+- Fixed: The Run options card in the selection panel was cut off halfway through a checkbox at the default window size. The panel's spacing is tighter, and a fade at the bottom shows when there's more to scroll to.
 - Fixed: The Signal, GlazeWM and Gitify icons show in the light theme. They're drawn only in white, so they disappeared on white rows, and now sit on a dark tile. Amazon Games has its icon now too.
 
 ## [v6.3.0] - 2026-12-07
