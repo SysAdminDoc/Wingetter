@@ -62,11 +62,11 @@ $Script:WingetterModuleHashes = @{
 # END WingetterModuleHashes
 
 # BEGIN WingetterCatalogHash
-$Script:WingetterCatalogHash = 'A5DA619C8B593DFE6D429122A91052C775EC5D8E25ABF1FD363D964F48C675FC'
+$Script:WingetterCatalogHash = 'E6A65689FCA1EF922277674E66714C30ED71AE9FA5650E54389B35585621344F'
 # END WingetterCatalogHash
 
 # BEGIN WingetterIconPackHash
-$Script:WingetterIconPackHash = 'B831F5D0FCA1C970F04506604B35BB74D1F1A54D09502085F52D547BB5041797'
+$Script:WingetterIconPackHash = '9885A0FFD7C4BE6573955C789FDC078E8C9E070AD90AC00AC3205639A6213CA3'
 # END WingetterIconPackHash
 
 # The release tag this launcher belongs to. Modules and the catalog are fetched

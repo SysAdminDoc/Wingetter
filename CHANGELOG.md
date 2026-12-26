@@ -9,6 +9,8 @@ All notable changes to Wingetter will be documented in this file.
 - Added: Windows contrast themes are used automatically. While one is on, the main window and every dialog take their colors from it, including the primary buttons, checkboxes and focus ring.
 - Added: Wingetter follows the Windows text size (Settings, Accessibility, Text size). Above 100% the whole window grows with it, as far as the window still fits on your screen, and "Follow the Windows text size" in Settings turns it off.
 - Fixed: Screen readers such as Narrator now announce the category list on the left and the collapse button on each category card when they get keyboard focus. Before, both took focus with no name at all. Enter and Space work the same as before.
+- Fixed: 20 more apps show their real icon instead of a letter, so the bundled pack now covers 536 of the catalog's 553 publisher domains. Four of them pointed at a site that's gone or isn't the publisher's: PotPlayer now uses potplayer.tv, FileSeek fileseek.ca, PS Remote Play playstation.com, and SageThumbs cherubicsoft.com instead of a download mirror.
+- Added: `tools\Build-IconPack.ps1` asks the app's own site when Google has no icon for a domain. It reads the home page's icon links (and a github.io project page named by the WinGet ID), then `/favicon.ico`, over HTTPS only, and scales the best frame to 32 px. It decodes older .ico files itself, since Windows' decoder gets their transparency wrong, and never keeps an icon that comes out empty. This runs at build time only. The app still never contacts these sites.
 
 ## [v6.4.0] - 2026-12-25
 

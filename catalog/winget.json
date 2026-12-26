@@ -374,8 +374,8 @@
                                         {
                                             "name":  "PotPlayer",
                                             "wingetId":  "Daum.PotPlayer",
-                                            "iconDomain":  "potplayer.daum.net",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=potplayer.daum.net"
+                                            "iconDomain":  "potplayer.tv",
+                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=potplayer.tv"
                                         },
                                         {
                                             "name":  "Kodi",
@@ -788,8 +788,8 @@
                                         {
                                             "name":  "SageThumbs",
                                             "wingetId":  "CherubicSoftware.SageThumbs",
-                                            "iconDomain":  "sagethumbs.en.lo4d.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=sagethumbs.en.lo4d.com"
+                                            "iconDomain":  "cherubicsoft.com",
+                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=cherubicsoft.com"
                                         },
                                         {
                                             "name":  "Fire Alpaca",
@@ -1394,8 +1394,8 @@
                                         {
                                             "name":  "FileSeek",
                                             "wingetId":  "BinaryFortress.FileSeek",
-                                            "iconDomain":  "binary-fortress.com",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=binary-fortress.com"
+                                            "iconDomain":  "fileseek.ca",
+                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=fileseek.ca"
                                         },
                                         {
                                             "name":  "SearchMyFiles",
@@ -3686,8 +3686,8 @@
                                         {
                                             "name":  "PS Remote Play",
                                             "wingetId":  "PlayStation.PSRemotePlay",
-                                            "iconDomain":  "remoteplay.dl.playstation.net",
-                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=remoteplay.dl.playstation.net"
+                                            "iconDomain":  "playstation.com",
+                                            "iconUrl":  "https://www.google.com/s2/favicons?sz=32\u0026domain=playstation.com"
                                         },
                                         {
                                             "name":  "SideQuestVR",

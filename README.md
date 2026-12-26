@@ -179,7 +179,7 @@ powershell -ExecutionPolicy Bypass -File "C:\Path\To\Wingetter.ps1"
 
 ### Icons and source policy
 
-App icons come from `catalog/icons.zip`, which holds one 32 px PNG per publisher domain in the catalog (516 of 553 right now). The launcher downloads it with the modules, checks its pinned SHA256 and keeps it for later launches, and `Wingetter.exe` carries it inside. By default nothing is fetched for the apps it leaves out. **Fetch missing app icons from Google**, in Trust and privacy and on the Settings page, changes that from the next launch on. It's saved in `%APPDATA%\Wingetter\settings.json`. Those downloads go over HTTPS to Google's favicon hosts and nowhere else, use short timeouts, and are cached for the configured TTL. A response over 256 KB, or one that isn't an image, is thrown away.
+App icons come from `catalog/icons.zip`, which holds one 32 px PNG per publisher domain in the catalog (536 of 553 right now). The launcher downloads it with the modules, checks its pinned SHA256 and keeps it for later launches, and `Wingetter.exe` carries it inside. By default nothing is fetched for the apps it leaves out. **Fetch missing app icons from Google**, in Trust and privacy and on the Settings page, changes that from the next launch on. It's saved in `%APPDATA%\Wingetter\settings.json`. Those downloads go over HTTPS to Google's favicon hosts and nowhere else, use short timeouts, and are cached for the configured TTL. A response over 256 KB, or one that isn't an image, is thrown away.
 
 The only other request the window makes by itself is the update notice. At most once a day, at startup, it reads `release/manifest.json` from this repository on `raw.githubusercontent.com` and compares the version there with its own. Nothing about your PC is sent. Clear **Tell me when a newer Wingetter is out** on the Settings page to stop it. The choice is saved in the same settings file, and each check leaves one line in `%APPDATA%\Wingetter\logs\self-update-check.log`.
 
@@ -244,7 +244,7 @@ Pull requests are welcome, and a new app is the usual one. The whole catalog is 
 
 `iconDomain` is the publisher's bare domain, and `iconUrl` is the favicon address for that same domain, written exactly as above. Raise the category's `count` and the file's `appCount` by one. This README repeats the app total in the badge, the Features line and the category table, so change those too.
 
-Then add its icon to the pack, refresh the generated files and run the two catalog checks. `Build-IconPack.ps1` keeps the icons it already has and only fetches domains that are new:
+Then add its icon to the pack, refresh the generated files and run the two catalog checks. `Build-IconPack.ps1` keeps the icons it already has and only fetches domains that are new. It asks Google first, and when Google has nothing it tries the icon the app's own site publishes:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Build-IconPack.ps1
