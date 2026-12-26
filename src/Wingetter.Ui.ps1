@@ -2549,6 +2549,24 @@ function Show-WinGetInstallerGUI {
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="SidebarRowButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,8,12,8"/>
+            <Setter Property="Margin" Value="6,2,6,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="FocusRingSmall">
             <Setter Property="Control.Template">
                 <Setter.Value>
@@ -4504,11 +4522,24 @@ function Show-WinGetInstallerGUI {
         [System.Windows.Controls.Grid]::SetColumn($catSelectAll, 3)
         [void]$ui["Elements"]["CategoryAlls"].Add($catSelectAll)
 
-        [void]$headerGrid.Children.Add($collapseArrow); [void]$headerGrid.Children.Add($categoryTitle); [void]$headerGrid.Children.Add($countBadge); [void]$headerGrid.Children.Add($catSelectAll)
+        # The arrow and title sit in a flat Button so keyboard focus lands on
+        # something screen readers can see and invoke (a Border has no peer).
+        $headerToggleGrid = New-Object System.Windows.Controls.Grid
+        $headerToggleGrid.ColumnDefinitions.Add((New-Object System.Windows.Controls.ColumnDefinition -Property @{ Width = [System.Windows.GridLength]::Auto }))
+        $headerToggleGrid.ColumnDefinitions.Add((New-Object System.Windows.Controls.ColumnDefinition -Property @{ Width = [System.Windows.GridLength]::new(1, [System.Windows.GridUnitType]::Star) }))
+        [void]$headerToggleGrid.Children.Add($collapseArrow); [void]$headerToggleGrid.Children.Add($categoryTitle)
+        $headerToggle = New-Object System.Windows.Controls.Button
+        $headerToggle.Style = $ui["Window"].FindResource("SidebarRowButton")
+        $headerToggle.Padding = [System.Windows.Thickness]::new(0)
+        $headerToggle.Margin = [System.Windows.Thickness]::new(0)
+        $headerToggle.Content = $headerToggleGrid
+        [System.Windows.Automation.AutomationProperties]::SetName($headerToggle, "Collapse or expand $category")
+        [System.Windows.Controls.Grid]::SetColumn($headerToggle, 0)
+        [System.Windows.Controls.Grid]::SetColumnSpan($headerToggle, 2)
+
+        [void]$headerGrid.Children.Add($headerToggle); [void]$headerGrid.Children.Add($countBadge); [void]$headerGrid.Children.Add($catSelectAll)
         $headerBorder.Child = $headerGrid
         $headerBorder.Cursor = [System.Windows.Input.Cursors]::Hand
-        $headerBorder.Focusable = $true
-        [System.Windows.Automation.AutomationProperties]::SetName($headerBorder, "Collapse or expand $category")
         [void]$categoryStack.Children.Add($headerBorder)
 
         $appsStack = New-Object System.Windows.Controls.StackPanel
@@ -4732,29 +4763,22 @@ function Show-WinGetInstallerGUI {
         # Collapse/expand on header click
         $localAppsStack = $appsStack
         $localArrow = $collapseArrow
+        $toggleCategory = {
+            if ($localAppsStack.Visibility -eq [System.Windows.Visibility]::Visible) {
+                $localAppsStack.Visibility = [System.Windows.Visibility]::Collapsed
+                $localArrow.Text = [string][char]0x25B6
+            } else {
+                $localAppsStack.Visibility = [System.Windows.Visibility]::Visible
+                $localArrow.Text = [string][char]0x25BC
+            }
+        }.GetNewClosure()
+        # The Button covers mouse, Enter, Space and screen reader invoke. Clicks
+        # on the rest of the header (count badge, padding) still toggle.
+        $headerToggle.Add_Click({ & $toggleCategory }.GetNewClosure())
         $headerBorder.Add_MouseLeftButtonDown({
             param($source, $e)
             [void]$source
-            if ($localAppsStack.Visibility -eq [System.Windows.Visibility]::Visible) {
-                $localAppsStack.Visibility = [System.Windows.Visibility]::Collapsed
-                $localArrow.Text = [string][char]0x25B6
-            } else {
-                $localAppsStack.Visibility = [System.Windows.Visibility]::Visible
-                $localArrow.Text = [string][char]0x25BC
-            }
-            $e.Handled = $true
-        }.GetNewClosure())
-        $headerBorder.Add_KeyDown({
-            param($source, $e)
-            [void]$source
-            if ($e.Key -ne [System.Windows.Input.Key]::Enter -and $e.Key -ne [System.Windows.Input.Key]::Space) { return }
-            if ($localAppsStack.Visibility -eq [System.Windows.Visibility]::Visible) {
-                $localAppsStack.Visibility = [System.Windows.Visibility]::Collapsed
-                $localArrow.Text = [string][char]0x25B6
-            } else {
-                $localAppsStack.Visibility = [System.Windows.Visibility]::Visible
-                $localArrow.Text = [string][char]0x25BC
-            }
+            & $toggleCategory
             $e.Handled = $true
         }.GetNewClosure())
 
@@ -4769,18 +4793,16 @@ function Show-WinGetInstallerGUI {
     # POPULATE SIDEBAR
     # ========================================================
     $catIdx = 0
+    $sidebarRowStyle = $ui["Window"].FindResource("SidebarRowButton")
     foreach ($category in $Script:SoftwareDatabase.Keys) {
         $catCount = $Script:SoftwareDatabase[$category].Count
         $localIdx = $catIdx
         $localCard = $ui["Categories"][$catIdx]["Card"]
 
-        $sideBtn = New-Object System.Windows.Controls.Border
-        $sideBtn.Padding = [System.Windows.Thickness]::new(12, 8, 12, 8)
-        $sideBtn.Margin = [System.Windows.Thickness]::new(6, 2, 6, 2)
-        $sideBtn.CornerRadius = [System.Windows.CornerRadius]::new(10)
-        $sideBtn.Cursor = [System.Windows.Input.Cursors]::Hand
-        $sideBtn.Focusable = $true
-        $sideBtn.Background = [System.Windows.Media.Brushes]::Transparent
+        # A Button, not a focusable Border: Border has no automation peer, so a
+        # screen reader couldn't see the row when it had keyboard focus.
+        $sideBtn = New-Object System.Windows.Controls.Button
+        $sideBtn.Style = $sidebarRowStyle
         [System.Windows.Automation.AutomationProperties]::SetName($sideBtn, "Jump to $category")
 
         $sideBtnGrid = New-Object System.Windows.Controls.Grid
@@ -4805,7 +4827,7 @@ function Show-WinGetInstallerGUI {
         [System.Windows.Controls.Grid]::SetColumn($sideBtnCount, 1)
 
         [void]$sideBtnGrid.Children.Add($sideBtnText); [void]$sideBtnGrid.Children.Add($sideBtnCount)
-        $sideBtn.Child = $sideBtnGrid
+        $sideBtn.Content = $sideBtnGrid
 
         $sideBtn.Add_MouseEnter({
             param($s)
@@ -4820,8 +4842,9 @@ function Show-WinGetInstallerGUI {
                 $s.Background = [System.Windows.Media.Brushes]::Transparent
             }
         }.GetNewClosure())
-        $sideBtn.Add_MouseLeftButtonDown({
-            param($s,$e)
+        # Click covers the mouse, Enter, Space and a screen reader's invoke.
+        $sideBtn.Add_Click({
+            param($s)
             # Expand the category if collapsed
             $stack = $ui["CategoryAppsStacks"][$localIdx]
             if ($stack.Visibility -eq [System.Windows.Visibility]::Collapsed) {
@@ -4835,24 +4858,6 @@ function Show-WinGetInstallerGUI {
             $s.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString($t["SidebarActive"])
             $ui["ActiveSidebarRow"] = $s
             $localCard.BringIntoView()
-            $e.Handled = $true
-        }.GetNewClosure())
-        $sideBtn.Add_KeyDown({
-            param($s,$e)
-            if ($e.Key -ne [System.Windows.Input.Key]::Enter -and $e.Key -ne [System.Windows.Input.Key]::Space) { return }
-            $stack = $ui["CategoryAppsStacks"][$localIdx]
-            if ($stack.Visibility -eq [System.Windows.Visibility]::Collapsed) {
-                $stack.Visibility = [System.Windows.Visibility]::Visible
-                $ui["Elements"]["CollapseArrows"][$localIdx].Text = [string][char]0x25BC
-            }
-            if ($ui["ActiveSidebarRow"] -and $ui["ActiveSidebarRow"] -ne $s) {
-                $ui["ActiveSidebarRow"].Background = [System.Windows.Media.Brushes]::Transparent
-            }
-            $t = if ($ui["IsDark"]) { $ui["Themes"]["Dark"] } else { $ui["Themes"]["Light"] }
-            $s.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString($t["SidebarActive"])
-            $ui["ActiveSidebarRow"] = $s
-            $localCard.BringIntoView()
-            $e.Handled = $true
         }.GetNewClosure())
 
         [void]$SidebarPanel.Children.Add($sideBtn)
@@ -8072,6 +8077,91 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
         $ui["TextScaleOverride"] = $null
         & $ApplyTextScale
         $Window.UpdateLayout()
+
+        # Keyboard walk with Tab from the first stop: every stop needs a name a
+        # screen reader can read and a focus ring. WPF draws the ring only
+        # after real keyboard input, so its internal always-show switch stands
+        # in for that while the walk runs.
+        $navType = [System.Windows.Input.KeyboardNavigation]
+        $navFlags = [System.Reflection.BindingFlags]'NonPublic,Static,Instance'
+        $alwaysShowFocus = $navType.GetProperty("AlwaysShowFocusVisual", $navFlags)
+        $navCurrent = $navType.GetProperty("Current", $navFlags).GetValue($null)
+        $showFocusVisual = $navType.GetMethods($navFlags) | Where-Object { $_.Name -eq "ShowFocusVisual" -and $_.GetParameters().Count -eq 0 } | Select-Object -First 1
+        $alwaysShowFocus.SetValue($null, $true)
+        try {
+            [void]$Window.MoveFocus([System.Windows.Input.TraversalRequest]::new([System.Windows.Input.FocusNavigationDirection]::First))
+            $visitedStops = [System.Collections.Generic.HashSet[object]]::new()
+            $unnamedStops = [System.Collections.Generic.List[string]]::new()
+            $ringlessStops = [System.Collections.Generic.List[string]]::new()
+            for ($tabStep = 0; $tabStep -lt 200; $tabStep++) {
+                $focusedStop = [System.Windows.Input.Keyboard]::FocusedElement
+                if ($null -eq $focusedStop -or -not $visitedStops.Add($focusedStop)) { break }
+                [void]$showFocusVisual.Invoke($navCurrent, @())
+                $Window.UpdateLayout()
+                $stopText = if ($focusedStop -is [System.Windows.Controls.ContentControl] -and $focusedStop.Content -is [string]) { $focusedStop.Content } elseif ($focusedStop -is [System.Windows.FrameworkElement]) { $focusedStop.Name } else { "" }
+                if ([string]::IsNullOrWhiteSpace($stopText) -and $focusedStop -is [System.Windows.Media.Visual]) {
+                    # Name an unnamed stop in the failure by the first text inside it.
+                    $textSearch = [System.Collections.Generic.Queue[object]]::new()
+                    $textSearch.Enqueue($focusedStop)
+                    while ($textSearch.Count -gt 0 -and [string]::IsNullOrWhiteSpace($stopText)) {
+                        $textNode = $textSearch.Dequeue()
+                        if ($textNode -is [System.Windows.Controls.TextBlock] -and -not [string]::IsNullOrWhiteSpace($textNode.Text)) { $stopText = "text: $($textNode.Text)"; break }
+                        for ($textChild = 0; $textChild -lt [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($textNode); $textChild++) {
+                            $textSearch.Enqueue([System.Windows.Media.VisualTreeHelper]::GetChild($textNode, $textChild))
+                        }
+                    }
+                }
+                $stopLabel = "$($focusedStop.GetType().Name) '$stopText'"
+                # A Hyperlink is a content element: it gets its own kind of peer
+                # and draws its focus state itself.
+                $stopPeer = if ($focusedStop -is [System.Windows.UIElement]) {
+                    [System.Windows.Automation.Peers.UIElementAutomationPeer]::CreatePeerForElement($focusedStop)
+                } elseif ($focusedStop -is [System.Windows.ContentElement]) {
+                    [System.Windows.Automation.Peers.ContentElementAutomationPeer]::CreatePeerForElement($focusedStop)
+                } else {
+                    $null
+                }
+                if ($null -eq $stopPeer -or [string]::IsNullOrWhiteSpace($stopPeer.GetName())) { $unnamedStops.Add($stopLabel) }
+                if ($focusedStop -is [System.Windows.UIElement] -and $focusedStop -isnot [System.Windows.Controls.TextBox]) {
+                    $stopLayer = [System.Windows.Documents.AdornerLayer]::GetAdornerLayer($focusedStop)
+                    # Count inside the branch: an if expression unrolls a one-item array.
+                    $stopRingCount = if ($stopLayer) { @($stopLayer.GetAdorners($focusedStop) | Where-Object { $_ }).Count } else { 0 }
+                    if ($stopRingCount -eq 0) { $ringlessStops.Add($stopLabel) }
+                }
+                if ($focusedStop -eq $SelectAllBtn) { Save-WingetterUiSmokeScreenshot -Ui $ui -Window $Window -Name "30-focus-ring.png" -Element $Window }
+                [void]$focusedStop.MoveFocus([System.Windows.Input.TraversalRequest]::new([System.Windows.Input.FocusNavigationDirection]::Next))
+            }
+            $ui["SmokeTabStops"] = $visitedStops.Count
+            if ($visitedStops.Count -lt 20) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "The Tab walk stopped after $($visitedStops.Count) stops."
+            }
+            if (-not $visitedStops.Contains($SelectAllBtn)) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "The Tab walk never reached Select visible."
+            }
+            if ($unnamedStops.Count -gt 0) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "Tab stops with no screen reader name: $(($unnamedStops | Select-Object -First 10) -join '; ')"
+            }
+            if ($ringlessStops.Count -gt 0) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "Tab stops with no focus ring: $(($ringlessStops | Select-Object -First 10) -join '; ')"
+            }
+            # A screen reader invokes a category row through its automation peer.
+            $firstCategoryRow = $ui["Elements"]["SidebarRows"][0]
+            $categoryRowPeer = [System.Windows.Automation.Peers.UIElementAutomationPeer]::CreatePeerForElement($firstCategoryRow)
+            $categoryRowInvoke = if ($categoryRowPeer) { $categoryRowPeer.GetPattern([System.Windows.Automation.Peers.PatternInterface]::Invoke) } else { $null }
+            if ($null -eq $categoryRowInvoke) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "The first category row offers screen readers no way to invoke it."
+            } else {
+                $categoryRowInvoke.Invoke()
+                [void]$Window.Dispatcher.Invoke([System.Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+                if ($ui["ActiveSidebarRow"] -ne $firstCategoryRow) {
+                    Add-WingetterUiSmokeFailure -Ui $ui -Message "Invoking the first category row didn't make it the active category."
+                }
+            }
+        } finally {
+            $alwaysShowFocus.SetValue($null, $false)
+            [System.Windows.Input.FocusManager]::SetFocusedElement($Window, $null)
+            [System.Windows.Input.Keyboard]::ClearFocus()
+        }
 
         $SearchBox.Text = "__wingetter_no_smoke_match__"
         [void]$Window.Dispatcher.Invoke([System.Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)

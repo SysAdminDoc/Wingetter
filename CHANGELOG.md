@@ -8,6 +8,7 @@ All notable changes to Wingetter will be documented in this file.
 - Added: "Match the Windows app theme" in Settings follows the light or dark app mode from your Windows color settings, and picks up a change when you come back to the window. Switching the theme yourself turns it off.
 - Added: Windows contrast themes are used automatically. While one is on, the main window and every dialog take their colors from it, including the primary buttons, checkboxes and focus ring.
 - Added: Wingetter follows the Windows text size (Settings, Accessibility, Text size). Above 100% the whole window grows with it, as far as the window still fits on your screen, and "Follow the Windows text size" in Settings turns it off.
+- Fixed: Screen readers such as Narrator now announce the category list on the left and the collapse button on each category card when they get keyboard focus. Before, both took focus with no name at all. Enter and Space work the same as before.
 
 ## [v6.4.0] - 2026-12-25
 
