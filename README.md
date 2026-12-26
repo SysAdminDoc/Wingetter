@@ -1,10 +1,11 @@
 # Wingetter
 
-A PowerShell GUI for picking Windows software and installing it in bulk with [Windows Package Manager (winget)](https://learn.microsoft.com/en-us/windows/package-manager/winget/). Think Ninite, but with 710 apps and full winget integration.
+A PowerShell GUI for picking Windows software and installing it in bulk with [Windows Package Manager (winget)](https://learn.microsoft.com/en-us/windows/package-manager/winget/). Think Ninite, but with 710 hand-picked apps and full winget integration. The Library page lists every other package in winget too, 17,672 right now.
 
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1+-blue?logo=powershell&logoColor=white)
 ![Version](https://img.shields.io/badge/version-v6.4.0-blue)
 ![Apps](https://img.shields.io/badge/Apps-710-green)
+![Library](https://img.shields.io/badge/Library-17%2C672_packages-green)
 ![Categories](https://img.shields.io/badge/Categories-39-orange)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
@@ -30,12 +31,13 @@ It's one file either way, so open it and take a look before you run it. Double-c
 
 ## Features
 
-Wingetter ships **710 applications** across **39 categories**.
+Wingetter ships **710 applications** across **39 categories**, and its Library has the rest of the winget community source.
 
 ### Finding apps
 
 - Dark and light themes. It starts dark, one click switches, and your pick is remembered. Settings can make it follow the Windows app theme and text size, and a Windows contrast theme is used automatically.
-- A workspace rail with Explore, Installed, Updates, Profiles, Policy, Diagnostics, Settings and About pages. They share one review queue and the same page actions.
+- A workspace rail with Explore, Library, Installed, Updates, Profiles, Policy, Diagnostics, Settings and About pages. They share one review queue and the same page actions.
+- The Library page holds all 17,672 packages in the winget community source, the same list sites like winget.run show. You can search it by name, package ID, publisher or tag and narrow it to one category. Whatever you tick joins the review queue next to catalog apps. When a catalog search comes up empty, **Search all of WinGet** runs the same search in the Library.
 - A catalog that fits one to four columns to the window's width, next to a selection panel that stays on screen, where you can drop single apps from the list you've reviewed.
 - Ranked local search over names, package IDs, categories, built-in groups and the publisher part of the ID. It also matches installed state, source, scope, update state and pin state.
 - A sidebar that jumps to any of the 39 categories, and category headers that collapse and expand when you click them.
@@ -71,7 +73,7 @@ Wingetter ships **710 applications** across **39 categories**.
 - **Compare with this PC** checks a starter or saved group against the installed-app scan and lists what's missing, current, waiting for an update, pinned or blocked by source policy. **Select missing** ticks only the missing apps, ready for review. The comparison runs no winget command and changes nothing.
 - **Profile gallery** lists the public profiles checked into this repo. It verifies their SHA256 hashes, shows every package ID and source for review, and imports only as a selection.
 - Export a selection as a standalone PS1 installer script, a reusable Wingetter group profile, a file for `winget import`, or a declarative `.winget` configuration file.
-- Import official WinGet export or import JSON, Wingetter group JSON, or a plain array of package IDs.
+- Import official WinGet export or import JSON, Wingetter group JSON, or a plain array of package IDs. Packages that aren't in the catalog are ticked through the Library, so a list exported from another PC comes across whole.
 - Copy the raw `winget install` commands to the clipboard.
 
 ### Trust and policy
@@ -223,9 +225,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Invoke-Validation.ps
 
 `Invoke-Validation.ps1` runs the catalog, catalog ID, profile, gallery, WinGet runner, search, package-source, source-policy, update, diagnostics, offline-cache, icon-download, configuration, accessibility, UI smoke screenshot (once under Windows PowerShell 5.1 and again under PowerShell 7 when it's installed), release-artifact, launcher-manifest, bundle, XAML, and PSScriptAnalyzer checks. Pass `-SkipAnalyzerInstall` if the run should fail when PSScriptAnalyzer is missing instead of installing it.
 
-`Wingetter.ps1` is the launcher, and the runtime code lives in the `Wingetter.*.ps1` modules under `src/`. When there's no `src/` folder next to it, the launcher downloads those modules, the catalog and the icon pack from GitHub and checks their hashes. It asks for the files of its own release tag first, so a saved copy of a released launcher keeps working after `main` changes. A launcher taken from `main` between releases falls back to `main`'s files.
+`Wingetter.ps1` is the launcher, and the runtime code lives in the `Wingetter.*.ps1` modules under `src/`. When there's no `src/` folder next to it, the launcher downloads those modules, the catalog, the icon pack and the Library file from GitHub and checks their hashes. It asks for the files of its own release tag first, so a saved copy of a released launcher keeps working after `main` changes. A launcher taken from `main` between releases falls back to `main`'s files.
 
-`catalog/winget.json` is the single source of truth for the app catalog, and `catalog/groups.json` is the source for the built-in groups. Local runs load the catalog JSON directly, and packaged runs embed a base64 snapshot generated from the same file. `Sync-EmbeddedCatalog.ps1` refreshes only the built-in group fallback and verifies that the catalog module uses the canonical JSON loader. `Test-Catalog.ps1` checks that the launcher and modules parse, that versions agree, that package IDs are unique, and that built-in group references, catalog loading, the README counts and the changelog format are all in order.
+`catalog/winget.json` is the single source of truth for the app catalog, and `catalog/groups.json` is the source for the built-in groups. Local runs load the catalog JSON directly, and packaged runs embed a base64 snapshot generated from the same file. `Sync-EmbeddedCatalog.ps1` refreshes only the built-in group fallback and verifies that the catalog module uses the canonical JSON loader. `Test-Catalog.ps1` checks that the launcher and modules parse, that versions agree, that package IDs are unique, and that built-in group references, catalog loading, the README counts and the changelog format are all in order. It also reads `catalog/winget-library.tsv`, the Library's list, and checks that every catalog app is in it and that the Library page's search finds them.
 
 `Test-CatalogIds.ps1` compares every package ID in the catalog, the built-in groups and the gallery profiles with the winget community source index. An ID that has left winget fails the check, and so does one that only differs in letter case, since winget's exact match is case-sensitive. The index is a 4 MB download from winget's CDN that's kept for 24 hours. With no network the check reports SKIPPED, and the validation summary says so instead of counting it as a pass. Run it with `-RecordCheckDate` before a release to write today's date into the catalog as `idsCheckedUtc`, then run `Sync-EmbeddedCatalog.ps1` and `Sync-LauncherManifest.ps1`, since the catalog's hash is pinned.
 
@@ -255,6 +257,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Test-CatalogIds.ps1
 ```
 
 `Test-Catalog.ps1` checks the counts, the icon address and duplicate IDs. `Test-CatalogIds.ps1` looks the ID up in the winget source index.
+
+The Library's list is generated. To refresh it from today's winget index, run the generator (Python 3.10 or later with PyYAML) and pin the new file's hash:
+
+```powershell
+py -3 tools\build_winget_library.py
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Sync-LauncherManifest.ps1
+```
+
+It reads the same index and manifest files the winget client downloads, and caches them, so the first run takes about eight minutes and later ones about two. A new catalog app needs this too, since every catalog app has to be in the Library.
 
 A new entry gets reviewed on a few points:
 

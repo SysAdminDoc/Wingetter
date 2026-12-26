@@ -45,7 +45,7 @@ $Script:WingetterModuleFiles = @(
 # BEGIN WingetterModuleHashes
 $Script:WingetterModuleHashes = @{
     'Wingetter.Common.ps1' = 'F22BE0D6BDEC980556499FF3305443EB87D149F5D975C517F4B0116E135AD8C2'
-    'Wingetter.Catalog.ps1' = '545345AB9D2B1243B7B2BEC56CB69222F480C52E16F529766BC7FC4AAA4B72AB'
+    'Wingetter.Catalog.ps1' = '45BF3C41A027E91214F0B5338FBFE0324AE1FBE731A0BABA2579832774DF12AB'
     'Wingetter.WinGet.ps1' = '4A87F78A5C503BACF6DA633C9E43721BC2A07D70BB4D78CC710B72989FDDDAA0'
     'Wingetter.Groups.ps1' = 'ED23039BD25441A085130FFDD413278DB915657D67EC67A3C472070DE6EA7AC0'
     'Wingetter.ProfileGallery.ps1' = '34043F5BF1EFC70E0C0D7B611F5E30A0D9A547057D43B2C44BCDCC7C5C664D9D'
@@ -56,7 +56,7 @@ $Script:WingetterModuleHashes = @{
     'Wingetter.UpdateWatcher.ps1' = 'FA83A6D28929F297B9D3B298B1F63AB5F93652587719F2E2B754847DE8E64D08'
     'Wingetter.Diagnostics.ps1' = 'A5FD233BC3BFD839571DCD3514A8D4932E411ECF66D363DF3F147ED9D68E99F3'
     'Wingetter.Resources.ps1' = '898627D5EE5B27DCA56B26ADC0EF65A1B2E7690B996A0D58B4C292B813B537E5'
-    'Wingetter.Ui.ps1' = '38D4D31ED0771C9D81DA1AF4F90B6DF402461AD62070951FC8CB0AF128CA6A60'
+    'Wingetter.Ui.ps1' = 'A2D2AC64386EEDF2B70EFD91C56120AA7FDABDC4231492F831AA56840D7D9027'
     'Wingetter.App.ps1' = 'FB20F2628B6C14BA2705BFABB2269D14BCFF9BC86674E9F3DEB90B96B1FDCF75'
 }
 # END WingetterModuleHashes
@@ -68,6 +68,10 @@ $Script:WingetterCatalogHash = 'E6A65689FCA1EF922277674E66714C30ED71AE9FA5650E54
 # BEGIN WingetterIconPackHash
 $Script:WingetterIconPackHash = '9885A0FFD7C4BE6573955C789FDC078E8C9E070AD90AC00AC3205639A6213CA3'
 # END WingetterIconPackHash
+
+# BEGIN WingetterLibraryHash
+$Script:WingetterLibraryHash = 'F01681142CDDE03C830F4CB5F60C61FB05F504F3FF33C28E01E27E370930ACA3'
+# END WingetterLibraryHash
 
 # The release tag this launcher belongs to. Modules and the catalog are fetched
 # from that tag first, so a saved copy of a released launcher keeps starting
@@ -139,17 +143,30 @@ function Test-WingetterIconPackHash {
     }
 }
 
+function Test-WingetterLibraryHash {
+    param([string]$Path)
+    $expected = $Script:WingetterLibraryHash
+    if ([string]::IsNullOrWhiteSpace($expected)) {
+        throw "Wingetter launcher has no expected SHA256 for the WinGet library."
+    }
+    $actual = Get-WingetterFileSha256 -Path $Path
+    if ($actual -ne $expected.ToUpperInvariant()) {
+        throw "Wingetter library SHA256 mismatch. Expected $expected, got $actual. The downloaded library will not be used."
+    }
+}
+
 function Save-WingetterSourceFile {
     # Downloads one repository file to $Target, trying the launcher's release
     # tag and then `main`. The file is staged, checked and only then renamed
     # into place, so a partial or tampered download never sits at $Target.
-    # Pass -ModuleFileName for a module or -IconPack for the icon pack; with
-    # neither the file is the catalog.
+    # Pass -ModuleFileName for a module, -IconPack for the icon pack or
+    # -Library for the WinGet library; with none of them the file is the catalog.
     param(
         [string]$RelativePath,
         [string]$Target,
         [string]$ModuleFileName = "",
-        [switch]$IconPack
+        [switch]$IconPack,
+        [switch]$Library
     )
 
     # Windows PowerShell 5.1 redraws Invoke-WebRequest's progress bar for every
@@ -180,6 +197,8 @@ function Save-WingetterSourceFile {
                     Test-WingetterModuleHash -Path $stagePath -FileName $ModuleFileName
                 } elseif ($IconPack) {
                     Test-WingetterIconPackHash -Path $stagePath
+                } elseif ($Library) {
+                    Test-WingetterLibraryHash -Path $stagePath
                 } else {
                     Test-WingetterCatalogHash -Path $stagePath
                 }
@@ -266,6 +285,27 @@ function Get-WingetterModuleDirectory {
             Save-WingetterSourceFile -RelativePath "catalog/icons.zip" -Target $iconPackPath -IconPack
         } catch {
             Write-Warning "Wingetter could not download its app icons, so letter icons are shown instead. $($_.Exception.Message)"
+        }
+    }
+
+    # The WinGet library (every package in the community source) is optional
+    # too: without it the Library page says it couldn't load and the curated
+    # catalog works as before. A copy that still matches is reused.
+    $libraryPath = Join-Path $catalogDirectory "winget-library.tsv"
+    $libraryCurrent = $false
+    if (Test-Path -LiteralPath $libraryPath) {
+        try {
+            Test-WingetterLibraryHash -Path $libraryPath
+            $libraryCurrent = $true
+        } catch {
+            Remove-Item -LiteralPath $libraryPath -Force -ErrorAction SilentlyContinue
+        }
+    }
+    if (-not $libraryCurrent) {
+        try {
+            Save-WingetterSourceFile -RelativePath "catalog/winget-library.tsv" -Target $libraryPath -Library
+        } catch {
+            Write-Warning "Wingetter could not download the WinGet library, so only the curated catalog is shown. $($_.Exception.Message)"
         }
     }
 

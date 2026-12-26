@@ -81,7 +81,7 @@ try {
     $harnessText = @'
 param([string]$BundlePath, [string]$ResultPath)
 $ErrorActionPreference = "Stop"
-$result = [ordered]@{ ModuleDirectory = ""; SecondCall = ""; Files = @(); AppCount = -1; Error = "" }
+$result = [ordered]@{ ModuleDirectory = ""; SecondCall = ""; Files = @(); AppCount = -1; LibraryLines = -1; Error = "" }
 try {
     $bundleText = [System.IO.File]::ReadAllText($BundlePath)
     $startIndex = $bundleText.LastIndexOf("Start-Wingetter")
@@ -104,6 +104,8 @@ try {
     }).AddArgument($moduleDirectory)
     $result.AppCount = [int](@($worker.Invoke())[-1])
     $worker.Dispose()
+    # The Library page reads the embedded WinGet library; there's no file here.
+    $result.LibraryLines = @((Get-WingetterLibraryText -RootPath "").Split("`n") | Where-Object { $_.Length -gt 0 }).Count
 } catch {
     $result.Error = $_.Exception.Message
 }
@@ -165,6 +167,11 @@ ConvertTo-Json -InputObject $result -Depth 5 | Set-Content -LiteralPath $ResultP
         foreach ($category in @($catalogObject.categories | ForEach-Object { $_ })) { $expectedApps += @($category.apps | ForEach-Object { $_ }).Count }
         if ([int]$harnessResult.AppCount -ne $expectedApps) {
             Write-Host "A worker loaded $($harnessResult.AppCount) apps from the bundle module folder, expected $expectedApps." -ForegroundColor Red
+            exit 1
+        }
+        $expectedLibraryLines = @([System.IO.File]::ReadAllText((Join-Path $repoRoot "catalog\winget-library.tsv"), [System.Text.Encoding]::UTF8).Split("`n") | Where-Object { $_.Length -gt 0 }).Count
+        if ([int]$harnessResult.LibraryLines -ne $expectedLibraryLines) {
+            Write-Host "The bundle's embedded WinGet library gave $($harnessResult.LibraryLines) lines, expected $expectedLibraryLines." -ForegroundColor Red
             exit 1
         }
     } finally {

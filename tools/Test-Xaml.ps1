@@ -36,6 +36,8 @@ try {
         "PinInstalledBtn",
         "RemovePinBtn",
         "NavExploreBtn",
+        "NavLibraryBtn",
+        "EmptyStateLibraryBtn",
         "NavInstalledBtn",
         "NavUpdatesBtn",
         "NavProfilesBtn",

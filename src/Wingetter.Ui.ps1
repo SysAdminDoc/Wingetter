@@ -2423,6 +2423,10 @@ function Show-WinGetInstallerGUI {
     # Shared mutable state - local hashtable captured by closures
     $ui = @{
         AllCheckboxes = @{}
+        # Packages ticked on the Library page that aren't in the catalog. Each
+        # has an off-screen checkbox in AllCheckboxes too, so every plan,
+        # export and group path treats it like a catalog app.
+        LibraryCheckboxes = [ordered]@{}
         Cancelled     = $false
         OperationRunning = $false
         PackageOperationRunning = $false
@@ -2859,6 +2863,9 @@ function Show-WinGetInstallerGUI {
                     <Button x:Name="NavExploreBtn" Style="{StaticResource NavBtn}" AutomationProperties.Name="Explore page">
                         <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="13" Width="20"/><TextBlock Text="Explore" FontSize="11.5"/></StackPanel>
                     </Button>
+                    <Button x:Name="NavLibraryBtn" Style="{StaticResource NavBtn}" AutomationProperties.Name="Library page, every WinGet package">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="13" Width="20"/><TextBlock Text="Library" FontSize="11.5"/></StackPanel>
+                    </Button>
                     <Button x:Name="NavInstalledBtn" Style="{StaticResource NavBtn}" AutomationProperties.Name="Installed page">
                         <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" FontSize="13" Width="20"/><TextBlock Text="Installed" FontSize="11.5"/></StackPanel>
                     </Button>
@@ -3083,6 +3090,7 @@ function Show-WinGetInstallerGUI {
                         <TextBlock x:Name="EmptyStateTitle" Text="No apps to show" FontSize="18" FontWeight="SemiBold" Foreground="#f0f6fb" Margin="0,12,0,0" TextAlignment="Center" TextWrapping="Wrap"/>
                         <TextBlock x:Name="EmptyStateBody" Text="Try fewer letters, or search by package ID, category or source." FontSize="12.5" Foreground="#90a4b8" Margin="0,10,0,0" TextAlignment="Center" TextWrapping="Wrap"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
+                            <Button x:Name="EmptyStateLibraryBtn" Style="{StaticResource ToolBtn}" Content="Search all of WinGet" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand" AutomationProperties.Name="Search every WinGet package in the Library"/>
                             <Button x:Name="EmptyStateClearBtn" Style="{StaticResource ToolBtn}" Content="Clear search" Margin="0,0,8,0" FontSize="11.5" Cursor="Hand"/>
                             <Button x:Name="EmptyStateResetModeBtn" Style="{StaticResource ToolBtn}" Content="Back to browse" FontSize="11.5" Cursor="Hand" Visibility="Collapsed"/>
                         </StackPanel>
@@ -3436,11 +3444,13 @@ function Show-WinGetInstallerGUI {
     $EmptyStateBody   = $Window.FindName("EmptyStateBody")
     $EmptyStateClearBtn = $Window.FindName("EmptyStateClearBtn")
     $EmptyStateResetModeBtn = $Window.FindName("EmptyStateResetModeBtn")
+    $EmptyStateLibraryBtn = $Window.FindName("EmptyStateLibraryBtn")
     $NavRail          = $Window.FindName("NavRail")
     $NavBrandMark     = $Window.FindName("NavBrandMark")
     $NavBrandTitle    = $Window.FindName("NavBrandTitle")
     $NavBrandVersion  = $Window.FindName("NavBrandVersion")
     $NavExploreBtn    = $Window.FindName("NavExploreBtn")
+    $NavLibraryBtn    = $Window.FindName("NavLibraryBtn")
     $NavInstalledBtn  = $Window.FindName("NavInstalledBtn")
     $NavUpdatesBtn    = $Window.FindName("NavUpdatesBtn")
     $NavProfilesBtn   = $Window.FindName("NavProfilesBtn")
@@ -3535,6 +3545,7 @@ function Show-WinGetInstallerGUI {
     $ui["EmptyStateBody"]      = $EmptyStateBody
     $ui["EmptyStateClearBtn"]  = $EmptyStateClearBtn
     $ui["EmptyStateResetModeBtn"] = $EmptyStateResetModeBtn
+    $ui["EmptyStateLibraryBtn"] = $EmptyStateLibraryBtn
     $ui["ClearSelectionBtn"] = $ClearSelectionBtn
     $ui["SelectionSummaryText"] = $SelectionSummaryText
     $ui["SelectionEmptyText"] = $SelectionEmptyText
@@ -3544,7 +3555,7 @@ function Show-WinGetInstallerGUI {
     $ui["NavBrandMark"] = $NavBrandMark
     $ui["NavBrandTitle"] = $NavBrandTitle
     $ui["NavBrandVersion"] = $NavBrandVersion
-    $ui["NavButtons"] = @($NavExploreBtn, $NavInstalledBtn, $NavUpdatesBtn, $NavProfilesBtn, $NavPolicyBtn, $NavDiagnosticsBtn, $NavSettingsBtn, $NavAboutBtn)
+    $ui["NavButtons"] = @($NavExploreBtn, $NavLibraryBtn, $NavInstalledBtn, $NavUpdatesBtn, $NavProfilesBtn, $NavPolicyBtn, $NavDiagnosticsBtn, $NavSettingsBtn, $NavAboutBtn)
     $ui["UtilityPageHost"] = $UtilityPageHost
     $ui["UtilityPageContent"] = $UtilityPageContent
     $ui["PageViews"] = @{}
@@ -3685,10 +3696,16 @@ function Show-WinGetInstallerGUI {
                 $ui["EmptyStateTitle"].Text = if ($emptyQuery) { "No installed apps match '$emptyQuery'" } else { "No installed apps to show" }
                 $ui["EmptyStateBody"].Text = "Try another search, or go back to the full catalog to browse everything Wingetter can install."
                 $ui["EmptyStateResetModeBtn"].Visibility = [System.Windows.Visibility]::Visible
+                $ui["EmptyStateLibraryBtn"].Visibility = [System.Windows.Visibility]::Collapsed
             } else {
                 $ui["EmptyStateTitle"].Text = if ($emptyQuery) { "Nothing matches '$emptyQuery'" } else { "No apps to show" }
-                $ui["EmptyStateBody"].Text = "Try fewer letters, or search by package ID, category or source."
+                $ui["EmptyStateBody"].Text = if ($emptyQuery) {
+                    "The catalog is a hand-picked list. The Library has every package in WinGet, so it may have this one."
+                } else {
+                    "Try fewer letters, or search by package ID, category or source."
+                }
                 $ui["EmptyStateResetModeBtn"].Visibility = [System.Windows.Visibility]::Collapsed
+                $ui["EmptyStateLibraryBtn"].Visibility = if ($emptyQuery) { [System.Windows.Visibility]::Visible } else { [System.Windows.Visibility]::Collapsed }
             }
         }
     }
@@ -3751,12 +3768,24 @@ function Show-WinGetInstallerGUI {
         $SelectionEmptyText.Visibility = if ($count -eq 0) { [System.Windows.Visibility]::Visible } else { [System.Windows.Visibility]::Collapsed }
         $SelectionPreviewPanel.Children.Clear()
         if ($count -gt 0) {
-            $shown = 0
+            # Up to four ticked apps, catalog apps first in catalog order, then
+            # packages ticked on the Library page in the order they were ticked.
+            $previewApps = New-Object System.Collections.Generic.List[object]
             foreach ($category in $Script:SoftwareDatabase.Keys) {
-                foreach ($app in $Script:SoftwareDatabase[$category]) {
+                foreach ($catalogApp in $Script:SoftwareDatabase[$category]) {
+                    if ($previewApps.Count -ge 4) { break }
+                    $catalogCheckbox = $ui["AllCheckboxes"][[string]$catalogApp.WingetId]
+                    if ($null -ne $catalogCheckbox -and $catalogCheckbox.IsChecked -eq $true) { $previewApps.Add($catalogApp) }
+                }
+                if ($previewApps.Count -ge 4) { break }
+            }
+            foreach ($libraryCheckbox in @($ui["LibraryCheckboxes"].Values)) {
+                if ($previewApps.Count -ge 4) { break }
+                if ($libraryCheckbox.IsChecked -eq $true) { $previewApps.Add($libraryCheckbox.Tag) }
+            }
+            $shown = 0
+            foreach ($app in $previewApps) {
                     $packageId = [string]$app.WingetId
-                    if (!$ui["AllCheckboxes"].ContainsKey($packageId) -or $ui["AllCheckboxes"][$packageId].IsChecked -ne $true) { continue }
-                    if ($shown -ge 4) { continue }
 
                     $row = New-Object System.Windows.Controls.Border
                     $row.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString($theme["AppHoverBg"])
@@ -3816,7 +3845,6 @@ function Show-WinGetInstallerGUI {
                     $row.Child = $grid
                     [void]$SelectionPreviewPanel.Children.Add($row)
                     $shown++
-                }
             }
             if ($count -gt $shown) {
                 $more = New-Object System.Windows.Controls.TextBlock
@@ -3830,6 +3858,8 @@ function Show-WinGetInstallerGUI {
             $ui["PageControls"]["QueueCount"].Text = "$count selected"
             $ui["PageControls"]["QueueRunBtn"].IsEnabled = ($count -gt 0 -and -not [bool]$ui["PackageOperationRunning"])
         }
+        # A tick made anywhere else shows on the Library page while it's open.
+        if ([string]$ui["ActivePage"] -eq "Library" -and $null -ne $ui["SyncLibraryTicks"]) { & $ui["SyncLibraryTicks"] }
     }
 
     # ========================================================
@@ -5263,6 +5293,11 @@ function Show-WinGetInstallerGUI {
             $entries = ConvertTo-WingetterGroupPackageEntries -PackageEntries @($Packages) -AllowCustomInstallOptions
             foreach ($entry in @($entries)) {
                 $id = [string]$entry.PackageIdentifier
+                # A package outside the catalog is ticked through the Library
+                # when the WinGet library has it, instead of being dropped.
+                if (-not $ui["AllCheckboxes"].ContainsKey($id) -and $null -ne $ui["AddLibraryPackage"]) {
+                    $null = & $ui["AddLibraryPackage"] $id
+                }
                 if ($ui["AllCheckboxes"].ContainsKey($id)) {
                     $ui["AllCheckboxes"][$id].IsChecked = $true
                     if ($entry.PSObject.Properties["InstallOptions"] -and !(Test-WingetterInstallOptionsEmpty -InstallOptions $entry.InstallOptions)) {
@@ -6053,6 +6088,8 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
         foreach ($cb in @($ui["AllCheckboxes"].Values)) {
             try { $cb.IsEnabled = -not $pkgRunning } catch {}
         }
+        # The Library's ticks lock with the catalog's while a run is going.
+        if ($null -ne $ui["LibraryList"]) { $ui["LibraryList"].IsEnabled = -not $pkgRunning }
         $CancelBtn.IsEnabled = $anyRunning
         $CancelBtn.Visibility = if ($anyRunning) { [System.Windows.Visibility]::Visible } else { [System.Windows.Visibility]::Collapsed }
         if (-not $pkgRunning) { $SkipPackageBtn.Visibility = [System.Windows.Visibility]::Collapsed }
@@ -7234,6 +7271,422 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
     [void]$aboutContent.Children.Add($aboutTrust.Card)
     [void]$aboutPage.Body.Children.Add($aboutContent)
     & $RegisterPage "About" $aboutPage
+
+    # ========================================================
+    # LIBRARY PAGE: every package in the WinGet community source
+    # ========================================================
+    # The catalog is a hand-picked list. The Library lists every package in
+    # WinGet's community source (catalog\winget-library.tsv). It loads in the
+    # background the first time the page opens, filters through a DataView so
+    # no PowerShell runs per row, and draws only the rows on screen. Ticking a
+    # package outside the catalog gives it an off-screen checkbox in
+    # AllCheckboxes, so the plan, export, group and command paths all see it.
+    $libraryPage = & $NewPageShell "Library" "Every package in the WinGet community source. Anything you tick joins the same review queue as the catalog."
+    [void]$libraryPage.Root.Children.Remove($libraryPage.Body.Parent)
+    $libraryTintTriggers = New-Object System.Text.StringBuilder
+    $libraryTints = @("#b03a2e", "#a04000", "#1f618d", "#7d3c98", "#1e8449", "#117a65", "#2c3e50", "#6c3483")
+    for ($tintIndex = 0; $tintIndex -lt $libraryTints.Count; $tintIndex++) {
+        [void]$libraryTintTriggers.Append("<DataTrigger Binding=`"{Binding Tint}`" Value=`"$tintIndex`"><Setter Property=`"Background`" Value=`"$($libraryTints[$tintIndex])`"/></DataTrigger>")
+    }
+    $libraryXaml = @"
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Margin="0,16,0,14">
+    <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Border Background="{DynamicResource SurfaceRaisedBg}" BorderBrush="{DynamicResource SurfaceBorder}" BorderThickness="1" CornerRadius="10" Padding="12,0" Height="40">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource SecondaryText}" VerticalAlignment="Center" Margin="0,0,8,0" IsHitTestVisible="False"/>
+                <TextBlock x:Name="LibrarySearchHint" Grid.Column="1" Text="Search by name, package ID, publisher or tag" Foreground="{DynamicResource SecondaryText}" FontSize="12.5" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                <TextBox x:Name="LibrarySearchBox" Grid.Column="1" Background="Transparent" BorderThickness="0" FontSize="12.5" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center" Padding="0,7" AutomationProperties.Name="Search the WinGet library"/>
+            </Grid>
+        </Border>
+        <ComboBox x:Name="LibraryCategoryCombo" Grid.Column="1" Width="230" Margin="12,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="Filter the library by category"/>
+        <CheckBox x:Name="LibraryTickedOnly" Grid.Column="2" Content="Ticked only" Margin="16,0,4,0" VerticalAlignment="Center" AutomationProperties.Name="Show only the library packages you've ticked"/>
+    </Grid>
+    <TextBlock x:Name="LibraryStatusText" Grid.Row="1" Margin="2,10,0,8" FontSize="11.5" Foreground="{DynamicResource SecondaryText}" TextWrapping="Wrap" Text="Loading the WinGet library..."/>
+    <Border Grid.Row="2" BorderBrush="{DynamicResource SurfaceBorder}" BorderThickness="1" CornerRadius="10" Background="{DynamicResource SurfaceRaisedBg}" Padding="4">
+        <ListBox x:Name="LibraryList" Background="Transparent" BorderThickness="0" SelectionMode="Single"
+                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
+                 AutomationProperties.Name="WinGet library packages. Space or Enter ticks the package.">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Padding" Value="8,0"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusRing}"/>
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+                    <Setter Property="AutomationProperties.HelpText" Value="{Binding Id}"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="RowBorder" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource AppRowHoverBg}"/></Trigger>
+                                    <DataTrigger Binding="{Binding Selected}" Value="True"><Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource AppRowSelectedBg}"/></DataTrigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid Height="46">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="30"/>
+                            <ColumnDefinition Width="38"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="170"/>
+                        </Grid.ColumnDefinitions>
+                        <CheckBox VerticalAlignment="Center" Focusable="False" IsChecked="{Binding Selected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Name, StringFormat='Select {0}'}"/>
+                        <Border Grid.Column="1" Width="28" Height="28" CornerRadius="6" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="$($libraryTints[0])"/>
+                                    <Style.Triggers>
+                                        $libraryTintTriggers
+                                        <DataTrigger Binding="{Binding HasIcon}" Value="True"><Setter Property="Background" Value="{DynamicResource SurfaceBg}"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <TextBlock Text="{Binding Initial}" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasIcon}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Image Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Image.Style>
+                                        <Style TargetType="Image">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasIcon}" Value="True"><Setter Property="Source" Value="{Binding Icon}"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Image.Style>
+                                </Image>
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="2,0,14,0">
+                            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryText}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{DynamicResource SecondaryText}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,0,14,0">
+                            <TextBlock Text="{Binding Publisher}" FontSize="11" Foreground="{DynamicResource PrimaryText}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Id}" FontSize="10.5" Foreground="{DynamicResource SecondaryText}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="4" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{DynamicResource SecondaryText}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="In the catalog" FontSize="10.5" Foreground="{DynamicResource AccentText}" Margin="0,2,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Curated}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Border>
+</Grid>
+"@
+    $libraryBody = [System.Windows.Markup.XamlReader]::Parse($libraryXaml)
+    [System.Windows.Controls.Grid]::SetRow($libraryBody, 1)
+    [void]$libraryPage.Root.Children.Add($libraryBody)
+    & $RegisterPage "Library" $libraryPage
+    $LibrarySearchBox = $libraryBody.FindName("LibrarySearchBox")
+    $LibrarySearchHint = $libraryBody.FindName("LibrarySearchHint")
+    $LibraryCategoryCombo = $libraryBody.FindName("LibraryCategoryCombo")
+    $LibraryTickedOnly = $libraryBody.FindName("LibraryTickedOnly")
+    $LibraryStatusText = $libraryBody.FindName("LibraryStatusText")
+    $LibraryList = $libraryBody.FindName("LibraryList")
+    $ui["LibraryList"] = $LibraryList
+    $ui["LibraryState"] = "NotLoaded"
+
+    $UpdateLibraryStatus = {
+        $libraryTable = $ui["LibraryTable"]
+        $libraryView = $ui["LibraryView"]
+        if ($null -eq $libraryTable -or $null -eq $libraryView) { return }
+        $libraryQuery = ([string]$LibrarySearchBox.Text).Trim()
+        $libraryCategoryItem = $LibraryCategoryCombo.SelectedItem
+        $libraryCategory = if ($null -ne $libraryCategoryItem) { [string]$libraryCategoryItem.Tag } else { "" }
+        $tickedCount = @($libraryTable.Select("Selected = true")).Count
+        $statusLine = if (-not $libraryQuery -and -not $libraryCategory -and $LibraryTickedOnly.IsChecked -ne $true) {
+            $indexNote = if ($ui["LibraryIndexDate"]) { ", indexed $($ui["LibraryIndexDate"])" } else { "" }
+            "$('{0:N0}' -f $libraryTable.Rows.Count) packages from the WinGet community source$indexNote."
+        } elseif ($libraryView.Count -eq 0) {
+            if ($libraryQuery) { "Nothing in the library matches '$libraryQuery'. Try fewer letters, or All categories." } else { "No package fits these filters." }
+        } else {
+            "$('{0:N0}' -f $libraryView.Count) of $('{0:N0}' -f $libraryTable.Rows.Count) packages match."
+        }
+        if ($tickedCount -eq 1) { $statusLine += " 1 is ticked." } elseif ($tickedCount -gt 1) { $statusLine += " $tickedCount are ticked." }
+        $LibraryStatusText.Text = $statusLine
+    }
+    $ApplyLibraryFilter = {
+        $ui["LibrarySearchTimer"].Stop()
+        $libraryTable = $ui["LibraryTable"]
+        if ($null -eq $libraryTable) { return }
+        $libraryCategoryItem = $LibraryCategoryCombo.SelectedItem
+        $libraryCategory = if ($null -ne $libraryCategoryItem) { [string]$libraryCategoryItem.Tag } else { "" }
+        $libraryQueryView = Get-WingetterLibraryView -Query ([string]$LibrarySearchBox.Text) -Category $libraryCategory -SelectedOnly:($LibraryTickedOnly.IsChecked -eq $true)
+        try {
+            $libraryTable.Columns["Rank"].Expression = $libraryQueryView.Rank
+            $libraryView = [System.Data.DataView]::new($libraryTable, $libraryQueryView.Filter, "Rank ASC, NameKey ASC", [System.Data.DataViewRowState]::CurrentRows)
+        } catch {
+            $LibraryStatusText.Text = "That search couldn't run: $($_.Exception.Message)"
+            return
+        }
+        $previousLibraryView = $ui["LibraryView"]
+        $ui["LibraryView"] = $libraryView
+        $LibraryList.ItemsSource = $libraryView
+        if ($null -ne $previousLibraryView) { $previousLibraryView.Dispose() }
+        if ($LibraryList.Items.Count -gt 0) { $LibraryList.ScrollIntoView($LibraryList.Items[0]) }
+        & $UpdateLibraryStatus
+    }
+    # Sets one library row's tick without echoing the change back.
+    $SyncLibraryRow = {
+        param([string]$PackageId, [bool]$IsTicked)
+        $libraryTable = $ui["LibraryTable"]
+        if ($null -eq $libraryTable) { return }
+        $libraryRow = $libraryTable.Rows.Find($PackageId.ToLowerInvariant())
+        if ($null -eq $libraryRow -or [bool]$libraryRow["Selected"] -eq $IsTicked) { return }
+        $ui["LibrarySyncing"] = $true
+        try { $libraryRow["Selected"] = $IsTicked } finally { $ui["LibrarySyncing"] = $false }
+    }
+    # Makes the library's ticks match the real selection: Explore, groups,
+    # profiles, Clear selection and the selection panel all change it.
+    $SyncLibraryTicks = {
+        $libraryTable = $ui["LibraryTable"]
+        if ($null -eq $libraryTable) { return }
+        foreach ($tickedRow in @($libraryTable.Select("Selected = true"))) {
+            $tickedCheckbox = $ui["AllCheckboxes"][[string]$tickedRow["Id"]]
+            if ($null -eq $tickedCheckbox -or $tickedCheckbox.IsChecked -ne $true) { & $SyncLibraryRow ([string]$tickedRow["Id"]) $false }
+        }
+        foreach ($selectionCheckbox in @($ui["AllCheckboxes"].Values)) {
+            if ($selectionCheckbox.IsChecked -eq $true) { & $SyncLibraryRow ([string]$selectionCheckbox.Tag.WingetId) $true }
+        }
+        & $UpdateLibraryStatus
+    }
+    $ui["SyncLibraryTicks"] = $SyncLibraryTicks
+    # The off-screen checkbox that carries a ticked package from outside the
+    # catalog through every selection path.
+    $NewLibraryCheckbox = {
+        param([System.Data.DataRow]$PackageRow)
+        $libraryApp = @{
+            Name       = [string]$PackageRow["Name"]
+            WingetId   = [string]$PackageRow["Id"]
+            Icon       = ""
+            IconDomain = [string]$PackageRow["Domain"]
+        }
+        $libraryCheckbox = New-Object System.Windows.Controls.CheckBox
+        $libraryCheckbox.Tag = $libraryApp
+        $libraryCheckbox.Uid = "LibraryCheck"
+        [System.Windows.Automation.AutomationProperties]::SetName($libraryCheckbox, "Select $($libraryApp.Name)")
+        $libraryCheckbox.AddHandler([System.Windows.Controls.Primitives.ToggleButton]::CheckedEvent, $ui["LibraryCheckHandler"])
+        $libraryCheckbox.AddHandler([System.Windows.Controls.Primitives.ToggleButton]::UncheckedEvent, $ui["LibraryCheckHandler"])
+        $ui["AllCheckboxes"][$libraryApp.WingetId] = $libraryCheckbox
+        $ui["LibraryCheckboxes"][$libraryApp.WingetId] = $libraryCheckbox
+        return $libraryCheckbox
+    }
+    # A tick on a library row ticks the catalog app's own checkbox, or the
+    # package's off-screen one.
+    $ApplyLibraryTick = {
+        param([System.Data.DataRow]$TickedRow)
+        $isTicked = [bool]$TickedRow["Selected"]
+        $tickCheckbox = $ui["AllCheckboxes"][[string]$TickedRow["Id"]]
+        if ($null -eq $tickCheckbox) {
+            if (-not $isTicked) { return }
+            $tickCheckbox = & $NewLibraryCheckbox $TickedRow
+        }
+        if (($tickCheckbox.IsChecked -eq $true) -ne $isTicked) { $tickCheckbox.IsChecked = $isTicked }
+        # The table finishes this change after the handler returns, so the
+        # ticked count is read once it has.
+        [void]$Window.Dispatcher.BeginInvoke($ui["LibraryStatusAction"], [System.Windows.Threading.DispatcherPriority]::Background)
+    }
+    $FinishLibraryLoad = {
+        param([object]$LoadResult, [string]$LoadError = "")
+        if ($null -eq $LoadResult -or $null -eq $LoadResult.Table) {
+            $ui["LibraryState"] = "Failed"
+            $failureNote = if ($LoadError) { " ($LoadError)" } else { "" }
+            $LibraryStatusText.Text = "The WinGet library couldn't be loaded$failureNote. The catalog on Explore still works."
+            return
+        }
+        $ui["LibraryTable"] = $LoadResult.Table
+        $ui["LibraryIndexDate"] = [string]$LoadResult.IndexDate
+        $ui["LibraryState"] = "Ready"
+        $LoadResult.Table.add_ColumnChanged($ui["LibraryColumnHandler"])
+        $ui["LibraryFilling"] = $true
+        try {
+            $LibraryCategoryCombo.Items.Clear()
+            $allCategoriesItem = New-Object System.Windows.Controls.ComboBoxItem
+            $allCategoriesItem.Content = "All categories ($('{0:N0}' -f $LoadResult.Table.Rows.Count))"
+            $allCategoriesItem.Tag = ""
+            [void]$LibraryCategoryCombo.Items.Add($allCategoriesItem)
+            foreach ($libraryCategoryName in @($LoadResult.CategoryCounts.Keys | Sort-Object @{ Expression = { $_ -eq "Other" } }, @{ Expression = { $_ } })) {
+                $libraryCategoryItem = New-Object System.Windows.Controls.ComboBoxItem
+                $libraryCategoryItem.Content = "$libraryCategoryName ($('{0:N0}' -f [int]$LoadResult.CategoryCounts[$libraryCategoryName]))"
+                $libraryCategoryItem.Tag = [string]$libraryCategoryName
+                [void]$LibraryCategoryCombo.Items.Add($libraryCategoryItem)
+            }
+            $LibraryCategoryCombo.SelectedIndex = 0
+        } finally {
+            $ui["LibraryFilling"] = $false
+        }
+        & $SyncLibraryTicks
+        & $ApplyLibraryFilter
+    }
+    # Hands the background load's table to the page, waiting for it first if
+    # it's still running.
+    $CompleteLibraryLoad = {
+        $libraryLoad = $ui["LibraryLoad"]
+        if ($null -eq $libraryLoad) { return }
+        $ui["LibraryLoad"] = $null
+        $ui["LibraryLoadTimer"].Stop()
+        $loadResult = $null
+        $loadError = ""
+        try {
+            $loadOutput = $libraryLoad.PS.EndInvoke($libraryLoad.Handle)
+            if ($loadOutput.Count -gt 0) { $loadResult = $loadOutput[$loadOutput.Count - 1] }
+            if ($null -eq $loadResult -and $libraryLoad.PS.Streams.Error.Count -gt 0) { $loadError = [string]$libraryLoad.PS.Streams.Error[0] }
+        } catch {
+            $loadError = $_.Exception.Message
+        } finally {
+            $libraryLoad.PS.Dispose()
+            $libraryLoad.Runspace.Dispose()
+        }
+        & $FinishLibraryLoad $loadResult $loadError
+    }
+    $StartLibraryLoad = {
+        if ([string]$ui["LibraryState"] -ne "NotLoaded") { return }
+        $ui["LibraryState"] = "Loading"
+        $LibraryStatusText.Text = "Loading the WinGet library..."
+        $libraryText = ""
+        try { $libraryText = Get-WingetterLibraryText } catch { $libraryText = "" }
+        if ([string]::IsNullOrWhiteSpace($libraryText)) {
+            & $FinishLibraryLoad $null "the library file is missing"
+            return
+        }
+        $libraryRunspace = [runspacefactory]::CreateRunspace()
+        $libraryRunspace.Open()
+        $libraryPs = [PowerShell]::Create()
+        $libraryPs.Runspace = $libraryRunspace
+        $catalogIds = @{}
+        foreach ($catalogCategory in $Script:SoftwareDatabase.Keys) {
+            foreach ($catalogApp in $Script:SoftwareDatabase[$catalogCategory]) { $catalogIds[[string]$catalogApp.WingetId] = $true }
+        }
+        [void]$libraryPs.AddScript({
+            param($functionText, $text, $icons, $curatedIds)
+            Set-Item -Path "function:ConvertFrom-WingetterLibraryText" -Value ([scriptblock]::Create($functionText))
+            ConvertFrom-WingetterLibraryText -Text $text -Icons $icons -CuratedIds $curatedIds
+        })
+        [void]$libraryPs.AddArgument(${function:ConvertFrom-WingetterLibraryText}.ToString())
+        [void]$libraryPs.AddArgument($libraryText)
+        [void]$libraryPs.AddArgument($ui["IconBitmaps"])
+        [void]$libraryPs.AddArgument($catalogIds)
+        $ui["LibraryLoad"] = @{ PS = $libraryPs; Runspace = $libraryRunspace; Handle = $libraryPs.BeginInvoke() }
+        $ui["LibraryLoadTimer"].Start()
+    }
+    # Loads the library now if it isn't loaded yet. Returns whether it's ready.
+    $EnsureLibraryLoaded = {
+        & $StartLibraryLoad
+        if ($null -ne $ui["LibraryLoad"]) { & $CompleteLibraryLoad }
+        return ($null -ne $ui["LibraryTable"])
+    }
+    # Ticks a package outside the catalog by its ID, for imported groups and
+    # profiles. Returns its checkbox, or $null when the library doesn't have it.
+    $ui["AddLibraryPackage"] = {
+        param([string]$PackageId)
+        if ([string]::IsNullOrWhiteSpace($PackageId) -or -not (& $EnsureLibraryLoaded)) { return $null }
+        $libraryRow = $ui["LibraryTable"].Rows.Find($PackageId.ToLowerInvariant())
+        if ($null -eq $libraryRow) { return $null }
+        $existingCheckbox = $ui["AllCheckboxes"][[string]$libraryRow["Id"]]
+        if ($null -ne $existingCheckbox) { return $existingCheckbox }
+        return (& $NewLibraryCheckbox $libraryRow)
+    }
+
+    $ui["LibraryStatusAction"] = [System.Action]({ & $UpdateLibraryStatus }.GetNewClosure())
+    $ui["LibraryCheckHandler"] = [System.Windows.RoutedEventHandler]({
+        $changedCheckbox = $args[0]
+        & $SyncLibraryRow ([string]$changedCheckbox.Tag.WingetId) ($changedCheckbox.IsChecked -eq $true)
+        & $UpdateSelectedCount
+    }.GetNewClosure())
+    $ui["LibraryColumnHandler"] = [System.Data.DataColumnChangeEventHandler]({
+        $columnArgs = $args[1]
+        if ([string]$columnArgs.Column.ColumnName -ne "Selected" -or [bool]$ui["LibrarySyncing"]) { return }
+        & $ApplyLibraryTick $columnArgs.Row
+    }.GetNewClosure())
+    $libraryLoadTimer = New-Object System.Windows.Threading.DispatcherTimer
+    $libraryLoadTimer.Interval = [TimeSpan]::FromMilliseconds(120)
+    $ui["LibraryLoadTimer"] = $libraryLoadTimer
+    $libraryLoadTimer.Add_Tick({
+        $pendingLoad = $ui["LibraryLoad"]
+        if ($null -eq $pendingLoad) { $ui["LibraryLoadTimer"].Stop(); return }
+        if ($pendingLoad.Handle.IsCompleted) { & $CompleteLibraryLoad }
+    }.GetNewClosure())
+    # Typing waits for a short pause, like the Explore search; text set by code
+    # filters right away.
+    $librarySearchTimer = New-Object System.Windows.Threading.DispatcherTimer
+    $librarySearchTimer.Interval = [TimeSpan]::FromMilliseconds(200)
+    $ui["LibrarySearchTimer"] = $librarySearchTimer
+    $librarySearchTimer.Add_Tick({ & $ApplyLibraryFilter }.GetNewClosure())
+    $LibrarySearchBox.Add_TextChanged({
+        $LibrarySearchHint.Visibility = if ([string]::IsNullOrEmpty($LibrarySearchBox.Text)) { [System.Windows.Visibility]::Visible } else { [System.Windows.Visibility]::Collapsed }
+        if ($LibrarySearchBox.IsKeyboardFocused) {
+            $ui["LibrarySearchTimer"].Stop()
+            $ui["LibrarySearchTimer"].Start()
+        } else {
+            & $ApplyLibraryFilter
+        }
+    }.GetNewClosure())
+    $LibraryCategoryCombo.Add_SelectionChanged({ if (-not [bool]$ui["LibraryFilling"]) { & $ApplyLibraryFilter } }.GetNewClosure())
+    $LibraryTickedOnly.Add_Click({ & $ApplyLibraryFilter }.GetNewClosure())
+    # Space or Enter ticks the row with keyboard focus; a click anywhere on a
+    # row ticks it. The row's own checkbox handles clicks on itself.
+    $LibraryList.Add_PreviewKeyDown({
+        param($source, $keyArgs)
+        [void]$source
+        if ($keyArgs.Key -ne [System.Windows.Input.Key]::Space -and $keyArgs.Key -ne [System.Windows.Input.Key]::Enter) { return }
+        $focusedRow = [System.Windows.Input.Keyboard]::FocusedElement
+        if ($focusedRow -is [System.Windows.Controls.ListBoxItem] -and $focusedRow.DataContext -is [System.Data.DataRowView]) {
+            $focusedRow.DataContext.Row["Selected"] = -not [bool]$focusedRow.DataContext.Row["Selected"]
+            $keyArgs.Handled = $true
+        }
+    }.GetNewClosure())
+    $LibraryList.Add_MouseLeftButtonUp({
+        param($source, $mouseArgs)
+        [void]$source
+        $hitElement = $mouseArgs.OriginalSource -as [System.Windows.DependencyObject]
+        while ($null -ne $hitElement -and $hitElement -isnot [System.Windows.Controls.ListBoxItem]) {
+            if ($hitElement -is [System.Windows.Controls.Primitives.ButtonBase] -or $hitElement -is [System.Windows.Controls.Primitives.ScrollBar]) { return }
+            $hitElement = if ($hitElement -is [System.Windows.Media.Visual]) { [System.Windows.Media.VisualTreeHelper]::GetParent($hitElement) } else { [System.Windows.LogicalTreeHelper]::GetParent($hitElement) }
+        }
+        if ($null -ne $hitElement -and $hitElement.DataContext -is [System.Data.DataRowView]) {
+            $hitElement.DataContext.Row["Selected"] = -not [bool]$hitElement.DataContext.Row["Selected"]
+        }
+    }.GetNewClosure())
     $InvokeWorkspaceButton = {
         param([object]$Button)
         if ($Button) {
@@ -7381,8 +7834,10 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
         & $RefreshWorkspacePages
         & $UpdateNavState
         & $UpdateSelectedCount
+        if ($Name -eq "Library") { & $StartLibraryLoad }
     }
     $NavExploreBtn.Tag = "Explore"
+    $NavLibraryBtn.Tag = "Library"
     $NavInstalledBtn.Tag = "Installed"
     $NavUpdatesBtn.Tag = "Updates"
     $NavProfilesBtn.Tag = "Profiles"
@@ -7392,6 +7847,7 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
     $NavAboutBtn.Tag = "About"
     foreach ($navEntry in @(
         @{ Button = $NavExploreBtn; Page = "Explore" },
+        @{ Button = $NavLibraryBtn; Page = "Library" },
         @{ Button = $NavInstalledBtn; Page = "Installed" },
         @{ Button = $NavUpdatesBtn; Page = "Updates" },
         @{ Button = $NavProfilesBtn; Page = "Profiles" },
@@ -7403,6 +7859,14 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
         $navPage = [string]$navEntry.Page
         $navEntry.Button.Add_Click({ & $ShowWorkspacePage $navPage }.GetNewClosure())
     }
+    # "Search all of WinGet" on an empty Explore search carries the search over.
+    $EmptyStateLibraryBtn.Add_Click({
+        $carriedQuery = ([string]$SearchBox.Text).Trim()
+        & $ShowWorkspacePage "Library"
+        $LibrarySearchBox.Text = $carriedQuery
+        [void]$LibrarySearchBox.Focus()
+        $LibrarySearchBox.CaretIndex = $LibrarySearchBox.Text.Length
+    }.GetNewClosure())
 
     $profilesGalleryBtn.Add_Click({ & $InvokeWorkspaceButton $GalleryBtn }.GetNewClosure())
     $profilesImportBtn.Add_Click({ & $InvokeWorkspaceButton $ImportBtn }.GetNewClosure())
@@ -7555,7 +8019,7 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
             }
         }.GetNewClosure(), [System.Windows.Threading.DispatcherPriority]::ApplicationIdle)
     }
-    foreach ($pageName in @("Profiles", "Installed", "Updates", "Policy", "Diagnostics", "Settings", "About")) {
+    foreach ($pageName in @("Library", "Profiles", "Installed", "Updates", "Policy", "Diagnostics", "Settings", "About")) {
         $page = $ui["PageControls"][$pageName]
         $page.QueueRunBtn.Add_Click({
             if ($InstallBtn.IsEnabled) {
@@ -8171,6 +8635,73 @@ $(Get-WingetterDialogResourceXaml -IsDark ([bool]$ui["IsDark"]))
         }
         Test-WingetterUiSmokeBounds -Ui $ui -Window $Window -Name "EmptyStateBorder" -Element $EmptyStateBorder
         Save-WingetterUiSmokeScreenshot -Ui $ui -Window $Window -Name "03-empty-state.png" -Element $Window
+
+        # The Library: an empty catalog search offers it and carries the search
+        # over, a package outside the catalog can be found and ticked, and the
+        # tick reaches the shared selection.
+        if ($EmptyStateLibraryBtn.Visibility -ne [System.Windows.Visibility]::Visible) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "An empty catalog search didn't offer to search the Library."
+        }
+        Invoke-WingetterUiSmokeButtonClick -Ui $ui -Button $EmptyStateLibraryBtn
+        if ([string]$ui["ActivePage"] -ne "Library" -or [string]$LibrarySearchBox.Text -ne ([string]$SearchBox.Text).Trim()) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "Search all of WinGet didn't open the Library with the search carried over."
+        }
+        if (-not (& $EnsureLibraryLoaded)) {
+            Add-WingetterUiSmokeFailure -Ui $ui -Message "The WinGet library didn't load: $($LibraryStatusText.Text)"
+        } else {
+            if ($ui["LibraryTable"].Rows.Count -lt 15000) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "The WinGet library has $($ui["LibraryTable"].Rows.Count) packages; expected 15,000 or more."
+            }
+            # The box has focus from the carry-over, so typing waits for the
+            # debounce; run the pending filter now.
+            $LibrarySearchBox.Text = "wget"
+            & $ApplyLibraryFilter
+            $smokeLibraryRow = $null
+            for ($smokeRowIndex = 0; $smokeRowIndex -lt [math]::Min(10, $ui["LibraryView"].Count); $smokeRowIndex++) {
+                if ([string]$ui["LibraryView"][$smokeRowIndex]["Id"] -eq "GNU.Wget2") { $smokeLibraryRow = $ui["LibraryView"][$smokeRowIndex].Row }
+            }
+            if ($ui["LibraryView"].Count -eq 0 -or [string]$ui["LibraryView"][0]["Id"] -ne "JernejSimoncic.Wget") {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "A Library search for wget didn't put the catalog's Wget (JernejSimoncic.Wget) first."
+            }
+            if ($null -eq $smokeLibraryRow) {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "A Library search for wget didn't list GNU.Wget2 near the top."
+            } else {
+                $smokeCountBefore = [int]$SelectedCount.Text
+                $smokeLibraryRow["Selected"] = $true
+                [void]$Window.Dispatcher.Invoke([System.Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+                $Window.UpdateLayout()
+                if ([int]$SelectedCount.Text -ne $smokeCountBefore + 1 -or @(& $GetSelectedIds) -notcontains "GNU.Wget2") {
+                    Add-WingetterUiSmokeFailure -Ui $ui -Message "Ticking GNU.Wget2 in the Library didn't add it to the selection."
+                }
+                # The screenshot: a search with catalog icons and letter tiles,
+                # one more package outside the catalog ticked.
+                $LibrarySearchBox.Text = "obs"
+                & $ApplyLibraryFilter
+                $smokeSecondRow = $null
+                for ($smokeRowIndex = 0; $smokeRowIndex -lt [math]::Min(10, $ui["LibraryView"].Count); $smokeRowIndex++) {
+                    if ($null -eq $smokeSecondRow -and -not [bool]$ui["LibraryView"][$smokeRowIndex]["Curated"]) { $smokeSecondRow = $ui["LibraryView"][$smokeRowIndex].Row }
+                }
+                if ($null -ne $smokeSecondRow) { $smokeSecondRow["Selected"] = $true }
+                [void]$Window.Dispatcher.Invoke([System.Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+                $Window.UpdateLayout()
+                Save-WingetterUiSmokeScreenshot -Ui $ui -Window $Window -Name "31-library.png" -Element $Window
+                if ($null -ne $smokeSecondRow) { $smokeSecondRow["Selected"] = $false }
+                $smokeLibraryRow["Selected"] = $false
+                if ([int]$SelectedCount.Text -ne $smokeCountBefore) {
+                    Add-WingetterUiSmokeFailure -Ui $ui -Message "Unticking the Library packages left them in the selection."
+                }
+            }
+            $LibrarySearchBox.Text = ""
+            # An imported list keeps a package that's only in the library.
+            $smokeImported = & $ApplyPackageList @("GNU.Wget2", "VideoLAN.VLC")
+            if ([int]$smokeImported -ne 2 -or @(& $GetSelectedIds) -notcontains "GNU.Wget2") {
+                Add-WingetterUiSmokeFailure -Ui $ui -Message "Importing a list with GNU.Wget2 dropped the package that's only in the library."
+            }
+            $null = & $ApplyPackageList @()
+        }
+        Invoke-WingetterUiSmokeButtonClick -Ui $ui -Button $NavExploreBtn
+        [void]$Window.Dispatcher.Invoke([System.Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+        $Window.UpdateLayout()
 
         $ui["SmokeGalleryOpened"] = $false
         $ui["SmokeGalleryAttempts"] = 0

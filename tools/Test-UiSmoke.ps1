@@ -179,7 +179,8 @@ if ($failures.Count -eq 0) {
                 "27-light-about-page.png",
                 "28-contrast-main.png",
                 "29-text-size.png",
-                "30-focus-ring.png"
+                "30-focus-ring.png",
+                "31-library.png"
             )) {
                 $expectedPath = Join-Path $OutputPath $requiredName
                 if ($screenshots -notcontains $expectedPath) {

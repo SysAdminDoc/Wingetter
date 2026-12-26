@@ -94,6 +94,19 @@ $iconPackPath = Join-Path $repoRoot "catalog\icons.zip"
 if (!(Test-Path -LiteralPath $iconPackPath)) { throw "Missing icon pack at $iconPackPath. Build it with tools\Build-IconPack.ps1." }
 $iconPackBase64 = [Convert]::ToBase64String([System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $iconPackPath).Path))
 
+# And the WinGet library for the Library page, gzip-compressed (3.5 MB of text
+# becomes about 1 MB).
+Add-Type -AssemblyName System.IO.Compression
+$libraryPath = Join-Path $repoRoot "catalog\winget-library.tsv"
+if (!(Test-Path -LiteralPath $libraryPath)) { throw "Missing WinGet library at $libraryPath. Build it with tools\build_winget_library.py." }
+$libraryBytes = [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $libraryPath).Path)
+$libraryStream = [System.IO.MemoryStream]::new()
+$libraryGzip = [System.IO.Compression.GZipStream]::new($libraryStream, [System.IO.Compression.CompressionMode]::Compress)
+$libraryGzip.Write($libraryBytes, 0, $libraryBytes.Length)
+$libraryGzip.Dispose()
+$libraryBase64 = [Convert]::ToBase64String($libraryStream.ToArray())
+$libraryStream.Dispose()
+
 if ([string]::IsNullOrWhiteSpace($BundleOutput)) {
     $BundleOutput = Join-Path $repoRoot "release\Wingetter.bundled.ps1"
 }
@@ -124,6 +137,14 @@ for ($offset = 0; $offset -lt $catalogBase64.Length; $offset += 8192) {
 for ($offset = 0; $offset -lt $iconPackBase64.Length; $offset += 8192) {
     $length = [Math]::Min(8192, $iconPackBase64.Length - $offset)
     [void]$sb.AppendLine('    "' + $iconPackBase64.Substring($offset, $length) + '"')
+}
+[void]$sb.AppendLine(') -join ""')
+[void]$sb.AppendLine("")
+[void]$sb.AppendLine("# WinGet library generated from catalog\\winget-library.tsv, gzip + base64 - DO NOT EDIT")
+[void]$sb.AppendLine('$Script:WingetterEmbeddedLibraryGzipBase64 = @(')
+for ($offset = 0; $offset -lt $libraryBase64.Length; $offset += 8192) {
+    $length = [Math]::Min(8192, $libraryBase64.Length - $offset)
+    [void]$sb.AppendLine('    "' + $libraryBase64.Substring($offset, $length) + '"')
 }
 [void]$sb.AppendLine(') -join ""')
 [void]$sb.AppendLine("")

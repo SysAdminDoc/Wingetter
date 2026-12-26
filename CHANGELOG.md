@@ -11,6 +11,11 @@ All notable changes to Wingetter will be documented in this file.
 - Fixed: Screen readers such as Narrator now announce the category list on the left and the collapse button on each category card when they get keyboard focus. Before, both took focus with no name at all. Enter and Space work the same as before.
 - Fixed: 20 more apps show their real icon instead of a letter, so the bundled pack now covers 536 of the catalog's 553 publisher domains. Four of them pointed at a site that's gone or isn't the publisher's: PotPlayer now uses potplayer.tv, FileSeek fileseek.ca, PS Remote Play playstation.com, and SageThumbs cherubicsoft.com instead of a download mirror.
 - Added: `tools\Build-IconPack.ps1` asks the app's own site when Google has no icon for a domain. It reads the home page's icon links (and a github.io project page named by the WinGet ID), then `/favicon.ico`, over HTTPS only, and scales the best frame to 32 px. It decodes older .ico files itself, since Windows' decoder gets their transparency wrong, and never keeps an icon that comes out empty. This runs at build time only. The app still never contacts these sites.
+- Added: A Library page lists every package in the WinGet community source, 17,672 of them right now, next to the 710 hand-picked apps. Search by name, package ID, publisher or tag, narrow it to one category, or show only what you've ticked. Anything ticked there joins the same review queue as the catalog, and apps that are also in the catalog stay ticked in both places.
+- Added: When a catalog search finds nothing, a "Search all of WinGet" button opens the Library with the same words already typed in.
+- Fixed: Importing a package list, group or profile kept only the apps in the catalog and quietly dropped the rest. Packages the catalog doesn't have are now ticked through the Library, so a list exported from another PC comes across whole.
+- Added: The launcher downloads the Library file next to the catalog and checks its SHA256 hash before using it, and the exe carries a copy inside. When the download fails, Wingetter shows the catalog alone and says so.
+- Added: `tools\build_winget_library.py` rebuilds `catalog\winget-library.tsv` from the WinGet source index and each package's newest manifest, guessing a category and a home page domain for packages outside the catalog.
 
 ## [v6.4.0] - 2026-12-25
 

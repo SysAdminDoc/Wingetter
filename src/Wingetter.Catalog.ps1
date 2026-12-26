@@ -295,6 +295,150 @@ function Get-WingetterSearchScore {
     return [int]$entry["SearchScore"]
 }
 
+# The WinGet library is every package in the WinGet community source, built by
+# tools\build_winget_library.py into catalog\winget-library.tsv. The curated
+# catalog above stays the default list; the Library page shows the rest.
+# Wingetter.exe carries the file gzip-compressed.
+function Get-WingetterLibraryText {
+    param([string]$RootPath = (Get-WingetterRootPath))
+
+    $embedded = Get-Variable -Name WingetterEmbeddedLibraryGzipBase64 -ErrorAction SilentlyContinue
+    if ($embedded -and -not [string]::IsNullOrWhiteSpace([string]$embedded.Value)) {
+        try {
+            $compressed = New-Object System.IO.MemoryStream (, [Convert]::FromBase64String([string]$embedded.Value))
+            $gzip = New-Object System.IO.Compression.GZipStream($compressed, [System.IO.Compression.CompressionMode]::Decompress)
+            $reader = New-Object System.IO.StreamReader($gzip, [System.Text.Encoding]::UTF8)
+            try { return $reader.ReadToEnd() } finally { $reader.Dispose() }
+        } catch {
+            Write-Warning "Could not decode the packaged WinGet library: $($_.Exception.Message)."
+        }
+    }
+    if ([string]::IsNullOrWhiteSpace($RootPath)) { return "" }
+    $libraryPath = Join-Path $RootPath "catalog\winget-library.tsv"
+    if (!(Test-Path -LiteralPath $libraryPath)) { return "" }
+    return [System.IO.File]::ReadAllText($libraryPath, [System.Text.Encoding]::UTF8)
+}
+
+function ConvertFrom-WingetterLibraryText {
+    # Reads the library file into a DataTable for the Library page. The page
+    # filters it with a DataView RowFilter, which runs no PowerShell per row,
+    # so 17,000 packages search about as fast as the curated 700. Search and
+    # NameKey hold lower-case text, so filters can use a case-sensitive LIKE.
+    # Icons maps a lower-case domain to a frozen bitmap; rows with that domain
+    # get the icon, every other row a letter tile. CuratedIds, when given, says
+    # which packages are in the catalog, so an app added to the catalog after
+    # the file was built is marked too; without it the file's own column is
+    # used. Returns $null when the text has no header with the expected columns.
+    param([string]$Text, [hashtable]$Icons = @{}, [hashtable]$CuratedIds = $null)
+
+    if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
+    $table = New-Object System.Data.DataTable "WingetLibrary"
+    $table.CaseSensitive = $true
+    $table.Locale = [System.Globalization.CultureInfo]::InvariantCulture
+    foreach ($columnName in @("Id", "Name", "Publisher", "Category", "Domain", "Description", "Search", "NameKey", "IdKey", "Initial")) {
+        [void]$table.Columns.Add($columnName, [string])
+    }
+    foreach ($columnName in @("Curated", "Selected", "HasIcon")) {
+        [void]$table.Columns.Add($columnName, [bool])
+    }
+    [void]$table.Columns.Add("Tint", [int])
+    [void]$table.Columns.Add("Icon", [object])
+    $table.PrimaryKey = @($table.Columns["IdKey"])
+
+    $columnIndex = $null
+    $indexDate = ""
+    $categoryCounts = @{}
+    $table.BeginLoadData()
+    try {
+        foreach ($line in $Text.Split("`n")) {
+            if ($line.Length -eq 0) { continue }
+            if ($line[0] -eq '#') {
+                $stamp = [regex]::Match($line, 'lastwritetime=(\d+)')
+                if ($stamp.Success) {
+                    $indexDate = [DateTimeOffset]::FromUnixTimeSeconds([long]$stamp.Groups[1].Value).LocalDateTime.ToString("MMM d, yyyy", [System.Globalization.CultureInfo]::InvariantCulture)
+                }
+                continue
+            }
+            $cells = $line.TrimEnd("`r").Split("`t")
+            if ($null -eq $columnIndex) {
+                $columnIndex = @{}
+                for ($i = 0; $i -lt $cells.Count; $i++) { $columnIndex[$cells[$i]] = $i }
+                foreach ($required in @("id", "name", "publisher", "category", "domain", "curated", "tags", "description")) {
+                    if (-not $columnIndex.ContainsKey($required)) {
+                        Write-Warning "The WinGet library has no '$required' column."
+                        return $null
+                    }
+                }
+                $width = $cells.Count
+                $idAt = $columnIndex["id"]; $nameAt = $columnIndex["name"]; $publisherAt = $columnIndex["publisher"]
+                $categoryAt = $columnIndex["category"]; $domainAt = $columnIndex["domain"]; $curatedAt = $columnIndex["curated"]
+                $tagsAt = $columnIndex["tags"]; $descriptionAt = $columnIndex["description"]
+                continue
+            }
+            if ($cells.Count -lt $width) { continue }
+            $id = $cells[$idAt].Trim()
+            if ($id.Length -eq 0) { continue }
+            $name = $cells[$nameAt].Trim()
+            if ($name.Length -eq 0) { $name = $id }
+            $publisher = $cells[$publisherAt]
+            $category = $cells[$categoryAt]
+            if ([string]::IsNullOrWhiteSpace($category)) { $category = "Other" }
+            $domain = $cells[$domainAt].ToLowerInvariant()
+            $description = $cells[$descriptionAt]
+            # A bitmap that came out of a function is wrapped in a PSObject. A
+            # WPF property setter unwraps it, but LoadDataRow would store the
+            # wrapper and the row's Image would stay blank.
+            $icon = $null
+            if ($domain.Length -gt 0 -and $Icons.ContainsKey($domain)) { $icon = $Icons[$domain].psobject.BaseObject }
+            $search = "$id $name $publisher $($cells[$tagsAt]) $description".ToLowerInvariant()
+            $isCurated = if ($null -ne $CuratedIds) { $CuratedIds.ContainsKey($id) } else { $cells[$curatedAt] -eq "1" }
+            [void]$table.LoadDataRow(@(
+                $id, $name, $publisher, $category, $domain, $description, $search, $name.ToLowerInvariant(), $id.ToLowerInvariant(),
+                $name.Substring(0, 1).ToUpperInvariant(), $isCurated, $false, ($null -ne $icon),
+                (([int][char]$name[0] + $name.Length) % 8), $icon
+            ), $true)
+            $categoryCounts[$category] = 1 + [int]$categoryCounts[$category]
+        }
+    } finally {
+        $table.EndLoadData()
+    }
+    if ($null -eq $columnIndex -or $table.Rows.Count -eq 0) { return $null }
+    [void]$table.Columns.Add("Rank", [int], "IIF(Curated = true, 0, 1)")
+    return [PSCustomObject]@{ Table = $table; CategoryCounts = $categoryCounts; IndexDate = $indexDate }
+}
+
+function ConvertTo-WingetterLikeText {
+    # Escapes text for a DataView LIKE pattern: brackets and wildcards go in
+    # brackets, quotes are doubled.
+    param([string]$Text)
+    return ([regex]::Replace($Text, '[\[\]*%]', '[$0]')).Replace("'", "''")
+}
+
+function Get-WingetterLibraryView {
+    # The RowFilter and Rank expression for a Library search. Every word has to
+    # appear in the package's ID, name, publisher, tags or description. Rank
+    # puts an exact name first, then IDs that end with the search (".vlc" for
+    # "vlc", ".visualstudiocode" for "visual studio code"), then names that
+    # start with it, then names that hold it, then the rest, with curated apps
+    # first at each level.
+    param([string]$Query = "", [string]$Category = "", [switch]$SelectedOnly)
+
+    $conditions = New-Object System.Collections.Generic.List[string]
+    $words = @(([string]$Query).ToLowerInvariant().Split([char[]]@(' ', "`t"), [System.StringSplitOptions]::RemoveEmptyEntries))
+    foreach ($word in $words) { $conditions.Add("Search LIKE '%$(ConvertTo-WingetterLikeText -Text $word)%'") }
+    if (-not [string]::IsNullOrWhiteSpace($Category)) { $conditions.Add("Category = '$($Category.Replace("'", "''"))'") }
+    if ($SelectedOnly) { $conditions.Add("Selected = true") }
+
+    $rank = "IIF(Curated = true, 0, 1)"
+    if ($words.Count -gt 0) {
+        $phrase = $words -join " "
+        $pattern = ConvertTo-WingetterLikeText -Text $phrase
+        $idTail = ConvertTo-WingetterLikeText -Text ($words -join "")
+        $rank = "IIF(NameKey = '$($phrase.Replace("'", "''"))', 0, IIF(IdKey LIKE '%.$idTail', 2, IIF(NameKey LIKE '$pattern%', 4, IIF(NameKey LIKE '%$pattern%', 6, 8)))) + IIF(Curated = true, 0, 1)"
+    }
+    return [PSCustomObject]@{ Filter = ($conditions -join " AND "); Rank = $rank }
+}
+
 $catalog = $null
 $wingetterRoot = Get-WingetterRootPath
 if (![string]::IsNullOrWhiteSpace($wingetterRoot)) {

@@ -422,6 +422,61 @@ foreach ($groupName in $unknownReadmeGroups) {
     Add-Failure "README built-in group table includes unknown group '$groupName'."
 }
 
+# The WinGet library: every row has an ID and a known category, IDs are unique,
+# every catalog app is in it and flagged, and the loader and search the
+# Library page uses read it back.
+$libraryFilePath = Join-Path (Split-Path -Parent $CatalogPath) "winget-library.tsv"
+$libraryRowCount = 0
+if (!(Test-Path -LiteralPath $libraryFilePath)) {
+    Add-Failure "Missing catalog\winget-library.tsv. Build it with tools\build_winget_library.py."
+} else {
+    $libraryFileText = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $libraryFilePath).Path, [System.Text.Encoding]::UTF8)
+    $libraryLines = @($libraryFileText.Split("`n") | Where-Object { $_.Length -gt 0 -and $_[0] -ne '#' })
+    $libraryHeader = if ($libraryLines.Count -gt 0) { $libraryLines[0].Split("`t") } else { @() }
+    if (($libraryHeader -join ",") -ne "id,name,publisher,category,domain,curated,tags,description") {
+        Add-Failure "winget-library.tsv header is '$($libraryHeader -join ",")'."
+    } else {
+        $libraryIds = New-Object 'System.Collections.Generic.Dictionary[string,bool]' ([System.StringComparer]::OrdinalIgnoreCase)
+        for ($lineIndex = 1; $lineIndex -lt $libraryLines.Count; $lineIndex++) {
+            $libraryCells = $libraryLines[$lineIndex].Split("`t")
+            if ($libraryCells.Count -ne 8 -or [string]::IsNullOrWhiteSpace($libraryCells[0])) {
+                Add-Failure "winget-library.tsv line $($lineIndex + 1) doesn't have an ID and 8 columns."
+                continue
+            }
+            if ($libraryIds.ContainsKey($libraryCells[0])) { Add-Failure "winget-library.tsv lists '$($libraryCells[0])' twice." }
+            $libraryIds[$libraryCells[0]] = ($libraryCells[5] -eq "1")
+            if (-not $categoryCounts.ContainsKey($libraryCells[3])) { Add-Failure "winget-library.tsv puts '$($libraryCells[0])' in unknown category '$($libraryCells[3])'." }
+        }
+        $libraryRowCount = $libraryIds.Count
+        if ($libraryRowCount -lt 15000) { Add-Failure "winget-library.tsv has $libraryRowCount packages; expected 15,000 or more." }
+        foreach ($app in @($allApps)) {
+            $libraryCurated = $false
+            if (-not $libraryIds.TryGetValue([string]$app.wingetId, [ref]$libraryCurated)) {
+                Add-Failure "Catalog app '$($app.wingetId)' is missing from winget-library.tsv. Rebuild it with tools\build_winget_library.py."
+            } elseif (-not $libraryCurated) {
+                Add-Failure "winget-library.tsv doesn't flag catalog app '$($app.wingetId)' as curated."
+            }
+        }
+        $libraryLoaded = ConvertFrom-WingetterLibraryText -Text $libraryFileText
+        if ($null -eq $libraryLoaded -or $libraryLoaded.Table.Rows.Count -ne $libraryRowCount) {
+            Add-Failure "ConvertFrom-WingetterLibraryText didn't read back all $libraryRowCount library packages."
+        } else {
+            $vlcView = Get-WingetterLibraryView -Query "vlc media"
+            $libraryLoaded.Table.Columns["Rank"].Expression = $vlcView.Rank
+            $vlcRows = [System.Data.DataView]::new($libraryLoaded.Table, $vlcView.Filter, "Rank ASC, NameKey ASC", [System.Data.DataViewRowState]::CurrentRows)
+            if ($vlcRows.Count -eq 0 -or [string]$vlcRows[0]["Id"] -ne "VideoLAN.VLC") {
+                Add-Failure "A library search for 'vlc media' didn't put VideoLAN.VLC first."
+            }
+            $quoteView = Get-WingetterLibraryView -Query "[it's 100%*"
+            try {
+                [void][System.Data.DataView]::new($libraryLoaded.Table, $quoteView.Filter, "", [System.Data.DataViewRowState]::CurrentRows)
+            } catch {
+                Add-Failure "A library search with quotes, brackets and wildcards made an invalid filter: $($_.Exception.Message)"
+            }
+        }
+    }
+}
+
 if ($CheckWingetAvailability) {
     Assert-PackageAvailability -Apps @($allApps) -SampleSize $AvailabilitySampleSize
 }
@@ -434,4 +489,4 @@ if ($failures.Count -gt 0) {
     exit 1
 }
 
-Write-Host "Catalog validation passed for ${version}: $($catalog.appCount) apps, $($catalog.categoryCount) categories, $($groups.groupCount) built-in groups."
+Write-Host "Catalog validation passed for ${version}: $($catalog.appCount) apps, $($catalog.categoryCount) categories, $($groups.groupCount) built-in groups, $libraryRowCount library packages."
